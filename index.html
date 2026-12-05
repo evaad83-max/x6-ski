@@ -35,10 +35,14 @@
         d.style.setProperty('--fm-zoom', String(z));
         d.style.zoom = String(z);
         d.classList.add('force-mobile');
+        // 보정 후 실제 폰 폭(세로/가로)에 따라 좁은 폰 전용 규칙을 건다.
+        if (iw / z <= 620) d.classList.add('fm-narrow');
+        else d.classList.remove('fm-narrow');
       } else if (d.classList.contains('force-mobile')) {
         d.style.removeProperty('--fm-zoom');
         d.style.zoom = '';
         d.classList.remove('force-mobile');
+        d.classList.remove('fm-narrow');
       }
     }
     check();
@@ -1161,12 +1165,13 @@
   html.force-mobile .wrap { padding: 10px 10px; }
   html.force-mobile .panel { padding: 11px; }
   html.force-mobile .main-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  html.force-mobile .cam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html.force-mobile .rec-grid { grid-template-columns: 1fr; }
   html.force-mobile .modal-backdrop { align-items: flex-end; }
   html.force-mobile .modal-sheet { max-height: calc(82vh / var(--fm-zoom, 2.5)); }
-  html.force-mobile .day-row { grid-template-columns: 88px 26px minmax(0, 1fr) auto; gap: 6px; padding: 10px 10px; }
-  html.force-mobile .day-row .d-cond { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+  /* 보정 후 폭이 좁은 폰(세로)일 때만 1열/2열 규칙 */
+  html.force-mobile.fm-narrow .cam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.force-mobile.fm-narrow .rec-grid { grid-template-columns: 1fr; }
+  html.force-mobile.fm-narrow .day-row { grid-template-columns: 88px 26px minmax(0, 1fr) auto; gap: 6px; padding: 10px 10px; }
+  html.force-mobile.fm-narrow .day-row .d-cond { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
 </style>
 </head>
 <body>
