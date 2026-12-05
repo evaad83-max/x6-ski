@@ -63,6 +63,8 @@
     line-height: 1.5;
     padding-bottom: calc(28px + env(safe-area-inset-bottom));
   }
+  /* 좁은 폰에서 한글 제목이 단어 중간('비교' → '비/교')에서 끊기지 않게 */
+  h1, h2, h3 { word-break: keep-all; }
   .topbar {
     position: sticky;
     top: 0;
