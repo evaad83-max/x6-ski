@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>X6 모바일 폭 확인용</title>
+<style>
+  body { margin: 0; background: #0b0f14; color: #e2e8f0; font-family: sans-serif; }
+  .row { display: flex; gap: 24px; padding: 16px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .label { font-size: 13px; color: #94a3b8; }
+  iframe { border: 1px solid #334155; display: block; background: #fff; }
+  #diag { position: fixed; right: 8px; bottom: 8px; background: #0f172a; color: #a7f3d0; font: 12px/1.5 monospace; padding: 8px; max-width: 520px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col"><div class="label">344 x 844 (갤폴드 접힘 근사)</div>
+    <iframe id="f344" src="../" width="344" height="844"></iframe></div>
+  <div class="col"><div class="label">390 x 844</div>
+    <iframe id="f390" src="../" width="390" height="844"></iframe></div>
+  <div class="col"><div class="label">440 x 844</div>
+    <iframe id="f440" src="../" width="440" height="844"></iframe></div>
+</div>
+<pre id="diag">measuring…</pre>
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const out = [];
+      ['f344', 'f390', 'f440'].forEach((id) => {
+        const fr = document.getElementById(id);
+        try {
+          const d = fr.contentDocument;
+          const de = d.documentElement;
+          const stage = d.querySelector('.panel .resort-panel.active .stage');
+          const vw = de.clientWidth;
+          const wide = [];
+          d.querySelectorAll('body *').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width > vw + 1 && getComputedStyle(el).position !== 'fixed') {
+              wide.push(el.tagName.toLowerCase() + '.' + (el.className || '').toString().split(' ')[0] + ':' + Math.round(r.width));
+            }
+          });
+          const hcell = d.querySelector('.h-cell');
+          out.push(id + ' vw=' + vw + ' scrollW=' + de.scrollWidth + ' bodyScrollW=' + d.body.scrollWidth +
+            '\n  stage=' + (stage ? Math.round(stage.getBoundingClientRect().width) + 'x' + Math.round(stage.getBoundingClientRect().height) : 'none') +
+            '\n  bodyFont=' + getComputedStyle(d.body).fontSize +
+            ' | hCell=' + (hcell ? Math.round(hcell.getBoundingClientRect().width) : '-') +
+            ' | muted=' + getComputedStyle(de).getPropertyValue('--muted').trim() +
+            '\n  wider-than-vw: ' + (wide.length ? wide.slice(0, 8).join(', ') : 'none'));
+        } catch (e) { out.push(id + ' ERR ' + e.message); }
+      });
+      document.getElementById('diag').textContent = out.join('\n');
+    }, 3500);
+  });
+</script>
+</body>
+</html>
