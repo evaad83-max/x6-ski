@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="X6+ SNOW VIEW">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<meta name="description" content="X6+ 시즌패스 6개 스키장 실시간 웹캠과 금·토·일 날씨를 한 화면에서.">
+<title>X6+ 스키장 웹캠 &amp; 날씨</title>
+<style>
+  :root {
+    --bg: #101214;
+    --surface: #171a1f;
+    --surface-2: #1f242c;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #2a303b;
+    --accent: #ff6b2c;
+    --accent-soft: rgba(255, 107, 44, 0.14);
+    --blue: #60a5fa;
+    --open-bg: rgba(16, 185, 129, 0.16);
+    --open-text: #34d399;
+    --closed-bg: rgba(156, 163, 175, 0.15);
+    --closed-text: #9ca3af;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.1);
+      --blue: #2563eb;
+      --open-bg: #dcfce7;
+      --open-text: #15803d;
+      --closed-bg: #f3f4f6;
+      --closed-text: #4b5563;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  .brand span { color: var(--accent); }
+  .nav-pills {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .nav-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 12px;
+  }
+  .refresh-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .resort-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .resort-tabs::-webkit-scrollbar { display: none; }
+  .rtab {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rtab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  @media (min-width: 860px) {
+    .main-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+      gap: 14px;
+    }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px;
+    min-width: 0;
+  }
+  .resort-panel { display: none; }
+  .resort-panel.active { display: block; }
+  .info-panel { display: none; }
+  .info-panel.active { display: block; }
+  .news-panel { display: none; margin-bottom: 12px; }
+  .news-panel.active { display: block; }
+
+  .stage {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .stage-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.96;
+  }
+  .stage-video {
+    background: #000;
+    opacity: 1;
+    object-fit: cover;
+  }
+  .stage-overlay { pointer-events: none; }
+  .stage-bottom { pointer-events: none; }
+  .stage-bottom .live-btn { pointer-events: auto; }
+  .stage-live-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .stage-status {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.88);
+    background: rgba(0,0,0,0.48);
+    padding: 5px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+  .live-btn {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .live-btn.on {
+    background: rgba(239, 68, 68, 0.85);
+    border-color: rgba(255,255,255,0.35);
+  }
+  .stage-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0.45) 100%);
+  }
+  .stage-top, .stage-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cam-pill {
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .badge.open { background: var(--open-bg); color: var(--open-text); }
+  .badge.closed { background: var(--closed-bg); color: var(--closed-text); }
+  .stage-title h2 { margin: 0; font-size: 15px; font-weight: 800; color: #fff; }
+  .stage-title p { margin: 0 0 1px; font-size: 11px; color: rgba(255,255,255,0.78); }
+
+  .slope-bar {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+  .slope-bar strong { color: var(--accent); }
+
+  .action-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .link-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .cam-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .cam-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    .cam-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  }
+  .cam-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .cam-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cam-select {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+  }
+  .cam-select small { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+  .cam-select span.cname { display: block; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lvl-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .lvl-beg { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+  .lvl-begmid { background: rgba(20, 184, 166, 0.18); color: #2dd4bf; border: 1px solid rgba(20, 184, 166, 0.35); }
+  .lvl-mid { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+  .lvl-high { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
+  .lvl-exp { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .lvl-etc { background: rgba(148, 163, 184, 0.16); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
+
+  @media (prefers-color-scheme: light) {
+    .lvl-beg { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .lvl-begmid { background: #ccfbf1; color: #0f766e; border-color: #5eead4; }
+    .lvl-mid { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .lvl-high { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+    .lvl-exp { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .lvl-etc { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+  }
+
+  .slopes-box {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .slopes-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .slopes-head small { font-size: 10px; font-weight: 700; color: var(--open-text); }
+  .slope-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+  }
+  .slope-group:last-child { border-bottom: 0; }
+  .slope-group .lvl-badge { flex: 0 0 44px; text-align: center; padding: 2px 0; margin-top: 2px; }
+  .slope-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+  .slope-chip {
+    appearance: none;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+  .slope-chip:active { transform: scale(0.96); }
+  .slope-chip.is-open {
+    border-color: var(--open-text);
+    background: var(--open-bg);
+    color: var(--open-text);
+    font-weight: 700;
+  }
+  .slope-chip small { font-size: 9px; opacity: 0.78; margin-left: 3px; font-weight: 500; }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .spec-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .spec-box .sk { font-size: 10px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .spec-box .sv { font-size: 13px; font-weight: 800; color: var(--text); }
+  .spec-note {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .slope-map-card {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .slope-map-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .slope-map-head h2 { margin: 0; font-size: 14px; font-weight: 800; }
+  .slope-map-head span { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .slope-map-wrap {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+  .slope-map-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .map-zoom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
+  }
+  .map-zoom-modal.open { display: flex; }
+  .map-zoom-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .map-zoom-inner img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    transform-origin: center center;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .map-zoom-controls {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 61;
+    display: flex;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 5px 8px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+  .map-zoom-controls button {
+    appearance: none;
+    border: 0;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .rec-panel {
+    margin-top: 12px;
+  }
+  .rec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .rec-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .rec-head span { font-size: 11px; color: var(--muted); }
+  .rec-cat { margin-bottom: 10px; }
+  .rec-cat:last-child { margin-bottom: 0; }
+  .rec-cat-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .rec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  @media (min-width: 780px) {
+    .rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .rec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .rec-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .rec-item-top strong { font-size: 13px; font-weight: 800; }
+  .rec-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .rec-reason { font-size: 11.5px; line-height: 1.45; color: var(--text); }
+  .cat-good { background: var(--open-bg); color: var(--open-text); border: 1px solid var(--open-text); }
+  .cat-mid { background: rgba(245, 158, 11, 0.16); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .cat-bad { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); }
+  @media (prefers-color-scheme: dark) {
+    .cat-mid { color: #fbbf24; }
+    .cat-bad { color: #f87171; }
+  }
+  .rec-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .rec-quick-title { font-weight: 800; color: var(--text); margin-right: 2px; }
+  .rec-qbtn {
+    appearance: none;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .rec-qbtn.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .map-zoom-close {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    right: 14px;
+    z-index: 61;
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .star-btn {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .star-btn.saved { color: #f59e0b; }
+
+  /* Weather side panel */
+  .weather-panel h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .now-card {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .now-big {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .now-big .deg { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .now-big .cond { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .now-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .now-metrics span { display: block; color: var(--muted); font-size: 10px; }
+  .now-metrics strong { font-variant-numeric: tabular-nums; }
+
+  .sec-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .hourly-strip {
+    display: flex;
+    gap: 5px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .hourly-strip::-webkit-scrollbar { display: none; }
+  .h-cell {
+    flex: 0 0 50px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 6px 3px;
+    text-align: center;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .h-cell .t { font-size: 10px; color: var(--muted); }
+  .h-cell .d-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 4px;
+    margin-bottom: 2px;
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .h-day-tabs { display: flex; gap: 4px; }
+  .h-day-tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .h-day-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .h-cell .ic { font-size: 15px; margin: 2px 0; }
+  .h-cell .tp { font-weight: 700; }
+  .h-cell .rn { font-size: 9px; color: var(--blue); font-weight: 600; }
+
+  .days-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .day-row {
+    appearance: none;
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 66px 24px 1fr auto;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-row:hover { border-color: var(--accent); }
+  .day-row .d-name { font-weight: 700; }
+  .day-row .d-cond { color: var(--muted); font-size: 12px; }
+  .day-row .d-temp { font-weight: 700; text-align: right; }
+
+  /* Favorites view */
+  .fav-view { display: none; }
+  .fav-view.active { display: block; }
+  .cmp-view { display: none; }
+  .cmp-view.active { display: block; }
+  .cmp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cmp-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .cmp-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .cmp-table {
+    border-collapse: collapse;
+    width: max-content;
+    min-width: 100%;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cmp-table th, .cmp-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 6px 7px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .cmp-table th {
+    background: var(--surface-2);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .cmp-table th:first-child, .cmp-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    text-align: left;
+    font-weight: 800;
+    min-width: 82px;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.08);
+  }
+  .cmp-table th:first-child { background: var(--surface-2); z-index: 3; }
+  .cmp-rbtn {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .cmp-rain { color: var(--blue); font-weight: 700; font-size: 9.5px; }
+  .cmp-rain-hi { color: #3b82f6; font-weight: 800; font-size: 9.5px; }
+  .dash-view.hidden { display: none; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.62);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+  .modal-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 82vh;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h3 { margin: 0; font-size: 17px; }
+  .modal-close {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 999px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+  }
+  .modal-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 12px;
+  }
+  .summary-pill {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .summary-pill strong { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .hours-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 0;
+    border-top: 1px solid var(--border);
+  }
+  .hour-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 38px 70px 1fr 44px 46px 46px;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px 6px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+  }
+  .hour-head span:first-child { text-align: left; }
+  .hour-head span:nth-child(3) { text-align: left; }
+  .hour-head span:last-child { text-align: right; }
+  .hour-row {
+    display: grid;
+    grid-template-columns: 38px 70px 1fr 44px 46px 46px;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 6px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hour-cond {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .hour-cond .ico { font-size: 15px; line-height: 1; }
+  .hour-cond .txt { font-size: 11px; font-weight: 600; color: var(--text); }
+  .sns-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sns-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  .sns-chip small {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 10px;
+  }
+  .news-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .news-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .news-date {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(59, 130, 246, 0.14);
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .news-date.warn {
+    background: rgba(245, 158, 11, 0.16);
+    color: #d97706;
+  }
+
+  footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ask-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 11px 14px;
+    border-radius: 12px;
+  }
+  .attr-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .attr-links a { color: var(--muted); text-decoration: none; }
+  .sync-bar {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 12px 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sync-bar strong { color: var(--open-text); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">🎿 X6+ <span>SNOW VIEW</span></div>
+    <div class="nav-pills">
+      <button class="nav-btn active" id="navDash" type="button">대시보드</button>
+      <button class="nav-btn" id="navFav" type="button">⭐ 즐겨찾기</button>
+      <button class="nav-btn" id="navCmp" type="button">🌦️ 날씨 비교</button>
+      <button class="refresh-btn" id="refreshBtn" type="button">🔄</button>
+    </div>
+  </div>
+  <div class="sync-bar">
+    <span>● 캠·날씨 실시간 (<span id="syncTime">--:--</span> 확인)</span>
+    <span>오픈 슬로프·주말 추천: <strong>12/5(토) 05:20 기준</strong></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="dash-view" id="dashView">
+    <div class="resort-tabs" id="resortTabs">
+      <button class="rtab active" data-resort="yongpyong" type="button">모나 용평</button>
+      <button class="rtab" data-resort="alpensia" type="button">알펜시아</button>
+      <button class="rtab" data-resort="high1" type="button">하이원 리조트</button>
+      <button class="rtab" data-resort="wellihilli" type="button">웰리힐리파크</button>
+      <button class="rtab" data-resort="elysian" type="button">엘리시안 강촌</button>
+      <button class="rtab" data-resort="jisan" type="button">지산 포레스트</button>
+    </div>
+
+    <div class="rec-quick" id="recQuickBar"></div>
+
+    <div class="main-grid">
+      <!-- Left: Resort Stage + Official Links + Camera List -->
+      <section class="panel">
+        <!-- 1. 모나 용평 -->
+        <div class="resort-panel active" data-panel="yongpyong">
+          <div class="stage">
+            <video class="stage-img stage-video" id="video-yongpyong" controls autoplay muted playsinline preload="metadata" aria-label="모나 용평 실시간 웹캠"></video>
+            <div class="stage-overlay"></div>
+            <div class="stage-top">
+              <span class="cam-pill" id="pill-yongpyong">CAM 01</span>
+              <span class="badge open">운영 중 · 11/22 개장</span>
+            </div>
+            <div class="stage-status" id="status-yongpyong">실시간 화면 불러오는 중...</div>
+            <div class="stage-bottom">
+              <div class="stage-title">
+                <p>강원 평창 · 모나 용평</p>
+                <h2 id="title-yongpyong">베이스 전경 / 레드 슬로프</h2>
+              </div>
+              <button class="live-btn on" type="button" data-live-toggle>● LIVE 갱신</button>
+            </div>
+          </div>
+          <div class="slope-bar"><strong>오픈 (12/5):</strong> 옐로우(초급)·핑크(초중급)·뉴레드(상급)·레드(최상급) · 주간 08:30~16:30 / 야간 18:00~22:00 (12/6~10 야간 일시 중단)</div>
+          <div class="action-links">
+            <a class="link-btn primary" href="https://www.yongpyong.co.kr/kor/guide/realTimeNews/ypResortWebcam.do">📹 공식 HD 웹캠 열기</a>
+            <a class="link-btn" href="https://www.yongpyong.co.kr/kor/skiNboard/slope/slopeMap.do">🗺️ 슬로프 맵</a>
+            <a class="link-btn" href="https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do">슬로프 현황</a>
+          </div>
+          <div class="cam-list-head"><span>카메라 목록 (10대 · 누르면 위 화면 전환)</span></div>
+          <div class="cam-grid" data-camgrid="yongpyong"></div>
+        </div>
+
+        <!-- 2. 알펜시아 -->
+        <div class="resort-panel" data-panel="alpensia">
+          <div class="stage">
+            <div class="stage-img stage-live-frame" id="live-alpensia" aria-label="알펜시아 유튜브 실시간 라이브"></div>
+            <div class="stage-overlay"></div>
+            <div class="stage-top">
+              <span class="cam-pill" id="pill-alpensia">CAM 01</span>
+              <span class="badge open">운영 중 · 11/28 개장</span>
+            </div>
+            <div class="stage-status" id="status-alpensia" style="display:none;"></div>
+            <div class="stage-bottom">
+              <div class="stage-title">
+                <p>강원 평창 · 알펜시아 리조트</p>
+                <h2 id="title-alpensia">현장 실시간 4분할 웹캠</h2>
+              </div>
+              <button class="live-btn on" type="button" data-live-toggle>● LIVE 갱신</button>
+            </div>
+          </div>
+          <div class="slope-bar"><strong>오픈:</strong> 알파(초급) · 주간 09:00~17:00 (야간 12/19~ · 눈썰매장 오늘 휴장)</div>
+          <div class="action-links">
+            <a class="link-btn primary" href="https://www.youtube.com/watch?v=hU6FtSnVEyw">▶️ 유튜브 라이브</a>
+            <a class="link-btn" href="https://www.alpensia.com/ski/slope-map.do">🗺️ 슬로프 맵</a>
+            <a class="link-btn" href="https://www.alpensia.com/guide/web-cam.do">📹 공식 웹캠</a>
+            <a class="link-btn" href="https://m.alpensia.com/ski/slope-now.do?lang=ko">슬로프 현황</a>
+          </div>
+          <div class="cam-list-head"><span>카메라 목록 (1대)</span></div>
+          <div class="cam-grid" data-camgrid="alpensia"></div>
+        </div>
+
+        <!-- 3. 하이원 -->
+        <div class="resort-panel" data-panel="high1">
+          <div class="stage">
+            <div class="stage-overlay"></div>
+            <div class="stage-top">
+              <span class="cam-pill" id="pill-high1">CAM 01</span>
+              <span class="badge open">운영 중 · 11/24 개장</span>
+            </div>
+            <div class="stage-status">전용 포트(1935) 제한 · 아래 공식 버튼으로 바로 열기</div>
+            <div class="stage-bottom">
+              <div class="stage-title">
+                <p>강원 정선 · 하이원 리조트</p>
+                <h2 id="title-high1">하이원탑 (제우스1 입구)</h2>
+              </div>
+            </div>
+          </div>
+          <div class="slope-bar"><strong>오픈:</strong> 제우스 3-1·아테나 3(초급)·아폴로 Ⅵ(상급) · 주간 09:00~16:00 (야간 휴장)</div>
+          <div class="action-links">
+            <a class="link-btn primary" href="https://www.high1.com/webcam/pop_webcam.do?ch=4">📹 아테나1</a>
+            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=14">📹 제우스3 중단</a>
+            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=5">📹 마운틴 허브</a>
+            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=7">📹 마운틴 베이스</a>
+            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=3">🏔️ 하이원탑</a>
+            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=18">📹 밸리 베이스</a>
+            <a class="link-btn" href="https://www.high1.co.kr/common/fullmap.html">🗺️ 슬로프·리조트 맵</a>
+            <a class="link-btn" href="https://www.high1.com/ski/slopeView.do?key=748&mode=p">슬로프 현황</a>
+          </div>
+          <div class="cam-list-head"><span>카메라 목록 (주요 6곳)</span></div>
+          <div class="cam-grid" data-camgrid="high1"></div>
+        </div>
+
+        <!-- 4. 웰리힐리파크 -->
+        <div class="resort-panel" data-panel="wellihilli">
+          <div class="stage">
+            <video class="stage-img stage-video" id="video-wellihilli" controls autoplay muted playsinline preload="metadata" aria-label="웰리힐리파크 실시간 웹캠"></video>
+            <div class="stage-overlay"></div>
+            <div class="stage-top">
+              <span class="cam-pill" id="pill-wellihilli">CAM 01</span>
+              <span class="badge open">운영 중 · 12/4 개장</span>
+            </div>
+            <div class="stage-status" id="status-wellihilli">실시간 화면 불러오는 중...</div>
+            <div class="stage-bottom">
+              <div class="stage-title">
+                <p>강원 횡성 · 웰리힐리파크</p>
+                <h2 id="title-wellihilli">알파</h2>
+              </div>
+              <button class="live-btn on" type="button" data-live-toggle>● LIVE 갱신</button>
+            </div>
+          </div>
+          <div class="slope-bar"><strong>오픈 (12/5):</strong> B2(중급)·D1(초급)·D+(초급) · 주간 09:00~16:30 / 야간 18:30~22:00</div>
+          <div class="action-links">
+            <a class="link-btn primary" href="https://www.wellihillipark.com/home/customer/webcam">📹 공식 웹캠 전체</a>
+            <a class="link-btn" href="https://www.wellihillipark.com/snowpark/slope/open-slope">🗺️ 슬로프 맵</a>
+            <a class="link-btn" href="https://m.wellihillipark.com/snowpark/schedule/open-slope">슬로프 현황</a>
+          </div>
+          <div class="cam-list-head"><span>카메라 목록 (6대 · 누르면 위 화면 전환)</span></div>
+          <div class="cam-grid" data-camgrid="wellihilli"></div>
+        </div>
+
+        <!-- 5. 엘리시안 강촌 -->
+        <div class="resort-panel" data-panel="elysian">
+          <div class="stage">
+            <video class="stage-img stage-video" id="video-elysian" controls autoplay muted playsinline preload="metadata" aria-label="엘리시안 강촌 실시간 웹캠"></video>
+            <div class="stage-overlay"></div>
+            <div class="stage-top">
+              <span class="cam-pill" id="pill-elysian">CAM 01</span>
+              <span class="badge open">운영 중 · 11/28 개장</span>
+            </div>
+            <div class="stage-status" id="status-elysian">실시간 화면 불러오는 중...</div>
+            <div class="stage-bottom">
+              <div class="stage-title">
+                <p>강원 춘천 · 엘리시안 강촌</p>
+                <h2 id="title-elysian">챌린지하우스 광장</h2>
+              </div>
+              <button class="live-btn on" type="button" data-live-toggle>● LIVE 갱신</button>
+            </div>
+          </div>
+          <div class="slope-bar"><strong>오픈 (12/5):</strong> 팬더(초급)·래빗(초급) · 주간 09:00~17:00 (야간 휴장)</div>
+          <div class="action-links">
+            <a class="link-btn primary" href="https://www.elysian.co.kr/about-gangchon/ski?backpath=homeg#guide-to-using-slopes">📹 공식 웹캠 · 🗺️ 슬로프 맵</a>
+            <a class="link-btn" href="https://www.youtube.com/@11-lf8zw/streams">▶️ 유튜브 라이브</a>
+          </div>
+          <div class="cam-list-head"><span>카메라 목록 (6대 · 누르면 위 화면 전환)</span></div>
+          <div class="cam-grid" data-camgrid="elysian"></div>
+        </div>
+
+        <!-- 6. 지산 포레스트 -->
+        <div class="resort-panel" data-panel="jisan">
+          <div class="stage">
+            <div class="stage-overlay"></div>
+            <div class="stage-top">
+              <span class="cam-pill" id="pill-jisan">CAM 01</span>
+              <span class="badge closed">개장 전 · 일정 대기</span>
+            </div>
+            <div class="stage-status">전용 포트(5443) 제한 · 아래 공식 버튼으로 바로 열기</div>
+            <div class="stage-bottom">
+              <div class="stage-title">
+                <p>경기 이천 · 지산 포레스트</p>
+                <h2 id="title-jisan">레몬 탑승장</h2>
+              </div>
+            </div>
+          </div>
+          <div class="slope-bar"><strong>오픈:</strong> 26/27 시즌 개장 전 (공식 발표 대기)</div>
+          <div class="action-links">
+            <a class="link-btn primary" href="https://www.jisanresort.co.kr/m/ski/slopes/webcam.asp">📹 모바일 웹캠</a>
+            <a class="link-btn" href="https://www.jisanresort.co.kr/w2/ski/slopes/map.asp">🗺️ 슬로프 맵</a>
+            <a class="link-btn" href="https://www.jisanresort.co.kr/w/ski/slopes/info.asp">슬로프 현황</a>
+          </div>
+          <div class="cam-list-head"><span>카메라 목록 (5대)</span></div>
+          <div class="cam-grid" data-camgrid="jisan"></div>
+        </div>
+      </section>
+
+      <!-- Right / Below Cam: Weather Panel -->
+      <aside class="panel weather-panel" id="weatherPanel">
+        <h2><span>☁️ 현지 날씨</span><span style="font-size:12px;color:var(--muted);font-weight:600;" id="weatherResortName">모나 용평</span></h2>
+        <div id="weatherContent">
+          <div class="now-card"><span style="color:var(--muted);font-size:13px;">날씨 불러오는 중...</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Slope Map + Official News + Slopes & Lifts -->
+    <section class="panel" id="infoPanel" style="margin-top:12px;">
+                <div class="news-panel active" data-panel-news="yongpyong">
+          <div class="slopes-box">
+            <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/5 기준 · 누르면 채널 이동</small></div>
+            <div class="news-feed">
+              <div class="news-item"><span class="news-date warn">12/4 공지</span><div><strong>야간 운영 일시 중단 안내 (12/6~12/10)</strong> · 기상 및 정비 사유로 일~목 야간 운영이 임시 중단돼요.</div></div>
+              <div class="news-item"><span class="news-date">12/4</span><div>야간 스키 개시(4~5일) 및 4·6·8시간권 리프트권 개편 운영 중</div></div>
+              <div class="news-item"><span class="news-date">11/22</span><div>26/27 시즌 개장 · 현재 옐로우·핑크·뉴레드·레드 4면 주간 운영</div></div>
+            </div>
+            <div class="sns-row">
+              <a class="sns-chip" href="https://www.instagram.com/yongpyongresort_official/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@yongpyongresort_official</small></a>
+              <a class="sns-chip" href="https://www.facebook.com/yongpyong.co.kr" target="_blank" rel="noopener"><span>📘</span><span>페이스북</span><small>yongpyong.co.kr</small></a>
+              <a class="sns-chip" href="https://www.youtube.com/channel/UCKeA43nQvoSfrpUAYeoWHQw" target="_blank" rel="noopener"><span>▶️</span><span>유튜브</span><small>모나용평TV</small></a>
+              <a class="sns-chip" href="https://www.yongpyong.co.kr/kor/skiNboard/overview.do" target="_blank" rel="noopener"><span>📢</span><span>공식 스키안내</span><small>yongpyong.co.kr</small></a>
+            </div>
+          </div>
+        </div>
+        <div class="news-panel" data-panel-news="alpensia">
+          <div class="slopes-box">
+            <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/5 기준 · 누르면 채널 이동</small></div>
+            <div class="news-feed">
+              <div class="news-item"><span class="news-date warn">12/5</span><div><strong>눈썰매장(슬라이딩파크) 오늘 휴장</strong> · 알파(초급) 슬로프 1면 주간 운영 중</div></div>
+              <div class="news-item"><span class="news-date">11/28</span><div>26/27 시즌 개장 (주간 09:00~17:00, 야간 운영은 12/19 시작 예정)</div></div>
+            </div>
+            <div class="sns-row">
+              <a class="sns-chip" href="https://www.instagram.com/alpensia_official/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@alpensia_official</small></a>
+              <a class="sns-chip" href="https://www.facebook.com/alpensia" target="_blank" rel="noopener"><span>📘</span><span>페이스북</span><small>alpensia</small></a>
+              <a class="sns-chip" href="https://www.alpensia.com/ski/introduction-slope.do" target="_blank" rel="noopener"><span>📢</span><span>공식 스키안내</span><small>alpensia.com</small></a>
+            </div>
+          </div>
+        </div>
+        <div class="news-panel" data-panel-news="high1">
+          <div class="slopes-box">
+            <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/5 기준 · 누르면 채널 이동</small></div>
+            <div class="news-feed">
+              <div class="news-item"><span class="news-date">12/5</span><div><strong>아폴로 Ⅵ(상급, 1,543m) 추가 오픈!</strong> · 주간 3면(제우스Ⅲ-1·아테나Ⅲ·아폴로Ⅵ) 운영 중</div></div>
+              <div class="news-item"><span class="news-date">11/26 공지</span><div>차수별 오픈 계획: 12월 2주차 제우스3(초급)·아테나2(중급) 예정 · 야간은 미정(CLOSE)</div></div>
+            </div>
+            <div class="sns-row">
+              <a class="sns-chip" href="https://www.instagram.com/high1_resort/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@high1_resort</small></a>
+              <a class="sns-chip" href="https://www.facebook.com/high1forcs" target="_blank" rel="noopener"><span>📘</span><span>페이스북</span><small>high1forcs</small></a>
+              <a class="sns-chip" href="https://www.youtube.com/user/highonestory" target="_blank" rel="noopener"><span>▶️</span><span>유튜브</span><small>하이원리조트</small></a>
+              <a class="sns-chip" href="https://www.high1.com/ski/index.do" target="_blank" rel="noopener"><span>📢</span><span>공식 스키안내</span><small>high1.com</small></a>
+            </div>
+          </div>
+        </div>
+        <div class="news-panel" data-panel-news="wellihilli">
+          <div class="slopes-box">
+            <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/5 기준 · 누르면 채널 이동</small></div>
+            <div class="news-feed">
+              <div class="news-item"><span class="news-date">12/5</span><div><strong>D+(초급) 슬로프 추가 오픈!</strong> · B2·D1·D+ 3면 운영 중</div></div>
+              <div class="news-item"><span class="news-date">12/4</span><div>26/27 스노우파크 개장! 12/4~5 야간(22시까지) 운영 및 리프트·렌탈 할인</div></div>
+            </div>
+            <div class="sns-row">
+              <a class="sns-chip" href="https://www.instagram.com/wellihillipark/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@wellihillipark</small></a>
+              <a class="sns-chip" href="https://www.facebook.com/wellihillipk" target="_blank" rel="noopener"><span>📘</span><span>페이스북</span><small>wellihillipk</small></a>
+              <a class="sns-chip" href="https://www.youtube.com/user/WelliHilliPark" target="_blank" rel="noopener"><span>▶️</span><span>유튜브</span><small>WelliHilliPark</small></a>
+              <a class="sns-chip" href="https://www.wellihillipark.com/" target="_blank" rel="noopener"><span>📢</span><span>공식 스키안내</span><small>wellihillipark.com</small></a>
+            </div>
+          </div>
+        </div>
+        <div class="news-panel" data-panel-news="elysian">
+          <div class="slopes-box">
+            <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/5 기준 · 누르면 채널 이동</small></div>
+            <div class="news-feed">
+              <div class="news-item"><span class="news-date warn">12/5</span><div>주간 팬더·래빗 2면 운영 중 (제브라 하단 제외 · 기상 따라 변동)</div></div>
+              <div class="news-item"><span class="news-date">11/29~</span><div>드래곤 슬로프 오픈 전까지 리프트·렌탈 50% 할인 진행</div></div>
+            </div>
+            <div class="sns-row">
+              <a class="sns-chip" href="https://www.instagram.com/elysianresort/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@elysianresort</small></a>
+              <a class="sns-chip" href="https://www.facebook.com/elysianresort/" target="_blank" rel="noopener"><span>📘</span><span>페이스북</span><small>elysianresort</small></a>
+              <a class="sns-chip" href="https://www.youtube.com/channel/UCbebg_djPaDcySjaQlscXug" target="_blank" rel="noopener"><span>▶️</span><span>유튜브</span><small>엘리시안</small></a>
+              <a class="sns-chip" href="https://www.elysian.co.kr/about-gangchon/ski" target="_blank" rel="noopener"><span>📢</span><span>공식 스키안내</span><small>elysian.co.kr</small></a>
+            </div>
+          </div>
+        </div>
+        <div class="news-panel" data-panel-news="jisan">
+          <div class="slopes-box">
+            <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/5 기준 · 누르면 채널 이동</small></div>
+            <div class="news-feed">
+              <div class="news-item"><span class="news-date warn">12/5</span><div><strong>26/27 시즌 미개장</strong> · 공식 개장일·셔틀 일정 발표 대기 중 (기온 추이 살피며 제설 준비)</div></div>
+            </div>
+            <div class="sns-row">
+              <a class="sns-chip" href="https://www.instagram.com/jisanresort/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@jisanresort</small></a>
+              <a class="sns-chip" href="https://www.facebook.com/jisanresort.co.kr" target="_blank" rel="noopener"><span>📘</span><span>페이스북</span><small>jisanresort.co.kr</small></a>
+              <a class="sns-chip" href="https://www.youtube.com/channel/UCRO5jubn7CUk9xZ3xYGyWGw" target="_blank" rel="noopener"><span>▶️</span><span>유튜브</span><small>지산리조트</small></a>
+              <a class="sns-chip" href="https://www.jisanresort.co.kr/w/ski/slopes/webcam.asp" target="_blank" rel="noopener"><span>📢</span><span>공식 스키안내</span><small>jisanresort.co.kr</small></a>
+            </div>
+          </div>
+        </div>
+        <div class="slope-map-card">
+          <div class="slope-map-head">
+            <h2>🗺️ 슬로프 맵</h2>
+            <span>누르면 크게 보기</span>
+          </div>
+          <div class="slope-map-wrap" id="slopeMapWrap" role="button" tabindex="0" aria-label="슬로프 맵 크게 보기">
+            <img id="slopeMapImg" src="maps/yongpyong.jpg" alt="모나 용평 슬로프 맵">
+          </div>
+        </div>
+        <div class="info-panel active" data-panel-info="yongpyong">
+          <div class="slopes-box" data-slopes="yongpyong"></div>
+          <div class="slopes-box" data-lifts="yongpyong"></div>
+        </div>
+        <div class="info-panel" data-panel-info="alpensia">
+          <div class="slopes-box" data-slopes="alpensia"></div>
+          <div class="slopes-box" data-lifts="alpensia"></div>
+        </div>
+        <div class="info-panel" data-panel-info="high1">
+          <div class="slopes-box" data-slopes="high1"></div>
+          <div class="slopes-box" data-lifts="high1"></div>
+        </div>
+        <div class="info-panel" data-panel-info="wellihilli">
+          <div class="slopes-box" data-slopes="wellihilli"></div>
+          <div class="slopes-box" data-lifts="wellihilli"></div>
+        </div>
+        <div class="info-panel" data-panel-info="elysian">
+          <div class="slopes-box" data-slopes="elysian"></div>
+          <div class="slopes-box" data-lifts="elysian"></div>
+        </div>
+        <div class="info-panel" data-panel-info="jisan">
+          <div class="slopes-box" data-slopes="jisan"></div>
+          <div class="slopes-box" data-lifts="jisan"></div>
+        </div>
+    </section>
+
+    <!-- Weekend Recommendation Ranking -->
+    <section class="panel rec-panel" id="recPanel">
+      <div class="rec-head">
+        <h2>🏆 이번 주말 스키장 추천 순위</h2>
+        <span>12/5(토)~6(일) 날씨 · 해발 설질 · 오픈 현황 기준 (거리 제외)</span>
+      </div>
+      <div id="recContent"></div>
+    </section>
+  </div>
+
+  <!-- Favorites View -->
+  <section class="panel fav-view" id="favView">
+    <h2 style="margin:0 0 10px;font-size:16px;">⭐ 즐겨찾기 카메라</h2>
+    <div class="cam-grid" id="favGrid"></div>
+    <p id="favEmpty" style="color:var(--muted);font-size:13px;margin:8px 0 0;">아직 즐겨찾기한 카메라가 없어요. 카메라 카드의 별(☆)을 눌러 저장해 보세요.</p>
+  </section>
+
+  <!-- Compare Weather View -->
+  <section class="panel cmp-view" id="cmpView">
+    <div class="cmp-head">
+      <h2 id="cmpTitle">🌦️ 6개 스키장 금·토·일 3시간 날씨 비교</h2>
+      <div class="h-day-tabs" id="cmpDayTabs">
+        <button type="button" class="h-day-tab active" data-cday="all">전체</button>
+        <button type="button" class="h-day-tab" data-cday="0">금</button>
+        <button type="button" class="h-day-tab" data-cday="1">토</button>
+        <button type="button" class="h-day-tab" data-cday="2">일</button>
+      </div>
+    </div>
+    <div id="cmpStatus" style="font-size:11px;color:var(--muted);margin-bottom:8px;">스키장 이름을 누르면 해당 웹캠으로 이동해요 · 가로로 넘겨 비교하세요</div>
+    <div class="cmp-table-wrap" id="cmpTableWrap"></div>
+  </section>
+
+  <footer>
+    <a class="ask-btn" href="prompt:X6 스키장 미니앱에서 오늘 개장 슬로프 현황이랑 눈 상태 다시 확인해줘">💬 피클에게 개장·설질 최신 현황 물어보기</a>
+    <div class="attr-links">
+      <span>날씨 제공: <a href="https://developer.apple.com/weatherkit/data-source-attribution/">&#xF8FF; Weather</a></span>
+      <span>·</span>
+      <span>미세먼지: <a href="https://www.airkorea.or.kr/">AirKorea · 한국환경공단</a></span>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="weatherModal" aria-hidden="true">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">상세 날씨</h3>
+      <button class="modal-close" id="modalClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-summary" id="modalSummary"></div>
+    <div class="hours-list" id="modalHours"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="slopeModal" aria-hidden="true">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="slopeModalTitle">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <h3 id="slopeModalTitle" style="margin:0;">슬로프 상세 제원</h3>
+        <span class="lvl-badge" id="slopeModalLvl"></span>
+        <span class="badge" id="slopeModalOpen"></span>
+      </div>
+      <button class="modal-close" id="slopeModalClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-summary" id="slopeModalSub"></div>
+    <div class="spec-grid" id="slopeModalGrid"></div>
+    <div class="spec-note" id="slopeModalNote"></div>
+  </div>
+</div>
+
+<div class="map-zoom-modal" id="mapZoomModal" aria-hidden="true">
+  <button class="map-zoom-close" id="mapZoomClose" type="button" aria-label="닫기">✕</button>
+  <div class="map-zoom-inner" id="mapZoomInner">
+    <img id="mapZoomImg" src="maps/yongpyong.jpg" alt="슬로프 맵 확대">
+  </div>
+  <div class="map-zoom-controls">
+    <button type="button" id="zoomOutBtn">－</button>
+    <button type="button" id="zoomResetBtn">1x</button>
+    <button type="button" id="zoomInBtn">＋</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>
+  const RESORT_CAMS = {
+    yongpyong: [
+      { idx: 1, name: '옐로우 슬로프', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 8, name: '메가그린', lvl: '초중급', cls: 'lvl-begmid', rank: 2 },
+      { idx: 9, name: '핑크', lvl: '초중급', cls: 'lvl-begmid', rank: 2 },
+      { idx: 6, name: '골드 베이스', lvl: '중급', cls: 'lvl-mid', rank: 3 },
+      { idx: 5, name: '골드 정상', lvl: '중상급', cls: 'lvl-high', rank: 4 },
+      { idx: 0, name: '베이스 전경 / 레드 슬로프', lvl: '최상급', cls: 'lvl-exp', rank: 6 },
+      { idx: 7, name: '레인보우 베이스', lvl: '최상급', cls: 'lvl-exp', rank: 6 },
+      { idx: 2, name: '발왕산 氣 스카이워크', lvl: '정상', cls: 'lvl-etc', rank: 9 },
+      { idx: 3, name: '발왕산 천년주목숲길', lvl: '정상', cls: 'lvl-etc', rank: 9 },
+      { idx: 4, name: '모나 용평 진입로', lvl: '진입로', cls: 'lvl-etc', rank: 10 }
+    ],
+    alpensia: [
+      { idx: 0, name: '현장 실시간 4분할 웹캠', lvl: '전체', cls: 'lvl-etc', rank: 9 }
+    ],
+    high1: [
+      { idx: 3, name: '아테나1 슬로프', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 4, name: '제우스3 중단', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 1, name: '마운틴 허브', lvl: '초·중급', cls: 'lvl-mid', rank: 2 },
+      { idx: 2, name: '마운틴 베이스', lvl: '초·중급', cls: 'lvl-mid', rank: 2 },
+      { idx: 0, name: '하이원탑 (제우스1 입구)', lvl: '초·상급', cls: 'lvl-high', rank: 4 },
+      { idx: 5, name: '밸리 베이스', lvl: '초·상급', cls: 'lvl-high', rank: 4 }
+    ],
+    wellihilli: [
+      { idx: 0, name: '알파', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 4, name: '패밀리', lvl: '초·중급', cls: 'lvl-begmid', rank: 2 },
+      { idx: 3, name: '정상 광장', lvl: '중·상급', cls: 'lvl-high', rank: 4 },
+      { idx: 1, name: '베이스', lvl: '베이스', cls: 'lvl-etc', rank: 9 },
+      { idx: 2, name: '슬로프 광장 / 전경', lvl: '전경', cls: 'lvl-etc', rank: 9 },
+      { idx: 5, name: '워터플래닛', lvl: '광장', cls: 'lvl-etc', rank: 10 }
+    ],
+    elysian: [
+      { idx: 4, name: '래빗', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 0, name: '챌린지하우스 광장', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 2, name: '페가수스', lvl: '중급', cls: 'lvl-mid', rank: 3 },
+      { idx: 3, name: '디어', lvl: '중급', cls: 'lvl-mid', rank: 3 },
+      { idx: 5, name: '드래곤', lvl: '중급', cls: 'lvl-mid', rank: 3 },
+      { idx: 1, name: '알프하우스 광장', lvl: '중·최상급', cls: 'lvl-exp', rank: 6 }
+    ],
+    jisan: [
+      { idx: 0, name: '레몬 탑승장', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 1, name: '오렌지 / 뉴오렌지', lvl: '중·상급', cls: 'lvl-mid', rank: 3 },
+      { idx: 2, name: '5번 / 6번 슬로프', lvl: '상·최상급', cls: 'lvl-exp', rank: 5 },
+      { idx: 3, name: '블루 탑승장', lvl: '상·최상급', cls: 'lvl-exp', rank: 5 },
+      { idx: 4, name: '실버 탑승장', lvl: '상·최상급', cls: 'lvl-exp', rank: 5 }
+    ]
+  };
+  const RESORT_NAMES = {
+    yongpyong: '모나 용평', alpensia: '알펜시아 리조트', high1: '하이원 리조트',
+    wellihilli: '웰리힐리파크', elysian: '엘리시안 강촌', jisan: '지산 포레스트'
+  };
+  const WEEKDAY_KO = { Fri: '금', Sat: '토', Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목' };
+
+  let activeResort = 'yongpyong';
+  let selectedCam = { yongpyong: 1, alpensia: 0, high1: 3, wellihilli: 0, elysian: 4, jisan: 0 };
+  let lastWeatherData = {};
+
+  /* ===== 실시간 날씨: 브라우저에서 Open-Meteo 직접 호출 (백엔드 없음) ===== */
+  const RESORT_COORDS = {
+    yongpyong: [37.6455, 128.6806],
+    alpensia: [37.6589, 128.6706],
+    high1: [37.2072, 128.8266],
+    wellihilli: [37.4864, 128.2484],
+    elysian: [37.8167, 127.5867],
+    jisan: [37.2175, 127.3447]
+  };
+  const OM_TTL_MS = 10 * 60 * 1000;
+  const omCache = {};
+  const omInflight = {};
+  const aqCache = {};
+
+  function r1(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isNaN(n) ? null : Math.round(n * 10) / 10;
+  }
+
+  // Open-Meteo WMO weather code → 기존 화면이 쓰는 영문 상태 문구
+  function wmoCond(code) {
+    const c = Number(code);
+    if (c === 0) return 'clear';
+    if (c === 1) return 'mostly clear';
+    if (c === 2) return 'partly cloudy';
+    if (c === 3) return 'overcast';
+    if (c === 45 || c === 48) return 'fog';
+    if (c >= 51 && c <= 55) return 'drizzle';
+    if (c === 56 || c === 57) return 'freezing drizzle';
+    if (c === 61 || c === 63) return 'rain';
+    if (c === 65) return 'heavy rain';
+    if (c === 66 || c === 67) return 'freezing rain';
+    if (c === 71 || c === 73 || c === 77) return 'snow';
+    if (c === 75) return 'heavy snow';
+    if (c === 80 || c === 81) return 'rain showers';
+    if (c === 82) return 'heavy rain';
+    if (c === 85) return 'snow showers';
+    if (c === 86) return 'heavy snow';
+    return '';
+  }
+
+  function fetchOpenMeteo(rk, force) {
+    const c = RESORT_COORDS[rk];
+    if (!c) return Promise.reject(new Error('unknown resort'));
+    const hit = omCache[rk];
+    if (!force && hit && Date.now() - hit.ts < OM_TTL_MS) return Promise.resolve(hit.data);
+    if (omInflight[rk]) return omInflight[rk];
+    const qs = new URLSearchParams({
+      latitude: String(c[0]),
+      longitude: String(c[1]),
+      current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m',
+      hourly: 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
+      timezone: 'Asia/Seoul',
+      past_days: '1',
+      forecast_days: '7',
+      wind_speed_unit: 'kmh'
+    });
+    const p = fetch(`https://api.open-meteo.com/v1/forecast?${qs.toString()}`, { cache: 'no-store' })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(json => {
+        omCache[rk] = { ts: Date.now(), data: json };
+        return json;
+      })
+      .finally(() => { delete omInflight[rk]; });
+    omInflight[rk] = p;
+    return p;
+  }
+
+  // 미세먼지(PM10) 등급 — Open-Meteo 대기질 API
+  function fetchAirQuality(rk) {
+    const c = RESORT_COORDS[rk];
+    if (!c) return Promise.resolve(null);
+    const hit = aqCache[rk];
+    if (hit && Date.now() - hit.ts < OM_TTL_MS) return Promise.resolve(hit.grade);
+    const qs = `latitude=${c[0]}&longitude=${c[1]}&current=pm10&timezone=Asia%2FSeoul`;
+    return fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${qs}`, { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        const pm10 = json && json.current ? json.current.pm10 : null;
+        let grade = null;
+        if (pm10 !== null && pm10 !== undefined) {
+          const n = Number(pm10);
+          if (!Number.isNaN(n)) grade = n <= 30 ? '좋음' : n <= 80 ? '보통' : n <= 150 ? '나쁨' : '매우 나쁨';
+        }
+        aqCache[rk] = { ts: Date.now(), grade };
+        return grade;
+      })
+      .catch(() => null);
+  }
+
+  function isoDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // 이번 주 금·토·일 (앱 서버와 동일한 규칙)
+  function weekendDates() {
+    const now = new Date();
+    const wd = now.getDay(); // 0=일 … 6=토
+    const fri = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (wd >= 1 && wd <= 5) fri.setDate(fri.getDate() + (5 - wd));
+    else if (wd === 6) fri.setDate(fri.getDate() - 1);
+    else fri.setDate(fri.getDate() - 2);
+    return [0, 1, 2].map(i => {
+      const d = new Date(fri.getFullYear(), fri.getMonth(), fri.getDate() + i);
+      return { date: isoDate(d), weekday: ['Fri', 'Sat', 'Sun'][i] };
+    });
+  }
+
+  function omHourIndexes(om, date) {
+    const times = (om.hourly && om.hourly.time) || [];
+    const out = [];
+    for (let i = 0; i < times.length; i++) if (times[i].startsWith(`${date}T`)) out.push(i);
+    return out;
+  }
+
+  function omHourAt(om, date, hour) {
+    const times = (om.hourly && om.hourly.time) || [];
+    const want = `${date}T${String(hour).padStart(2, '0')}:00`;
+    let i = times.indexOf(want);
+    if (i < 0) {
+      const idxs = omHourIndexes(om, date);
+      if (!idxs.length) return null;
+      i = idxs[Math.min(idxs.length - 1, Math.max(0, idxs.length - 1))];
+    }
+    return i;
+  }
+
+  function omHourObject(om, i) {
+    if (i === null || i === undefined || i < 0) return null;
+    const H = om.hourly || {};
+    const pick = (k) => (Array.isArray(H[k]) ? H[k][i] : null);
+    return {
+      time: (H.time[i] || '').slice(11, 16),
+      condition: wmoCond(pick('weather_code')),
+      temp_c: r1(pick('temperature_2m')),
+      feels_c: r1(pick('apparent_temperature')),
+      precip: pick('precipitation_probability'),
+      precip_mm: r1(pick('precipitation')),
+      snow_cm: r1(pick('snowfall')),
+      wind_kmh: r1(pick('wind_speed_10m')),
+      humidity: null
+    };
+  }
+
+  function omDayHours(om, date) {
+    return omHourIndexes(om, date).map(i => omHourObject(om, i)).filter(Boolean);
+  }
+
+  function omDaySummary(om, date, weekday) {
+    const D = om.daily || {};
+    const di = Array.isArray(D.time) ? D.time.indexOf(date) : -1;
+    const hrs = omDayHours(om, date);
+    const temps = hrs.map(h => h.temp_c).filter(v => v !== null);
+    const precs = hrs.map(h => h.precip).filter(v => v !== null && v !== undefined);
+    const hi = di >= 0 ? r1(D.temperature_2m_max[di]) : (temps.length ? Math.max(...temps) : null);
+    const lo = di >= 0 ? r1(D.temperature_2m_min[di]) : (temps.length ? Math.min(...temps) : null);
+    const cond = di >= 0 ? wmoCond(D.weather_code[di]) : ((hrs[Math.floor(hrs.length / 2)] || {}).condition || '');
+    const precip = di >= 0 ? D.precipitation_probability_max[di] : (precs.length ? Math.max(...precs) : null);
+    const dayIdx = omHourAt(om, date, 12);
+    const nightIdx = omHourAt(om, date, 22);
+    const dayHr = omHourObject(om, dayIdx) || {};
+    const nightHr = omHourObject(om, nightIdx) || {};
+    return {
+      date,
+      weekday,
+      condition: cond,
+      high_c: hi,
+      low_c: lo,
+      precip: precip ?? null,
+      wind_kmh: dayHr.wind_kmh ?? null,
+      sunrise: di >= 0 && D.sunrise ? (D.sunrise[di] || '').slice(11, 16) || null : null,
+      sunset: di >= 0 && D.sunset ? (D.sunset[di] || '').slice(11, 16) || null : null,
+      daytime: {
+        condition: dayHr.condition || cond,
+        precipitation_chance: dayHr.precip ?? precip ?? 0,
+        wind_kmh: dayHr.wind_kmh ?? null
+      },
+      overnight: {
+        condition: nightHr.condition || cond,
+        precipitation_chance: nightHr.precip ?? 0,
+        wind_kmh: nightHr.wind_kmh ?? null
+      }
+    };
+  }
+
+  function buildResortWeather(rk, om) {
+    const cur = om.current || {};
+    const H = om.hourly || {};
+    const times = H.time || [];
+    const nowKey = (cur.time || '').slice(0, 13);
+    let start = times.findIndex(t => t.slice(0, 13) >= nowKey);
+    if (start < 0) start = 0;
+    const hours = [];
+    for (let i = start; i < Math.min(times.length, start + 12); i++) {
+      const h = omHourObject(om, i);
+      if (h) hours.push({ time: h.time, condition: h.condition, temp_c: h.temp_c, precip: h.precip, wind_kmh: h.wind_kmh });
+    }
+    return {
+      name: RESORT_NAMES[rk],
+      now: {
+        temp_c: r1(cur.temperature_2m),
+        feels_c: r1(cur.apparent_temperature),
+        condition: wmoCond(cur.weather_code),
+        humidity: cur.relative_humidity_2m ?? null,
+        wind_kmh: r1(cur.wind_speed_10m)
+      },
+      hours,
+      days: weekendDates().map(d => omDaySummary(om, d.date, d.weekday)),
+      pm10_grade: null
+    };
+  }
+
+  async function loadAllWeather(force) {
+    const keys = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
+    const resorts = {};
+    await Promise.all(keys.map(async (rk) => {
+      try {
+        const [om, grade] = await Promise.all([fetchOpenMeteo(rk, force), fetchAirQuality(rk)]);
+        resorts[rk] = buildResortWeather(rk, om);
+        resorts[rk].pm10_grade = grade;
+      } catch (err) {
+        resorts[rk] = { name: RESORT_NAMES[rk], error: String((err && err.message) || err), now: {}, hours: [], days: [] };
+      }
+    }));
+    if (!resorts.yongpyong || resorts.yongpyong.error) {
+      // 용평 실패 시 나머지는 그대로 두고 화면은 오류 카드로 안내한다
+    }
+    return { resorts };
+  }
+
+  async function localWeatherWeekend(rk, datesParam) {
+    const dates = String(datesParam || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
+    const om = await fetchOpenMeteo(rk);
+    return { resort: RESORT_NAMES[rk], days: dates.map(d => ({ date: d, hours: omDayHours(om, d) })) };
+  }
+
+  async function localWeatherDetail(rk, date) {
+    const om = await fetchOpenMeteo(rk);
+    return { resort: RESORT_NAMES[rk], date, hours: omDayHours(om, date) };
+  }
+
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem('x6_fav_cams') || '[]'); } catch { return []; }
+  }
+  function saveFavs(list) {
+    try { localStorage.setItem('x6_fav_cams', JSON.stringify(list)); } catch {}
+  }
+
+  function weatherEmoji(cond) {
+    const c = (cond || '').toLowerCase();
+    if (c.includes('fog') || c.includes('mist')) return '🌫️';
+    if (c.includes('snow') || c.includes('blizzard') || c.includes('flurr')) return '❄️';
+    if (c.includes('sleet') || c.includes('mix')) return '🌨️';
+    if (c.includes('heavy rain') || c.includes('thunder')) return '⛈️';
+    if (c.includes('rain') || c.includes('drizzle') || c.includes('shower')) return '🌧️';
+    if (c.includes('mostly clear') || c === 'clear' || c.includes('sunny')) return '☀️';
+    if (c.includes('partly cloudy')) return '⛅';
+    if (c.includes('cloudy') || c.includes('overcast')) return '☁️';
+    return '🌤️';
+  }
+
+  function condKo(cond) {
+    const c = (cond || '').toLowerCase();
+    if (c.includes('freezing rain')) return '어는 비';
+    if (c.includes('freezing drizzle')) return '어는 이슬비';
+    if (c.includes('thunder')) return '뇌우';
+    if (c.includes('fog')) return '안개';
+    if (c.includes('heavy snow') || c.includes('blizzard')) return '많은 눈';
+    if (c.includes('snow shower')) return '소나기 눈';
+    if (c.includes('overcast')) return '흐림';
+    if (c.includes('heavy rain')) return '강한 비';
+    if (c.includes('rain')) return '비';
+    if (c.includes('drizzle')) return '이슬비';
+    if (c.includes('snow')) return '눈';
+    if (c.includes('mostly clear') || c === 'clear') return '맑음';
+    if (c.includes('partly cloudy')) return '구름 조금';
+    if (c.includes('mostly cloudy')) return '구름 많음';
+    if (c.includes('cloudy')) return '흐림';
+    return cond || '-';
+  }
+
+  const RESORT_SLOPES = {
+    yongpyong: [
+      { lvl: '초급', cls: 'lvl-beg', items: [
+        { n: '옐로우', m: '600m', open: true, diff: '61m', avg: '6.8° (10%)', max: '9.6° (17%)', min: '4.0° (7%)', lift: '옐로우', note: '넓고 경사가 균등해 처음 스키를 배우기에 가장 좋은 대표 입문 코스예요.' },
+        { n: '뉴옐로우', m: '350m', diff: '60m', avg: '6.3° (10%)', max: '9.6° (17%)', min: '4.0° (7%)', lift: '옐로우 · 뉴옐로우', note: '옐로우 중상단부와 합류하는 짧은 초급 연습 코스예요.' }
+      ] },
+      { lvl: '초중급', cls: 'lvl-begmid', items: [
+        { n: '핑크', m: '600m', open: true, diff: '91m', avg: '8.0° (15%)', max: '13.0° (23%)', min: '5.1° (9%)', lift: '옐로우 · 핑크', note: '상단은 살짝 경사가 있고 중하단은 완만해 초급에서 중급으로 넘어갈 때 좋아요.' },
+        { n: '메가그린', m: '1,000m', diff: '108m', avg: '8.5° (10.4%)', max: '15.6° (26%)', min: '6.8° (12%)', lift: '메가그린 (고속 6인승)', note: '폭 180m의 국내 최대 광폭 슬로프로 시야가 트여 있고 보더에게 인기가 높아요.' }
+      ] },
+      { lvl: '중급', cls: 'lvl-mid', items: [
+        { n: '레드파라다이스', m: '1,000m', diff: '150m', avg: '12.4° (17.2%)', max: '20.3° (37%)', min: '7.4° (13%)', lift: '레드 · 뉴레드 · 블루', note: '레드 정상 사이드로 내려오는 변화감 있는 코스예요. 주말엔 폭이 좁아 주의가 필요해요.' },
+        { n: '골드파라다이스', m: '1,520m', diff: '222m', avg: '7.97° (14.6%)', max: '11.9° (21%)', min: '4.6° (8%)', lift: '골드 (고속 6인승)', note: '상단부터 하단까지 일정한 경사가 이어지는 설경 감상용 중급 코스예요.' },
+        { n: '레인보우파라다이스', m: '5,600m', diff: '702m', avg: '7.4° (15%)', max: '14.6° (26%)', min: '4.0° (7%)', lift: '발왕산 관광케이블카', note: '국내 최장 5.6km 파노라마 코스예요. 발왕산 정상에서 굽이치며 길게 내려와요.' }
+      ] },
+      { lvl: '중상급', cls: 'lvl-high', items: [
+        { n: '골드환타스틱', m: '1,850m', diff: '333m', avg: '10.2° (18%)', max: '18.3° (33%)', min: '2.9° (5%)', lift: '골드 (고속 6인승)', note: '3개 급사면과 2개 완사면이 번갈아 나오는 역동적인 중상급 코스예요.' }
+      ] },
+      { lvl: '상급', cls: 'lvl-high', items: [
+        { n: '뉴레드', m: '500m', open: true, diff: '194m', avg: '19.8° (19.4%)', max: '22.8° (42%)', min: '14.0° (25%)', lift: '레드 · 뉴레드', note: '중급에서 상급으로 넘어가는 연습 코스로 핑크 중단부와 만나요.' },
+        { n: '블루', m: '300m', diff: '80m', avg: '16.2° (26.7%)', max: '19.8° (36%)', min: '6.3° (11%)', lift: '블루 · 레드', note: '레드/골드 구역과 실버/그린 구역을 빠르게 오갈 수 있는 연결 상급 코스예요.' },
+        { n: '골드밸리', m: '1,850m', diff: '333m', avg: '11.3° (22%)', max: '23.3° (43%)', min: '4.0° (7%)', lift: '골드 (고속 6인승)', note: '상단 급경사 이후 일정한 경사가 길게 이어지는 상급자 계곡 코스예요.' },
+        { n: '레인보우4', m: '635m', diff: '180m', avg: '15.6° (28%)', max: '24.7° (46%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', note: '레인보우 존에서 비교적 부담 없이 즐길 수 있는 상급 코스예요.' }
+      ] },
+      { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: '레드', m: '1,000m', open: true, diff: '194m', avg: '11.9° (19.4%)', max: '26.6° (50%)', min: '5.1° (9%)', lift: '골드 · 뉴레드', note: '드래곤프라자 정면으로 시원하게 펼쳐진 용평의 상징적인 최상급 메인 코스예요.' },
+        { n: '레인보우1', m: '1,607m', diff: '500m', avg: '17.2° (40%)', max: '29.7° (57%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', note: 'FIS 국제대회·동계올림픽 공인 최상급 코스로 최대 경사 29.7°의 급사면이에요.' },
+        { n: '레인보우2', m: '752m', diff: '500m', avg: '21.3° (38%)', max: '29.2° (56%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', note: '26/27 시즌 상단부 미운영 구간이 있으니 현장 안내를 꼭 확인하세요.' },
+        { n: '레인보우3', m: '1,046m', diff: '500m', avg: '18.3° (36%)', max: '26.1° (49%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', note: '자연 모글이 자주 형성되는 익스트림 최상급 코스예요.' }
+      ] }
+    ],
+    alpensia: [
+      { lvl: '초급', cls: 'lvl-beg', items: [
+        { n: '알파', m: '648m', open: true, diff: '78m', avg: '6.9%', area: '32,481㎡', lift: '1호기 (알파 전용 4인승)', note: '전용 리프트가 분리돼 있어 입문자가 안전하게 반복 연습하기 좋아요.' }
+      ] },
+      { lvl: '중급', cls: 'lvl-mid', items: [
+        { n: '브라보', m: '1,351m', diff: '194m', avg: '8.6%', area: '49,115㎡', lift: '2호기 · 3호기', note: '알펜시아 최장 1,351m 코스예요. 중하단에서 최상급 찰리 코스와 합류하니 주의하세요.' }
+      ] },
+      { lvl: '상급', cls: 'lvl-high', items: [
+        { n: '델타', m: '634m', diff: '170m', avg: '16.5%', area: '12,990㎡', lift: '2호기 · 3호기', note: '리프트 아래로 잘 보이는 코스로 상급 기술 연습에 적합해요.' },
+        { n: '에코', m: '762m', diff: '194m', avg: '15.9%', area: '43,110㎡', lift: '2호기 · 3호기', note: 'FIS 공인 메인 상급 코스로 폭이 넓어 여유로운 고속 턴이 가능해요.' }
+      ] },
+      { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: '찰리', m: '374m', diff: '194m', avg: '21.1%', area: '13,794㎡', lift: '2호기 · 3호기', note: '상단 급경사를 내려온 뒤 중하단에서 브라보와 연결되는 최상급 코스예요.' },
+        { n: '폭스트롯', m: '826m', diff: '194m', avg: '14.4%', area: '26,158㎡', lift: '2호기 · 3호기', note: '폭이 좁고 경사가 심해 상급·최상급자에게만 권장되는 코스예요.' }
+      ] }
+    ],
+    high1: [
+      { lvl: '초급', cls: 'lvl-beg', items: [
+        { n: '제우스 3-1', m: '1,023m', open: true, diff: '132m', avg: '7.4°', max: '13.5°', lift: '주피터 (6인승)', note: '개장 초반 가장 먼저 여는 초급 구간으로 밸리콘도와 연결돼요.' },
+        { n: '아테나 3', m: '1,862m', open: true, diff: '228m', avg: '7.3°', max: '11.3°', width: '19.2m', lift: '아테나 (6인승)', note: '마운틴 콘도 쪽으로 길게 내려오는 완만한 초급 코스예요.' },
+        { n: '아테나 3-1', m: '1,162m', lift: '아테나 (6인승)', note: '아테나 3 하단과 연계해 마운틴 베이스로 이어지는 초급 구간이에요.' },
+        { n: '제우스 1', m: '2,328m', diff: '376m', avg: '9.5°', max: '13.6°', width: '41.3m', lift: '마운틴 곤돌라 · 빅토리아', note: '마운틴탑 정상에서 시작해 초보도 정상 설경을 즐기며 내려올 수 있는 롱 코스예요.' },
+        { n: '제우스 2', m: '2,198m', diff: '96m', avg: '7.5°', max: '13.5°', width: '19.9m', lift: '제우스 (6인승)', note: '밸리 허브까지 완만하게 이어지는 초급 4.2km 연결 코스의 핵심 구간이에요.' },
+        { n: '제우스 3', m: '1,835m', diff: '273m', avg: '8.7°', max: '13.8°', width: '71.2m', lift: '제우스 (6인승)', note: '평균 폭 71m로 매우 넓어 초보자가 턴을 연습하기 아주 쾌적해요.' }
+      ] },
+      { lvl: '중급', cls: 'lvl-mid', items: [
+        { n: '아테나 2', m: '1,666m', diff: '312m', avg: '11.2°', max: '21.9°', width: '42.0m', lift: '아테나 · 마운틴 곤돌라', note: '마운틴 허브에서 출발하는 시원한 중급 메인 코스예요.' },
+        { n: '헤라 1', m: '1,508m', diff: '197m', avg: '14.9°', max: '21.8°', width: '39.4m', lift: '헤라 (6인승)', note: '마운틴탑에서 밸리 허브 방면으로 내려오는 중급 코스예요.' }
+      ] },
+      { lvl: '중상급', cls: 'lvl-high', items: [
+        { n: '헤라 2', m: '1,301m', diff: '295m', avg: '17.4°', max: '24.2°', width: '38.8m', lift: '헤라 (6인승)', note: '헤라 1보다 경사가 살아있어 카빙 연습에 좋은 중상급 코스예요.' }
+      ] },
+      { lvl: '상급', cls: 'lvl-high', items: [
+        { n: '헤라 3', m: '1,278m', diff: '262m', avg: '19.8°', max: '25.8°', width: '36.6m', lift: '헤라 (6인승)', note: '최대 25.8°의 깔끔한 사면을 가진 상급 코스예요.' },
+        { n: '아폴로 1', m: '1,830m', diff: '349m', avg: '11.4°', max: '25.4°', width: '35.0m', lift: '아폴로 (4인승)', note: '상급 전용 구역인 아폴로 존의 대표 롱 코스예요.' },
+        { n: '아폴로 4', m: '1,569m', diff: '410m', avg: '15.5°', max: '24.2°', width: '54.7m', lift: '아폴로 (4인승)', note: '표고차 410m, 폭 54.7m로 시원한 고속 활주가 가능해요.' },
+        { n: '아폴로 Ⅵ', m: '1,543m', open: true, lift: '아폴로 (4인승)', note: '12월 5일 추가 개장한 상급 코스예요.' },
+        { n: '빅토리아 1', m: '1,439m', diff: '379m', avg: '15.6°', max: '27.7°', width: '49.1m', lift: '빅토리아 (4인승)', note: '밸리탑에서 밸리 허브로 떨어지는 다이내믹한 상급 코스예요.' }
+      ] },
+      { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: '아폴로 5', m: '1,239m', diff: '266m', avg: '22.1°', max: '33.0°', width: '40.8m', lift: '아폴로 (4인승)', note: '최대 33° 급사면을 자랑하는 하이원 대표 최상급 코스예요.' },
+        { n: '빅토리아 3', m: '1,311m', diff: '376m', avg: '17.0°', max: '35.4°', width: '34.1m', lift: '빅토리아 (4인승)', note: '최대 35.4°로 하이원에서 가장 가파른 최상급 익스트림 코스예요.' }
+      ] }
+    ],
+    wellihilli: [
+      { lvl: '초급', cls: 'lvl-beg', items: [
+        { n: 'D1', m: '621m', open: true, max: '14.0°', min: '6.0°', lift: '델타', note: '광장 바로 앞 메인 초급 코스로 접근성이 가장 좋아요.' },
+        { n: 'D+', m: '1,000m', open: true, max: '14.1°', min: '6.2°', lift: '델타 · 패밀리', note: '하단 웨이브·광폭 구역으로 12월 5일 추가 오픈했어요.' },
+        { n: 'A1', m: '450m', max: '15.1°', min: '5.2°', lift: '알파 · 뉴알파', note: '펀파크(지빙 세션)가 함께 운영되는 좌측 초급 구역이에요.' },
+        { n: 'A2', m: '598m', max: '10.6°', min: '5.7°', lift: '알파 · 뉴알파', note: '폭이 넓고 완만해 입문자가 턴을 익히기 좋아요.' },
+        { n: 'A3', m: '539m', max: '10.3°', min: '4.8°', lift: '알파 · 뉴알파', note: '전용 리프트 2기 덕분에 피크 시간에도 대기 부담이 적어요.' },
+        { n: 'S2', m: '814m', max: '11.7°', min: '3.5°', lift: '패밀리', note: '2.6km 스타익스프레스의 하단 초급 연결 구간이에요.' }
+      ] },
+      { lvl: '중급', cls: 'lvl-mid', items: [
+        { n: 'B2', m: '1,038m', open: true, max: '18.5°', min: '5.2°', lift: '브라보 · 뉴브라보', note: '1km 이상 길이의 시원한 중급 코스로 개장 당일부터 열렸어요.' },
+        { n: 'B1', m: '1,112m', max: '16.4°', min: '4.9°', lift: '브라보 · 뉴브라보', note: '모글·웨이브·기문 트레이닝이 자주 운영되는 중급 코스예요.' },
+        { n: 'D2', m: '421m', max: '25.8°', min: '4.9°', lift: '델타 · 보드워크', note: '슈퍼파이프(하프파이프) 구역이 포함된 특화 슬로프예요.' },
+        { n: 'S1', m: '1,786m', max: '9.9°', min: '3.3°', lift: '곤돌라', note: '정상에서 S2까지 총 2.6km로 이어지는 웰리힐리 최장 S자 코스예요.' }
+      ] },
+      { lvl: '상급', cls: 'lvl-high', items: [
+        { n: 'C1', m: '370m', max: '22.9°', min: '9.4°', lift: '챌린지 · 곤돌라', note: '국제 경기 공인 폭넓은 상급 코스예요.' },
+        { n: 'C4', m: '827m', max: '26.6°', min: '5.0°', lift: '챌린지 · 곤돌라', note: '중·상급 전용 고속 리프트로 빠르게 회전하기 좋아요.' },
+        { n: 'C5', m: '661m', max: '25.2°', min: '6.4°', lift: '챌린지 · 곤돌라', note: '사면 변화가 뚜렷한 상급 코스예요.' },
+        { n: 'E2', m: '650m', max: '25.0°', min: '5.3°', lift: '에코 · 곤돌라', note: '에코 리프트 아래로 내려오는 상급 전용 코스예요.' }
+      ] },
+      { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: 'C3', m: '504m', max: '32.1°', min: '5.8°', lift: '챌린지 · 곤돌라', note: '스노보드 선수권대회가 열렸던 최대 32.1° 프로급 사면이에요.' },
+        { n: 'E1', m: '625m', max: '32.0°', min: '8.3°', lift: '에코 · 곤돌라', note: '게이트 전용으로도 쓰이는 최상급 급사면이에요.' },
+        { n: 'E3', m: '351m', max: '27.7°', min: '8.2°', lift: '에코 · 곤돌라', note: '짧지만 강렬한 경사를 즐길 수 있는 최상급 코스예요.' }
+      ] }
+    ],
+    elysian: [
+      { lvl: '초급', cls: 'lvl-beg', items: [
+        { n: '팬더', m: '255m', open: true, avg: '7.9%', lift: 'A1', note: '경사 7.9%(약 4.5°)로 가장 완만해 스키·보드 첫 입문에 딱 좋아요.' },
+        { n: '래빗', m: '342m', open: true, avg: '10.0%', lift: 'A', note: '챌린지하우스 쪽에서 반복 연습하기 좋은 초급 코스예요.' }
+      ] },
+      { lvl: '중급', cls: 'lvl-mid', items: [
+        { n: '제브라', m: '342m', avg: '27.8%', lift: 'B · C', note: '상급으로 가기 전 속도감을 익히기 좋아요. (12/5 미개장)' },
+        { n: '드래곤', m: '608m', avg: '22.0%', lift: 'B · C', note: '알프하우스 정상에서 내려오는 대표 중급 코스예요(래빗 연결 시 1,500m).' },
+        { n: '호스', m: '493m', avg: '16.1%', lift: 'B · C · D', note: '중급 코스 중 평균 경사가 완만해 첫 중급 도전에 알맞아요.' },
+        { n: '페가수스', m: '343m', avg: '28.4%', lift: 'B · C · D', note: '스키하우스 방면으로 내려오는 경사감 있는 중급 코스예요.' },
+        { n: '디어', m: '768m', avg: '22.1%', lift: 'B · C · D', note: '강촌의 대표적인 긴 중급 슬로프로 리드미컬한 턴 연습에 좋아요.' },
+        { n: '퓨마', m: '570m', avg: '15.9%', lift: 'B · C · D', note: '비교적 부드러운 경사로 여유롭게 내려오기 좋은 중급 코스예요.' }
+      ] },
+      { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: '래퍼드', m: '463m', avg: '52%', lift: 'C · D · E', note: '평균 경사 52%의 가파른 최상급 코스예요.' },
+        { n: '재규어', m: '468m', avg: '54%', lift: 'C · D · E', note: '강촌에서 가장 가파른 최상급 코스(54%)로 숙련자 전용이에요.' }
+      ] }
+    ],
+    jisan: [
+      { lvl: '초급', cls: 'lvl-beg', items: [
+        { n: '1-1번', m: '300m', diff: '42m', avg: '5° (8.7%)', lift: '선키드 (에스컬레이터)', note: '경사 5°로 가장 완만하며 리프트 대신 무빙워크로 편하게 오를 수 있어요.' },
+        { n: '1번', m: '300m', diff: '44m', avg: '7°', lift: '레몬 리프트', note: '초급자가 리프트 탑승을 익히며 반복 활주하기 좋은 코스예요.' }
+      ] },
+      { lvl: '중급', cls: 'lvl-mid', items: [
+        { n: '2번', m: '700m', diff: '145m', avg: '9°', lift: '오렌지 리프트', note: '초급 300m에서 벗어나 중급 700m 롱 턴을 연습하기 좋은 오렌지 코스예요.' }
+      ] },
+      { lvl: '중상급', cls: 'lvl-high', items: [
+        { n: '3번(중·상)', m: '720m', diff: '145m', avg: '9°', lift: '뉴오렌지 리프트', note: '중급과 상급 구간이 섞여 있는 뉴오렌지 코스예요.' },
+        { n: '7번', m: '1,200m', diff: '177m', avg: '13°', lift: '실버 리프트', note: '지산에서 가장 긴 1,200m 슬로프로 실버 구역에서 길게 탈 수 있어요.' }
+      ] },
+      { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: '5번(상·최상)', m: '870m', diff: '209m', avg: '21°', lift: '블루 리프트', note: '평균 21° 경사의 블루 상·최상급 메인 코스예요.' },
+        { n: '6번', m: '900m', diff: '209m', avg: '24°', lift: '실버 리프트', note: '지산에서 가장 가파른 24° 최상급 익스트림 코스예요.' }
+      ] }
+    ]
+  };
+
+  const RESORT_LIFTS = {
+    yongpyong: [
+      { lift: '옐로우 · 핑크', lvl: '초·초중급', cls: 'lvl-beg', desc: '옐로우(초급), 뉴옐로우(초급), 핑크(초중급) — 드래곤프라자 앞 입문 동선' },
+      { lift: '메가그린 (6인승)', lvl: '초중급', cls: 'lvl-begmid', desc: '메가그린(초중급) — 타워콘도·그린스낵 쪽 180m 광폭 슬로프' },
+      { lift: '레드 · 뉴레드', lvl: '상·최상급', cls: 'lvl-high', desc: '레드파라다이스(중), 뉴레드(상), 레드(최상) — 정면 메인 존' },
+      { lift: '블루 · 브릿지', lvl: '연결용', cls: 'lvl-etc', desc: '레드/골드 구역 ↔ 그린/실버 구역 이동용 연결 리프트' },
+      { lift: '골드 (6인승)', lvl: '중·상급', cls: 'lvl-mid', desc: '골드파라다이스(중), 골드환타스틱(중상), 골드밸리(상) — 골드스낵 방면' },
+      { lift: '발왕산 케이블카', lvl: '중·최상급', cls: 'lvl-exp', desc: '레인보우파라다이스(중·5.6km), 레인보우 1~4(상·최상) — 정상 1,458m' }
+    ],
+    alpensia: [
+      { lift: '1호기 (4인승)', lvl: '초급', cls: 'lvl-beg', desc: '알파(초급) 전용 리프트 — 입문자 분리 동선' },
+      { lift: '2호기 · 3호기', lvl: '중~최상급', cls: 'lvl-high', desc: '브라보(중), 델타·에코(상), 찰리·폭스트롯(최상) 연결' }
+    ],
+    high1: [
+      { lift: '주피터 · 제우스', lvl: '초급', cls: 'lvl-beg', desc: '제우스 1·2·3·3-1(초급) — 밸리콘도 ↔ 밸리허브' },
+      { lift: '아테나 (6인승)', lvl: '초·중급', cls: 'lvl-mid', desc: '아테나 3·3-1(초급), 아테나 2(중급) — 마운틴콘도 ↔ 마운틴허브' },
+      { lift: '헤라 (6인승)', lvl: '중·상급', cls: 'lvl-high', desc: '헤라 1(중), 헤라 2(중상), 헤라 3(상) — 밸리허브 ↔ 마운틴탑' },
+      { lift: '빅토리아 · 아폴로', lvl: '상·최상급', cls: 'lvl-exp', desc: '빅토리아 1~3, 아폴로 1~6 — 상·최상급 전용 존' },
+      { lift: '운탄고도 케이블카', lvl: '전 구간', cls: 'lvl-etc', desc: '마운틴·밸리·팰리스 3개 노선 (마운틴탑 정상 1,340m 직통)' }
+    ],
+    wellihilli: [
+      { lift: '알파 · 뉴알파', lvl: '초급', cls: 'lvl-beg', desc: 'A1·A2·A3(초급·펀파크) — 광장 좌측 초급 존' },
+      { lift: '델타 · 패밀리', lvl: '초·중급', cls: 'lvl-begmid', desc: 'D1·D+·S2(초급), D2(중급·슈퍼파이프) — 광장 정면' },
+      { lift: '브라보 · 뉴브라보', lvl: '중급', cls: 'lvl-mid', desc: 'B1·B2(중급·1km+) — 중급 반복 라이딩' },
+      { lift: '챌린지 · 에코 · 곤돌라', lvl: '중~최상급', cls: 'lvl-exp', desc: 'S1(중급·2.6km 최장), C1~C5(상·최상), E1~E3(상·최상)' }
+    ],
+    elysian: [
+      { lift: 'A · A1 · 썬키드', lvl: '초급', cls: 'lvl-beg', desc: '팬더(A1), 래빗(A) — 챌린지하우스 쪽 초급 존' },
+      { lift: 'B · C', lvl: '중급', cls: 'lvl-mid', desc: '제브라·드래곤·호스·페가수스·디어·퓨마 — 알프하우스 정상 연결' },
+      { lift: 'D · E', lvl: '중·최상급', cls: 'lvl-exp', desc: '중급 전 구간 + 래퍼드·재규어(최상급) — 스키하우스 방면' }
+    ],
+    jisan: [
+      { lift: '선키드 · 레몬', lvl: '초급', cls: 'lvl-beg', desc: '1-1번(선키드), 1번(레몬) — 입문 전용' },
+      { lift: '오렌지 · 뉴오렌지', lvl: '중·상급', cls: 'lvl-mid', desc: '2번(중급), 3번(중·상급) — 중급 700m 연습' },
+      { lift: '블루 · 실버', lvl: '중상~최상급', cls: 'lvl-exp', desc: '7번(1,200m 중상), 5번(상·최상), 6번(최상)' }
+    ]
+  };
+
+  const WEEKEND_REC = [
+    {
+      cat: '추천 (날씨·설질·오픈 기준 상위)',
+      cls: 'cat-good',
+      items: [
+        { rk: 'yongpyong', rank: 1, name: '모나 용평', tag: '추천', meta: '오픈 4면(초·중·상·최상) · 토 12시 전 맑음 · 2~9°C', reason: '가장 먼저 개장해 난이도별 4면이 모두 열려 있고, 토요일 오후 1시 비 오기 전까지 오전 설질과 코스 선택지가 가장 좋아요.' },
+        { rk: 'high1', rank: 2, name: '하이원 리조트', tag: '추천', meta: '정상 1,340m · 오픈 2면(초급) · 일 낮 흐림/소강', reason: '거리를 빼면 해발 고도가 가장 높아 영상 기온에서도 설질 방어력이 제일 좋고, 일요일 낮엔 비가 잦아들어 타기 무난해요.' }
+      ]
+    },
+    {
+      cat: '보통 · 조건부',
+      cls: 'cat-mid',
+      items: [
+        { rk: 'wellihilli', rank: 3, name: '웰리힐리파크', tag: '조건부', meta: '오픈 2~3면(초·중급) · 일 낮 비 그침 · 2~10°C', reason: '일요일 낮엔 비가 그치지만, 토요일 오후 강한 비가 예보돼 있고 개장 초기라 오픈 슬로프 수가 아직 적어요.' },
+        { rk: 'alpensia', rank: 4, name: '알펜시아 리조트', tag: '조건부', meta: '오픈 1면(초급 알파) · 주말 이슬비 · 2~9°C', reason: '대관령 고원이라 기온은 낮은 편이지만, 초급 알파 1면만 운영 중이라 코스 다양성이 아쉬워요.' }
+      ]
+    },
+    {
+      cat: '비추천 (이번 주말은 비추)',
+      cls: 'cat-bad',
+      items: [
+        { rk: 'elysian', rank: 5, name: '엘리시안 강촌', tag: '비추천', meta: '낮 최고 12°C · 습설/슬러시 우려 · 하단 3면 오픈', reason: '거리를 제외하면 낮 기온이 9~12°C로 가장 높고 토요일 밤까지 비가 내려 눈이 무거운 슬러시가 될 가능성이 커요.' },
+        { rk: 'jisan', rank: 6, name: '지산 포레스트', tag: '비추천', meta: '26/27 시즌 미개장', reason: '아직 시즌 개장 전이라 이번 주말엔 이용할 수 없어요. 다음 주 이후 개장 공지를 기다리는 게 좋아요.' }
+      ]
+    }
+  ];
+
+  function renderRecommendations() {
+    const q = document.getElementById('recQuickBar');
+    if (q) {
+      const chips = WEEKEND_REC.flatMap(cat =>
+        cat.items.map(it => `<button type="button" class="rec-qbtn ${cat.cls} ${activeResort === it.rk ? 'active' : ''}" data-rec-jump="${it.rk}">${it.rank}.${it.name.split(' ')[0] === '모나' ? '용평' : it.name.split(' ')[0]} (${it.tag})</button>`)
+      ).join('');
+      q.innerHTML = `<span class="rec-quick-title">🏆 주말순</span>${chips}`;
+    }
+    const el = document.getElementById('recContent');
+    if (!el) return;
+    el.innerHTML = WEEKEND_REC.map(cat => `
+      <div class="rec-cat">
+        <div class="rec-cat-title"><span class="lvl-badge ${cat.cls}">${cat.cat}</span></div>
+        <div class="rec-grid">
+          ${cat.items.map(it => `
+            <button type="button" class="rec-item" data-rec-jump="${it.rk}">
+              <div class="rec-item-top">
+                <strong>${it.rank}위 · ${it.name}</strong>
+                <span class="lvl-badge ${cat.cls}">${it.tag}</span>
+              </div>
+              <div class="rec-meta">${it.meta}</div>
+              <div class="rec-reason">${it.reason}</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderLifts() {
+    Object.keys(RESORT_LIFTS).forEach(rk => {
+      const box = document.querySelector(`[data-lifts="${rk}"]`);
+      if (!box) return;
+      const rows = RESORT_LIFTS[rk].map(r => `
+        <div class="slope-group">
+          <span class="lvl-badge ${r.cls}" style="flex:0 0 88px;font-size:10px;padding:2px 4px;">${r.lift}</span>
+          <div style="font-size:11px;line-height:1.45;color:var(--text);flex:1;">${r.desc}</div>
+        </div>
+      `).join('');
+      box.innerHTML = `<div class="slopes-head"><span>🚠 리프트별 동선 가이드</span><small style="color:var(--muted);">어느 리프트 → 어느 슬로프</small></div>${rows}`;
+    });
+  }
+
+  function renderSlopes() {
+    Object.keys(RESORT_SLOPES).forEach(rk => {
+      const box = document.querySelector(`[data-slopes="${rk}"]`);
+      if (!box) return;
+      const rows = RESORT_SLOPES[rk].map((g, gi) => `
+        <div class="slope-group">
+          <span class="lvl-badge ${g.cls}">${g.lvl}</span>
+          <div class="slope-chips">
+            ${g.items.map((s, si) => `<button type="button" class="slope-chip ${s.open ? 'is-open' : ''}" data-slope="${rk}|${gi}|${si}">${s.n}${s.m ? `<small>${s.m}</small>` : ''}</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+      box.innerHTML = `<div class="slopes-head"><span>🎿 전체 슬로프 난이도</span><small>● 초록 = 오픈 · 누르면 상세 제원</small></div>${rows}`;
+    });
+  }
+
+  function openSlopeModal(rk, gi, si) {
+    const g = RESORT_SLOPES[rk] && RESORT_SLOPES[rk][gi];
+    const s = g && g.items[si];
+    if (!g || !s) return;
+    document.getElementById('slopeModalTitle').textContent = s.n;
+    const lvlEl = document.getElementById('slopeModalLvl');
+    lvlEl.textContent = g.lvl;
+    lvlEl.className = `lvl-badge ${g.cls}`;
+    const openEl = document.getElementById('slopeModalOpen');
+    openEl.textContent = s.open ? '오늘 오픈' : (rk === 'jisan' ? '개장 전' : '미오픈 / 확인 필요');
+    openEl.className = `badge ${s.open ? 'open' : 'closed'}`;
+    document.getElementById('slopeModalSub').textContent = `${RESORT_NAMES[rk]} · 공식 슬로프 제원`;
+
+    const specs = [
+      ['연장 길이', s.m || '공식 미공개'],
+      ['표고차', s.diff || '공식 미공개'],
+      ['평균 경사', s.avg || '공식 미공개'],
+      ['최대 / 최저 경사', s.max ? `${s.max}${s.min ? ` / ${s.min}` : ''}` : '공식 미공개'],
+      ['연결 리프트', s.lift || '공식 안내 참고'],
+      s.width ? ['평균 폭', s.width] : (s.area ? ['슬로프 면적', s.area] : null)
+    ].filter(Boolean);
+
+    document.getElementById('slopeModalGrid').innerHTML = specs.map(([k, v]) => `
+      <div class="spec-box"><div class="sk">${k}</div><div class="sv">${v}</div></div>
+    `).join('');
+    document.getElementById('slopeModalNote').textContent = s.note || '';
+
+    const sm = document.getElementById('slopeModal');
+    sm.classList.add('open');
+    sm.setAttribute('aria-hidden', 'false');
+  }
+
+  function findCam(rk, idx) {
+    return (RESORT_CAMS[rk] || []).find(c => c.idx === idx) || (RESORT_CAMS[rk] || [])[0];
+  }
+
+  function renderCamGrids() {
+    const favs = new Set(getFavs());
+    Object.keys(RESORT_CAMS).forEach(rk => {
+      const grid = document.querySelector(`[data-camgrid="${rk}"]`);
+      if (!grid) return;
+      grid.innerHTML = RESORT_CAMS[rk].map(cam => {
+        const idx = cam.idx;
+        const id = `${rk}:${idx}`;
+        const isSel = selectedCam[rk] === idx;
+        const isFav = favs.has(id);
+        return `
+          <div class="cam-item ${isSel ? 'selected' : ''}">
+            <button class="cam-select" type="button" data-pick="${rk}:${idx}">
+              <small><em class="lvl-badge ${cam.cls}" style="font-style:normal;">${cam.lvl}</em> <span style="color:var(--muted);font-weight:600;">CAM ${String(idx + 1).padStart(2, '0')}</span></small>
+              <span class="cname">${cam.name}</span>
+            </button>
+            <button class="star-btn ${isFav ? 'saved' : ''}" type="button" data-fav="${id}" aria-label="즐겨찾기">${isFav ? '★' : '☆'}</button>
+          </div>
+        `;
+      }).join('');
+    });
+
+    // Update fav view
+    const favList = Array.from(favs);
+    const favGrid = document.getElementById('favGrid');
+    const favEmpty = document.getElementById('favEmpty');
+    favEmpty.style.display = favList.length ? 'none' : 'block';
+    favGrid.innerHTML = favList.map(id => {
+      const [rk, idxStr] = id.split(':');
+      const idx = Number(idxStr);
+      const cam = findCam(rk, idx);
+      if (!cam) return '';
+      return `
+        <div class="cam-item">
+          <button class="cam-select" type="button" data-jump="${rk}:${idx}">
+            <small>${RESORT_NAMES[rk]} · <em class="lvl-badge ${cam.cls}" style="font-style:normal;">${cam.lvl}</em></small>
+            <span class="cname">${cam.name}</span>
+          </button>
+          <button class="star-btn saved" type="button" data-fav="${id}" aria-label="즐겨찾기 해제">★</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const YONGPYONG_URLS = [
+    'cam08', 'cam11', 'cam01', 'cam02', 'cam05', 'cam03', 'cam04', 'cam06', 'cam07', 'cam10'
+  ].map(cam => `https://live.yongpyong.co.kr/${cam}/index.m3u8`);
+  const WELLIHILLI_URLS = [
+    'cam02', 'cam03', 'cam04', 'cam05', 'cam06', 'cam01'
+  ].map(cam => `https://live.wellihillipark.com/wellihillipark/_definst_/${cam}.stream/playlist.m3u8`);
+  const ELYSIAN_CHANNELS = ['01', '06', '02', '03', '04', '05'];
+  const ELYSIAN_REGISTRY = 'https://raw.githubusercontent.com/powder-nomad/open-ski-data/main/registry/kr/gangwon/elysian-gangchon/webcams.json';
+  const ALPENSIA_YOUTUBE = 'https://www.youtube.com/embed/hU6FtSnVEyw?autoplay=1&mute=1&playsinline=1';
+  const CAM_ERROR_TEXT = '현재 송출 중이 아니거나 연결 지연 — 공식 웹캠 버튼 이용';
+
+  let liveOn = true;
+  const livePlayers = {}; // rk -> { el, url, hls }
+  let elysianMapPromise = null;
+
+  function elysianUrlMap() {
+    if (!elysianMapPromise) {
+      elysianMapPromise = fetch(ELYSIAN_REGISTRY, { cache: 'no-store' })
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(json => {
+          const map = {};
+          (json.webcams || []).forEach(item => {
+            const u = item.url || '';
+            ELYSIAN_CHANNELS.forEach(ch => {
+              if (u.includes(`webcam${ch}.elysian.co.kr`)) map[ch] = u;
+            });
+          });
+          return map;
+        })
+        .catch(() => {
+          elysianMapPromise = null;
+          return {};
+        });
+    }
+    return elysianMapPromise;
+  }
+
+  function liveCamUrl(rk, idx) {
+    if (rk === 'yongpyong') return Promise.resolve(YONGPYONG_URLS[idx] || YONGPYONG_URLS[0]);
+    if (rk === 'wellihilli') return Promise.resolve(WELLIHILLI_URLS[idx] || WELLIHILLI_URLS[0]);
+    if (rk === 'elysian') {
+      return elysianUrlMap().then(map => map[ELYSIAN_CHANNELS[idx]] || map[ELYSIAN_CHANNELS[0]] || null);
+    }
+    return Promise.resolve(null);
+  }
+
+  function stopLive(rk) {
+    const p = livePlayers[rk];
+    if (!p) return;
+    delete livePlayers[rk];
+    if (p.hls) { try { p.hls.destroy(); } catch (_) {} }
+    if (p.el && p.el.tagName === 'VIDEO') {
+      try {
+        p.el.pause();
+        p.el.removeAttribute('src');
+        p.el.load();
+      } catch (_) {}
+    }
+  }
+
+  function setStatus(rk, text) {
+    const st = document.getElementById(`status-${rk}`);
+    if (!st) return;
+    if (text) {
+      st.style.display = 'block';
+      st.textContent = text;
+    } else {
+      st.style.display = 'none';
+    }
+  }
+
+  async function playLiveCam(rk) {
+    if (rk === 'alpensia') {
+      const box = document.getElementById('live-alpensia');
+      if (!box) return;
+      if (box.dataset.src !== ALPENSIA_YOUTUBE) {
+        box.dataset.src = ALPENSIA_YOUTUBE;
+        box.innerHTML = `<iframe src="${ALPENSIA_YOUTUBE}" title="알펜시아 유튜브 실시간 라이브" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      setStatus(rk, null);
+      return;
+    }
+    const video = document.getElementById(`video-${rk}`);
+    if (!video) return;
+    const idx = selectedCam[rk] || 0;
+    let url = null;
+    try {
+      url = await liveCamUrl(rk, idx);
+    } catch (_) {
+      url = null;
+    }
+    if (!url) {
+      setStatus(rk, rk === 'elysian' ? '엘리시안 웹캠 주소를 불러오지 못했어요 — 새로고침하거나 공식 웹캠 버튼 이용' : CAM_ERROR_TEXT);
+      return;
+    }
+    const cur = livePlayers[rk];
+    if (cur && cur.url === url && !video.paused) return;
+    stopLive(rk);
+    setStatus(rk, '실시간 영상 연결 중...');
+    const nativeHls = !!video.canPlayType('application/vnd.apple.mpegurl');
+    const player = { el: video, url, hls: null };
+    livePlayers[rk] = player;
+    const fail = () => {
+      if (livePlayers[rk] === player) setStatus(rk, CAM_ERROR_TEXT);
+    };
+    if (window.Hls && window.Hls.isSupported() && !nativeHls) {
+      const hls = new window.Hls({ maxBufferLength: 12, backBufferLength: 30 });
+      player.hls = hls;
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        if (livePlayers[rk] === player) setStatus(rk, null);
+        video.play().catch(() => {});
+      });
+      hls.on(window.Hls.Events.ERROR, (_evt, data) => {
+        if (!data || !data.fatal) return;
+        if (livePlayers[rk] !== player) return;
+        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+          try { hls.recoverMediaError(); } catch (_) { fail(); }
+          return;
+        }
+        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+          fail();
+          try { hls.startLoad(); } catch (_) {}
+          return;
+        }
+        fail();
+        stopLive(rk);
+      });
+      hls.loadSource(url);
+      hls.attachMedia(video);
+    } else {
+      video.src = url;
+      video.addEventListener('loadedmetadata', () => {
+        if (livePlayers[rk] === player) setStatus(rk, null);
+        video.play().catch(() => {});
+      }, { once: true });
+      video.addEventListener('error', fail, { once: true });
+    }
+  }
+
+  function startLiveLoop() {
+    if (liveOn) playLiveCam(activeResort);
+  }
+
+  function selectResort(rk) {
+    activeResort = rk;
+    document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.getAttribute('data-resort') === rk));
+    document.querySelectorAll('.resort-panel').forEach(p => p.classList.toggle('active', p.getAttribute('data-panel') === rk));
+    document.querySelectorAll('.info-panel').forEach(p => p.classList.toggle('active', p.getAttribute('data-panel-info') === rk));
+    document.querySelectorAll('.news-panel').forEach(p => p.classList.toggle('active', p.getAttribute('data-panel-news') === rk));
+    const mapImg = document.getElementById('slopeMapImg');
+    if (mapImg) {
+      mapImg.src = `maps/${rk}.jpg`;
+      mapImg.alt = `${RESORT_NAMES[rk] || ''} 슬로프 맵`;
+    }
+    document.querySelectorAll('.rec-qbtn').forEach(b => b.classList.toggle('active', b.getAttribute('data-rec-jump') === rk));
+    renderWeatherPanel();
+    if (liveOn) {
+      Object.keys(livePlayers).forEach(k => { if (k !== rk) stopLive(k); });
+      playLiveCam(rk);
+    }
+  }
+
+  function updateSyncTime() {
+    const el = document.getElementById('syncTime');
+    if (!el) return;
+    const d = new Date();
+    el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  const weekendHoursCache = {};
+  let activeHourDay = 'all';
+
+  function buildHourlyItems(rk, days) {
+    const cached = weekendHoursCache[rk];
+    if (cached && cached.length) {
+      const list = [];
+      cached.forEach((dObj, i) => {
+        const dayMeta = days[i] || {};
+        const wk = WEEKDAY_KO[dayMeta.weekday] || dayMeta.weekday || (dObj.date || '').slice(5);
+        if (activeHourDay !== 'all' && activeHourDay !== String(i)) return;
+        (dObj.hours || []).forEach(h => {
+          const hr = parseInt((h.time || '').slice(0, 2), 10);
+          if (!Number.isNaN(hr) && hr % 3 === 0) {
+            list.push({ ...h, dayLabel: wk });
+          }
+        });
+      });
+      return list;
+    }
+    return ((lastWeatherData[rk] || {}).hours || []).map(h => ({ ...h, dayLabel: '오늘' }));
+  }
+
+  async function ensureWeekendHours(rk, days) {
+    if (!days || !days.length || weekendHoursCache[rk]) return;
+    const dates = days.map(d => d.date).filter(Boolean).join(',');
+    if (!dates) return;
+    try {
+      const data = await localWeatherWeekend(rk, dates);
+      if (data && Array.isArray(data.days) && data.days.length) {
+        weekendHoursCache[rk] = data.days;
+        if (rk === 'yongpyong') weekendHoursCache.alpensia = data.days;
+        if (activeResort === rk) renderWeatherPanel();
+      }
+    } catch (_) {}
+  }
+
+  function fmtMm(v) {
+    if (v === null || v === undefined) return '-';
+    const n = Number(v);
+    if (Number.isNaN(n)) return '-';
+    return n === 0 ? '0mm' : `${n.toFixed(1)}mm`;
+  }
+
+  function renderHourlyStripOnly() {
+    const wrap = document.getElementById('hourlyStripWrap');
+    if (!wrap) return;
+    const info = lastWeatherData[activeResort] || {};
+    const days = info.days || [];
+    const items = buildHourlyItems(activeResort, days);
+    wrap.innerHTML = items.length ? items.map(h => {
+      const mmHi = h.precip_mm && Number(h.precip_mm) > 0;
+      return `
+      <div class="h-cell">
+        <div class="d-tag">${h.dayLabel}</div>
+        <div class="t">${h.time}</div>
+        <div class="ic">${weatherEmoji(h.condition)}</div>
+        <div class="tp">${h.temp_c ?? '-'}°</div>
+        <div class="rn">💧${h.precip ?? 0}%</div>
+        <div style="font-size:10px;color:${mmHi ? 'var(--blue)' : 'var(--muted)'};font-weight:${mmHi ? '700' : '500'};">${fmtMm(h.precip_mm)}</div>
+        <div style="font-size:10px;color:var(--muted);">💨${h.wind_kmh ?? '-'}km/h</div>
+      </div>
+    `;
+    }).join('') : '<div style="font-size:11px;color:var(--muted);padding:6px;">시간별 예보를 불러오는 중...</div>';
+  }
+
+  function renderWeatherPanel() {
+    updateSyncTime();
+    document.getElementById('weatherResortName').textContent = RESORT_NAMES[activeResort] || '';
+    const info = lastWeatherData[activeResort];
+    const box = document.getElementById('weatherContent');
+    if (!info || info.error) {
+      box.innerHTML = '<div class="now-card"><span style="color:var(--muted);font-size:13px;">날씨를 불러오지 못했어요</span></div>';
+      return;
+    }
+    const now = info.now || {};
+    const days = info.days || [];
+    const items = buildHourlyItems(activeResort, days);
+    ensureWeekendHours(activeResort, days);
+
+    const nowHtml = `
+      <div class="now-card">
+        <div class="now-big">
+          <span class="deg">${weatherEmoji(now.condition)} ${now.temp_c ?? '-'}°</span>
+          <span class="cond">${condKo(now.condition)}</span>
+        </div>
+        <div class="now-metrics">
+          <div><span>체감온도</span><strong>${now.feels_c ?? '-'}°C</strong></div>
+          <div><span>풍속</span><strong>${now.wind_kmh ?? '-'} km/h</strong></div>
+          <div><span>습도 / 미세먼지</span><strong>${now.humidity ?? '-'}% · ${info.pm10_grade || '-'}</strong></div>
+        </div>
+      </div>
+    `;
+
+    const dayTabBtns = days.map((d, idx) => {
+      const wk = WEEKDAY_KO[d.weekday] || d.weekday || '';
+      return `<button type="button" class="h-day-tab ${activeHourDay === String(idx) ? 'active' : ''}" data-hday="${idx}">${wk}</button>`;
+    }).join('');
+
+    const hourlyHtml = `
+      <div class="sec-label">
+        <span>금·토·일 3시간별 날씨</span>
+        <div class="h-day-tabs">
+          <button type="button" class="h-day-tab ${activeHourDay === 'all' ? 'active' : ''}" data-hday="all">전체</button>
+          ${dayTabBtns}
+        </div>
+      </div>
+      <div class="hourly-strip" id="hourlyStripWrap">
+        ${items.map(h => {
+          const mmHi = h.precip_mm && Number(h.precip_mm) > 0;
+          return `
+          <div class="h-cell">
+            <div class="d-tag">${h.dayLabel}</div>
+            <div class="t">${h.time}</div>
+            <div class="ic">${weatherEmoji(h.condition)}</div>
+            <div class="tp">${h.temp_c ?? '-'}°</div>
+            <div class="rn">💧${h.precip ?? 0}%</div>
+            <div style="font-size:10px;color:${mmHi ? 'var(--blue)' : 'var(--muted)'};font-weight:${mmHi ? '700' : '500'};">${fmtMm(h.precip_mm)}</div>
+            <div style="font-size:10px;color:var(--muted);">💨${h.wind_kmh ?? '-'}km/h</div>
+          </div>
+        `;
+        }).join('')}
+      </div>
+    `;
+
+    const daysHtml = `
+      <div class="sec-label"><span>금 · 토 · 일 예보</span><span>눌러서 상세 보기</span></div>
+      <div class="days-list">
+        ${days.map((d, idx) => {
+          const mmdd = (d.date || '').slice(5).replace('-', '/');
+          const wk = WEEKDAY_KO[d.weekday] || d.weekday || '';
+          let cond = d.condition;
+          let precip = d.precip;
+          let low = d.low_c;
+          let high = d.high_c;
+          const cachedDay = (weekendHoursCache[activeResort] || [])[idx];
+          let dayMmText = '';
+          if (cachedDay && Array.isArray(cachedDay.hours) && cachedDay.hours.length) {
+            const hrs = cachedDay.hours;
+            const mmVals = hrs.map(h => h.precip_mm).filter(v => v != null);
+            if (mmVals.length) {
+              const totalMm = mmVals.reduce((a, b) => a + Number(b), 0);
+              dayMmText = ` (${totalMm === 0 ? '0mm' : totalMm.toFixed(1) + 'mm'})`;
+            }
+            if (low == null || high == null) {
+              const temps = hrs.map(h => h.temp_c).filter(v => v != null);
+              const precs = hrs.map(h => h.precip).filter(v => v != null);
+              if (temps.length) { low = Math.min(...temps); high = Math.max(...temps); }
+              if (precs.length) precip = Math.max(...precs);
+              cond = cond || (hrs[Math.floor(hrs.length / 2)] || {}).condition;
+            }
+          }
+          return `
+            <button class="day-row" type="button" data-resort="${activeResort}" data-day-idx="${idx}">
+              <span class="d-name">${mmdd} (${wk})</span>
+              <span>${weatherEmoji(cond)}</span>
+              <span class="d-cond">${cond ? condKo(cond) : '불러오는 중'} · 💧${precip ?? 0}%${dayMmText}</span>
+              <span class="d-temp">${low ?? '-'}° / ${high ?? '-'}° ▸</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    box.innerHTML = nowHtml + hourlyHtml + daysHtml;
+  }
+
+  // Modal for day detail
+  const modal = document.getElementById('weatherModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSummary = document.getElementById('modalSummary');
+  const modalHours = document.getElementById('modalHours');
+  function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  async function openDayDetail(rk, dayIdx) {
+    const info = lastWeatherData[rk];
+    if (!info || !info.days || !info.days[dayIdx]) return;
+    const d = info.days[dayIdx];
+    const wk = WEEKDAY_KO[d.weekday] || d.weekday || '';
+    const mmdd = (d.date || '').slice(5).replace('-', '/');
+    modalTitle.textContent = `${RESORT_NAMES[rk]} · ${wk} (${mmdd}) 상세 날씨`;
+    const dayPart = d.daytime || {};
+    const nightPart = d.overnight || {};
+    modalSummary.innerHTML = `
+      <div class="summary-pill">
+        <strong>낮 (${condKo(dayPart.condition || d.condition)})</strong>
+        최고 ${d.high_c ?? '-'}°C · 강수 ${dayPart.precipitation_chance ?? d.precip ?? 0}% · 바람 ${dayPart.wind_kmh ?? '-'}km/h
+      </div>
+      <div class="summary-pill">
+        <strong>밤 (${condKo(nightPart.condition || d.condition)})</strong>
+        최저 ${d.low_c ?? '-'}°C · 강수 ${nightPart.precipitation_chance ?? d.precip ?? 0}% · 일출 ${d.sunrise || '-'} / 일몰 ${d.sunset || '-'}
+      </div>
+    `;
+    modalHours.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px;">시간대별 날씨 불러오는 중...</div>';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    try {
+      const json = await localWeatherDetail(rk, d.date);
+      const hours = json.hours || [];
+      const headHtml = `
+        <div class="hour-head">
+          <span>시간</span>
+          <span>날씨</span>
+          <span>기온</span>
+          <span>강수확률</span>
+          <span>강수량</span>
+          <span>풍속</span>
+        </div>
+      `;
+      modalHours.innerHTML = hours.length ? (headHtml + hours.map(h => {
+        const feelsText = (h.feels_c !== null && h.feels_c !== undefined) ? ` <span style="color:var(--muted);font-weight:400;">(체감 ${h.feels_c}°)</span>` : '';
+        let mmText = '-';
+        if (h.precip_mm !== null && h.precip_mm !== undefined) {
+          const val = Number(h.precip_mm);
+          mmText = val === 0 ? '0mm' : `${val.toFixed(1)}mm`;
+        }
+        const mmStyle = (h.precip_mm && Number(h.precip_mm) > 0) ? 'color:var(--blue);font-weight:700;' : 'color:var(--muted);';
+        return `
+          <div class="hour-row">
+            <span style="font-weight:700;color:var(--muted);">${h.time}</span>
+            <span class="hour-cond"><span class="ico">${weatherEmoji(h.condition)}</span><span class="txt">${condKo(h.condition)}</span></span>
+            <span style="font-weight:700;">${h.temp_c ?? '-'}°C${feelsText}</span>
+            <span style="color:var(--blue);font-weight:600;text-align:center;">💧${h.precip ?? 0}%</span>
+            <span style="${mmStyle}text-align:center;">${mmText}</span>
+            <span style="color:var(--muted);text-align:right;">${h.wind_kmh ?? '-'}km/h</span>
+          </div>
+        `;
+      }).join('')) : '<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px;">시간대별 예보가 아직 없어요.</div>';
+    } catch {
+      modalHours.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px;">불러오지 못했어요.</div>';
+    }
+  }
+
+  // Events
+  document.getElementById('resortTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.rtab');
+    if (btn) selectResort(btn.getAttribute('data-resort'));
+  });
+
+  let activeCmpDay = 'all';
+  const CMP_ORDER = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
+  const CMP_SHORT = { yongpyong: '모나 용평', alpensia: '알펜시아', high1: '하이원', wellihilli: '웰리힐리', elysian: '엘리시안 강촌', jisan: '지산' };
+
+  async function loadCompareWeather() {
+    const statusEl = document.getElementById('cmpStatus');
+    const baseDays = ((lastWeatherData.yongpyong || {}).days) || [];
+    const dates = baseDays.map(d => d.date).filter(Boolean).join(',');
+    if (!dates) {
+      renderCompareTable();
+      return;
+    }
+    const fetchKeys = ['yongpyong', 'high1', 'wellihilli', 'elysian', 'jisan'].filter(rk => !weekendHoursCache[rk]);
+    if (fetchKeys.length) {
+      if (statusEl) statusEl.textContent = '6개 스키장 금·토·일 예보를 불러오는 중...';
+      await Promise.all(fetchKeys.map(async rk => {
+        try {
+          const data = await localWeatherWeekend(rk, dates);
+          if (data && Array.isArray(data.days) && data.days.length) {
+            weekendHoursCache[rk] = data.days;
+            if (rk === 'yongpyong') weekendHoursCache.alpensia = data.days;
+          }
+        } catch (_) {}
+      }));
+      if (statusEl) statusEl.textContent = '스키장 이름을 누르면 해당 웹캠으로 이동해요 · 가로로 넘겨 비교하세요';
+    }
+    if (weekendHoursCache.yongpyong && !weekendHoursCache.alpensia) {
+      weekendHoursCache.alpensia = weekendHoursCache.yongpyong;
+    }
+    renderCompareTable();
+  }
+
+  function renderCompareTable() {
+    const wrap = document.getElementById('cmpTableWrap');
+    if (!wrap) return;
+    const baseDays = ((lastWeatherData.yongpyong || {}).days) || [];
+    const sample = weekendHoursCache.yongpyong || weekendHoursCache.high1 || weekendHoursCache.elysian;
+    if (!sample || !sample.length) {
+      wrap.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--muted);">날씨 데이터를 불러오는 중이에요...</div>';
+      return;
+    }
+    const dayLabels = baseDays.map(d => WEEKDAY_KO[d.weekday] || d.weekday || '').filter(Boolean);
+    const titleEl = document.getElementById('cmpTitle');
+    if (titleEl && dayLabels.length) {
+      titleEl.textContent = `🌦️ 6개 스키장 ${dayLabels.join('·')} 3시간 날씨 비교`;
+    }
+    const tabsEl = document.getElementById('cmpDayTabs');
+    if (tabsEl && baseDays.length) {
+      tabsEl.innerHTML = `<button type="button" class="h-day-tab ${activeCmpDay === 'all' ? 'active' : ''}" data-cday="all">전체</button>` +
+        baseDays.map((d, idx) => {
+          const wk = WEEKDAY_KO[d.weekday] || d.weekday || (d.date || '').slice(5);
+          return `<button type="button" class="h-day-tab ${activeCmpDay === String(idx) ? 'active' : ''}" data-cday="${idx}">${wk}</button>`;
+        }).join('');
+    }
+    const cols = [];
+    sample.forEach((dObj, i) => {
+      if (activeCmpDay !== 'all' && activeCmpDay !== String(i)) return;
+      const dayMeta = baseDays[i] || {};
+      const wk = WEEKDAY_KO[dayMeta.weekday] || dayMeta.weekday || (dObj.date || '').slice(5);
+      (dObj.hours || []).forEach(h => {
+        const hr = parseInt((h.time || '').slice(0, 2), 10);
+        if (!Number.isNaN(hr) && hr % 3 === 0) {
+          cols.push({ dayIdx: i, wk, time: h.time });
+        }
+      });
+    });
+
+    const headRow = `<tr><th>스키장</th>${cols.map(c => `<th><div>${c.wk}</div><div>${c.time.slice(0, 2)}시</div></th>`).join('')}</tr>`;
+    const bodyRows = CMP_ORDER.map(rk => {
+      const daysArr = weekendHoursCache[rk] || [];
+      const cells = cols.map(c => {
+        const dObj = daysArr[c.dayIdx];
+        const hrObj = dObj && (dObj.hours || []).find(x => x.time === c.time);
+        if (!hrObj) return '<td>-</td>';
+        const p = hrObj.precip ?? 0;
+        const rainCls = p >= 35 ? 'cmp-rain-hi' : 'cmp-rain';
+        const mmHi = hrObj.precip_mm && Number(hrObj.precip_mm) > 0;
+        return `<td><div>${weatherEmoji(hrObj.condition)} ${hrObj.temp_c ?? '-'}°</div><div class="${rainCls}">💧${p}%</div><div style="font-size:10px;color:${mmHi ? 'var(--blue)' : 'var(--muted)'};font-weight:${mmHi ? '700' : '500'};">${fmtMm(hrObj.precip_mm)}</div><div style="font-size:10px;color:var(--muted);">💨${hrObj.wind_kmh ?? '-'}km/h</div></td>`;
+      }).join('');
+      return `<tr><td><button type="button" class="cmp-rbtn" data-cmp-jump="${rk}">${CMP_SHORT[rk]}</button></td>${cells}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `<table class="cmp-table"><thead>${headRow}</thead><tbody>${bodyRows}</tbody></table>`;
+  }
+
+  document.getElementById('navDash').addEventListener('click', () => {
+    document.getElementById('navDash').classList.add('active');
+    document.getElementById('navFav').classList.remove('active');
+    document.getElementById('navCmp').classList.remove('active');
+    document.getElementById('dashView').classList.remove('hidden');
+    document.getElementById('favView').classList.remove('active');
+    document.getElementById('cmpView').classList.remove('active');
+  });
+  document.getElementById('navFav').addEventListener('click', () => {
+    document.getElementById('navFav').classList.add('active');
+    document.getElementById('navDash').classList.remove('active');
+    document.getElementById('navCmp').classList.remove('active');
+    document.getElementById('dashView').classList.add('hidden');
+    document.getElementById('favView').classList.add('active');
+    document.getElementById('cmpView').classList.remove('active');
+  });
+  document.getElementById('navCmp').addEventListener('click', () => {
+    document.getElementById('navCmp').classList.add('active');
+    document.getElementById('navDash').classList.remove('active');
+    document.getElementById('navFav').classList.remove('active');
+    document.getElementById('dashView').classList.add('hidden');
+    document.getElementById('favView').classList.remove('active');
+    document.getElementById('cmpView').classList.add('active');
+    loadCompareWeather();
+  });
+
+  document.body.addEventListener('click', (e) => {
+    const pickBtn = e.target.closest('[data-pick]');
+    if (pickBtn) {
+      const [rk, idxStr] = pickBtn.getAttribute('data-pick').split(':');
+      const idx = Number(idxStr);
+      selectedCam[rk] = idx;
+      const pill = document.getElementById(`pill-${rk}`);
+      const title = document.getElementById(`title-${rk}`);
+      const cam = findCam(rk, idx);
+      if (pill && cam) pill.textContent = `${cam.lvl} · CAM ${String(idx + 1).padStart(2, '0')}`;
+      if (title && cam) title.textContent = cam.name;
+      renderCamGrids();
+      if (liveOn) playLiveCam(rk);
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      const [rk, idxStr] = jumpBtn.getAttribute('data-jump').split(':');
+      const idx = Number(idxStr);
+      selectedCam[rk] = idx;
+      document.getElementById('navDash').click();
+      const pill = document.getElementById(`pill-${rk}`);
+      const title = document.getElementById(`title-${rk}`);
+      const cam = findCam(rk, idx);
+      if (pill && cam) pill.textContent = `${cam.lvl} · CAM ${String(idx + 1).padStart(2, '0')}`;
+      if (title && cam) title.textContent = cam.name;
+      selectResort(rk);
+      renderCamGrids();
+      return;
+    }
+    const liveToggle = e.target.closest('[data-live-toggle]');
+    if (liveToggle) {
+      liveOn = !liveOn;
+      document.querySelectorAll('[data-live-toggle]').forEach(b => {
+        b.classList.toggle('on', liveOn);
+        b.textContent = liveOn ? '● LIVE 갱신' : '⏸ 일시정지';
+      });
+      if (liveOn) {
+        startLiveLoop();
+      } else {
+        Object.keys(livePlayers).forEach(stopLive);
+      }
+      return;
+    }
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) {
+      const id = favBtn.getAttribute('data-fav');
+      const list = getFavs();
+      const idx = list.indexOf(id);
+      if (idx >= 0) list.splice(idx, 1); else list.push(id);
+      saveFavs(list);
+      renderCamGrids();
+      return;
+    }
+    const slopeBtn = e.target.closest('[data-slope]');
+    if (slopeBtn) {
+      const [rk, gi, si] = slopeBtn.getAttribute('data-slope').split('|');
+      openSlopeModal(rk, Number(gi), Number(si));
+      return;
+    }
+    const cDayBtn = e.target.closest('[data-cday]');
+    if (cDayBtn) {
+      activeCmpDay = cDayBtn.getAttribute('data-cday') || 'all';
+      document.querySelectorAll('[data-cday]').forEach(b => b.classList.toggle('active', b.getAttribute('data-cday') === activeCmpDay));
+      renderCompareTable();
+      return;
+    }
+    const cmpJump = e.target.closest('[data-cmp-jump]');
+    if (cmpJump) {
+      const rk = cmpJump.getAttribute('data-cmp-jump');
+      selectResort(rk);
+      document.getElementById('navDash').click();
+      return;
+    }
+    const hDayBtn = e.target.closest('[data-hday]');
+    if (hDayBtn) {
+      activeHourDay = hDayBtn.getAttribute('data-hday') || 'all';
+      document.querySelectorAll('.h-day-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-hday') === activeHourDay));
+      renderHourlyStripOnly();
+      return;
+    }
+    const recBtn = e.target.closest('[data-rec-jump]');
+    if (recBtn) {
+      const rk = recBtn.getAttribute('data-rec-jump');
+      selectResort(rk);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const dayBtn = e.target.closest('.day-row');
+    if (dayBtn) {
+      openDayDetail(dayBtn.getAttribute('data-resort'), Number(dayBtn.getAttribute('data-day-idx')));
+    }
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ 불러오는 중...';
+    try {
+      const json = await loadAllWeather(true);
+      lastWeatherData = (json && json.resorts) || {};
+      renderWeatherPanel();
+    } catch {}
+    finally { btn.disabled = false; btn.textContent = '🔄'; }
+  });
+
+  document.getElementById('slopeModalClose').addEventListener('click', () => {
+    const sm = document.getElementById('slopeModal');
+    sm.classList.remove('open');
+    sm.setAttribute('aria-hidden', 'true');
+  });
+  document.getElementById('slopeModal').addEventListener('click', (e) => {
+    if (e.target.id === 'slopeModal') {
+      e.target.classList.remove('open');
+      e.target.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // Interactive pinch-zoom + pan + double-tap for slope map modal
+  let zScale = 1, zX = 0, zY = 0;
+  let startDist = 0, startScale = 1, dragStart = null, lastTap = 0;
+  const mzModal = document.getElementById('mapZoomModal');
+  const mzInner = document.getElementById('mapZoomInner');
+  const mzImg = document.getElementById('mapZoomImg');
+
+  function applyZoom() {
+    if (zScale <= 1.02) { zScale = 1; zX = 0; zY = 0; }
+    mzImg.style.transform = `translate(${zX}px, ${zY}px) scale(${zScale})`;
+    document.getElementById('zoomResetBtn').textContent = `${zScale.toFixed(1)}x`;
+  }
+  function resetZoom() { zScale = 1; zX = 0; zY = 0; applyZoom(); }
+
+  document.getElementById('slopeMapWrap').addEventListener('click', () => {
+    mzImg.src = `maps/${activeResort}.jpg`;
+    resetZoom();
+    mzModal.classList.add('open');
+    mzModal.setAttribute('aria-hidden', 'false');
+  });
+  document.getElementById('mapZoomClose').addEventListener('click', () => {
+    mzModal.classList.remove('open');
+    mzModal.setAttribute('aria-hidden', 'true');
+  });
+  document.getElementById('zoomInBtn').addEventListener('click', () => {
+    zScale = Math.min(5, zScale + 0.6); applyZoom();
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => {
+    zScale = Math.max(1, zScale - 0.6); applyZoom();
+  });
+  document.getElementById('zoomResetBtn').addEventListener('click', resetZoom);
+
+  mzInner.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      startDist = Math.hypot(dx, dy);
+      startScale = zScale;
+      dragStart = null;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        e.preventDefault();
+        zScale = zScale > 1.2 ? 1 : 2.5;
+        zX = 0; zY = 0;
+        applyZoom();
+        lastTap = 0;
+        return;
+      }
+      lastTap = now;
+      if (zScale > 1) {
+        dragStart = { x: e.touches[0].clientX - zX, y: e.touches[0].clientY - zY };
+      }
+    }
+  }, { passive: false });
+
+  mzInner.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      zScale = Math.min(5, Math.max(1, startScale * (dist / startDist)));
+      applyZoom();
+    } else if (e.touches.length === 1 && dragStart && zScale > 1) {
+      e.preventDefault();
+      zX = e.touches[0].clientX - dragStart.x;
+      zY = e.touches[0].clientY - dragStart.y;
+      applyZoom();
+    }
+  }, { passive: false });
+
+  mzInner.addEventListener('touchend', () => { startDist = 0; dragStart = null; });
+
+  renderCamGrids();
+  renderSlopes();
+  renderLifts();
+  renderRecommendations();
+  startLiveLoop();
+  if (window.initialData && window.initialData.resorts) {
+    lastWeatherData = window.initialData.resorts;
+    renderWeatherPanel();
+  } else {
+    loadAllWeather().then(j => { lastWeatherData = (j && j.resorts) || {}; renderWeatherPanel(); }).catch(() => {});
+  }
+</script>
+</body>
+</html>
