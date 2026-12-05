@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X6+ 모바일 폭 확인</title>
+<style>
+  body { margin: 0; background: #20242b; color: #e8eef6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  h1 { font-size: 20px; margin: 14px 16px 6px; }
+  .note { margin: 0 16px 12px; font-size: 13px; color: #9fb0c4; }
+  .row { display: flex; gap: 18px; align-items: flex-start; padding: 0 16px 24px; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; font-weight: 700; color: #ffb27a; margin-bottom: 6px; }
+  .phone { width: 390px; overflow: hidden; border-radius: 12px; border: 1px solid #3a4250; background: #000; }
+  .phone img { display: block; width: 100%; height: auto; }
+  iframe { display: block; border: 0; background: #fff; }
+  #measure { margin: 0 16px 16px; font-size: 12.5px; line-height: 1.7; color: #cfe0f2; white-space: pre-wrap; background: #171a1f; border: 1px solid #3a4250; border-radius: 10px; padding: 10px 12px; }
+</style>
+</head>
+<body>
+<h1>X6+ 중간 균형 확인 (344 / 390 / 사용자 화면 재현)</h1>
+<p class="note">왼쪽 두 개는 실제 모바일 폭 iframe, 오른쪽은 사용자가 보낸 웹 화면처럼 980px 레이아웃을 366px로 축소한 모습입니다.</p>
+<div id="measure">측정 중…</div>
+<div class="row">
+  <figure>
+    <figcaption>344 × 1100</figcaption>
+    <iframe id="f344" src="/x6-ski/?v=balance" width="344" height="1100"></iframe>
+  </figure>
+  <figure>
+    <figcaption>390 × 1100</figcaption>
+    <iframe id="f390" src="/x6-ski/?v=balance" width="390" height="1100"></iframe>
+  </figure>
+  <figure>
+    <figcaption>사용자 웹 화면 재현: 980px 레이아웃 → 366px</figcaption>
+    <div class="phone" style="width:366px;height:1118px;">
+      <iframe id="f980" src="/x6-ski/?v=balance" width="980" height="3000" style="transform:scale(0.3735);transform-origin:0 0;"></iframe>
+    </div>
+  </figure>
+</div>
+<script>
+function probe(name, id) {
+  const f = document.getElementById(id);
+  const d = f.contentDocument, w = f.contentWindow;
+  const q = (sel) => d.querySelector(sel);
+  const cs = (el, prop) => el ? w.getComputedStyle(el).getPropertyValue(prop) : 'n/a';
+  const body = cs(d.body, 'font-size');
+  const rtab = cs(q('.rtab'), 'font-size');
+  const link = cs(q('.link-btn'), 'font-size');
+  const deg = cs(q('.now-big .deg'), 'font-size');
+  const cell = q('.h-cell') ? cs(q('.h-cell'), 'width') : 'n/a';
+  const tp = cs(q('.h-cell .tp'), 'font-size');
+  const t = cs(q('.h-cell .t'), 'font-size');
+  const hour = cs(q('.day-row'), 'font-size');
+  const chip = cs(q('.slope-chip'), 'font-size');
+  const cmp = cs(q('.cmp-table'), 'font-size');
+  const stage = q('.stage');
+  const ar = stage ? (stage.getBoundingClientRect().width / stage.getBoundingClientRect().height).toFixed(3) : 'n/a';
+  const de = d.documentElement;
+  const over = [];
+  d.querySelectorAll('body *').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.right > w.innerWidth + 1 && w.getComputedStyle(el).position !== 'fixed') over.push(el.className || el.tagName);
+  });
+  const navWrap = q('.nav-pills') ? q('.nav-pills').getBoundingClientRect().height : 0;
+  const actRows = (() => {
+    const box = q('.action-links'); if (!box) return 'n/a';
+    const tops = [...box.children].map((c) => Math.round(c.getBoundingClientRect().top));
+    return new Set(tops).size;
+  })();
+  return `${name}: 보이는 폭 ${w.innerWidth} / 문서폭 ${de.scrollWidth} (넘침 ${over.length}) | 본문 ${body} · 스키장탭 ${rtab} · 액션 ${link} · 기온 ${deg}
+  3시간카드 ${cell} · 기온 ${tp} · 시간 ${t} | 일별 ${hour} · 칩 ${chip} · 비교표 ${cmp}
+  16:9 비율 ${ar} · 상단탭 높이 ${Math.round(navWrap)}px · 액션 버튼 줄 수 ${actRows}
+  넘침 요소: ${over.slice(0, 6).join(', ') || '없음'}`;
+}
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const out = [probe('344', 'f344'), probe('390', 'f390')].join('\n\n');
+    document.getElementById('measure').textContent = out;
+  }, 2500);
+});
+</script>
+</body>
+</html>
