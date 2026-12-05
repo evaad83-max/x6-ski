@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>X6 모바일 폭 확인용</title>
+<style>
+  body { margin: 0; background: #0b0f14; color: #e2e8f0; font-family: sans-serif; }
+  .row { display: flex; gap: 24px; padding: 16px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .label { font-size: 13px; color: #94a3b8; }
+  iframe { border: 1px solid #334155; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col"><div class="label">344 x 844 (갤폴드 접힘 근사)</div>
+    <iframe id="f344" data-src="../" width="344" height="844"></iframe></div>
+  <div class="col"><div class="label">390 x 844</div>
+    <iframe id="f390" data-src="../" width="390" height="844"></iframe></div>
+  <div class="col"><div class="label">440 x 844</div>
+    <iframe id="f440" data-src="../" width="440" height="844"></iframe></div>
+</div>
+<script>
+  document.querySelectorAll('iframe[data-src]').forEach(function (fr) { fr.src = fr.dataset.src + '?v=' + Date.now(); });
+</script>
+</body>
+</html>
