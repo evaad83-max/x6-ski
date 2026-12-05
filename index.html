@@ -2270,6 +2270,16 @@
     if (liveOn) playLiveCam(activeResort);
   }
 
+  function syncCamLabel(rk) {
+    const idx = selectedCam[rk] || 0;
+    const cam = findCam(rk, idx);
+    if (!cam) return;
+    const pill = document.getElementById(`pill-${rk}`);
+    const title = document.getElementById(`title-${rk}`);
+    if (pill) pill.textContent = `${cam.lvl} · CAM ${String(idx + 1).padStart(2, '0')}`;
+    if (title) title.textContent = cam.name;
+  }
+
   function selectResort(rk) {
     activeResort = rk;
     document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.getAttribute('data-resort') === rk));
@@ -2282,6 +2292,7 @@
       mapImg.alt = `${RESORT_NAMES[rk] || ''} 슬로프 맵`;
     }
     document.querySelectorAll('.rec-qbtn').forEach(b => b.classList.toggle('active', b.getAttribute('data-rec-jump') === rk));
+    syncCamLabel(rk);
     renderWeatherPanel();
     if (liveOn) {
       Object.keys(livePlayers).forEach(k => { if (k !== rk) stopLive(k); });
@@ -2842,6 +2853,7 @@
   mzInner.addEventListener('touchend', () => { startDist = 0; dragStart = null; });
 
   renderCamGrids();
+  Object.keys(selectedCam).forEach(syncCamLabel);
   renderSlopes();
   renderLifts();
   renderRecommendations();
