@@ -25,7 +25,9 @@
     }
     function check() {
       var sw = screenW();
-      var phone = sw > 0 && sw <= 540 && screenMin() <= 540;
+      var smin = screenMin();
+      // 세로/가로 어느 쪽이든 '짧은 변'이 폰 크기면 대상 (PC·태블릿·갤폴드 펼침은 제외)
+      var phone = smin > 0 && smin <= 540 && sw > 0;
       var iw = window.innerWidth || d.clientWidth || 0;
       // ③ viewport 메타를 늦게 읽는 WebView: 폰 폭으로 다시 지정
       if (phone && iw >= 650 && meta) {
