@@ -1,0 +1,30 @@
+{
+  "name": "X6+ 스키장 웹캠 & 날씨",
+  "short_name": "X6+ 스키",
+  "id": "/x6-ski/",
+  "start_url": "/x6-ski/",
+  "scope": "/x6-ski/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["weather", "travel", "sports"],
+  "description": "X6+ 시즌패스 6개 스키장 실시간 웹캠과 금·토·일 날씨를 한 화면에서.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

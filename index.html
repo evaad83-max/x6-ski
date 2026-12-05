@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
 <meta name="description" content="X6+ 시즌패스 6개 스키장 실시간 웹캠과 금·토·일 날씨를 한 화면에서.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>X6+ 스키장 웹캠 &amp; 날씨</title>
 <style>
   :root {
@@ -2863,6 +2866,16 @@
     renderWeatherPanel();
   } else {
     loadAllWeather().then(j => { lastWeatherData = (j && j.resorts) || {}; renderWeatherPanel(); }).catch(() => {});
+  }
+</script>
+<script>
+  // PWA: 홈 화면 설치 + 오프라인 껍데기. 파일로 열었을 때는 등록하지 않는다.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('serviceWorker 등록 실패', err);
+      });
+    });
   }
 </script>
 </body>
