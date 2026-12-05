@@ -71,6 +71,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
   }
   .brand {
     display: flex;
@@ -79,12 +80,16 @@
     font-weight: 800;
     font-size: 14px;
     letter-spacing: -0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .brand span { color: var(--accent); }
   .nav-pills {
     display: flex;
     gap: 5px;
     align-items: center;
+    flex-wrap: nowrap;
+    max-width: 100%;
   }
   .nav-btn {
     appearance: none;
@@ -96,6 +101,13 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  @media (max-width: 560px) {
+    .topbar-inner { gap: 6px; }
+    .nav-pills { width: 100%; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .nav-btn { padding: 6px 10px; font-size: 12px; }
   }
   .nav-btn.active {
     background: var(--accent);
