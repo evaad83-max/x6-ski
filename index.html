@@ -3,6 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<script>
+  /* WebView PC 폭 강제 렌더 자동 보정 (아래 CSS 의 html.force-mobile 규칙과 한 쌍) */
+  (function () {
+    var d = document.documentElement;
+    var meta = document.querySelector('meta[name="viewport"]');
+    function testW() {
+      var m = /[?&]fmtest=([0-9]+)/.exec(location.search);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+    function screenW() { return testW() || (window.screen && screen.width) || 0; }
+    function screenMin() {
+      if (testW()) return testW();
+      if (!window.screen) return 0;
+      return Math.min(screen.width || 0, screen.height || 0);
+    }
+    function check() {
+      var sw = screenW();
+      var phone = sw > 0 && sw <= 540 && screenMin() <= 540;
+      var iw = window.innerWidth || d.clientWidth || 0;
+      // ③ viewport 메타를 늦게 읽는 WebView: 폰 폭으로 다시 지정
+      if (phone && iw >= 650 && meta) {
+        meta.setAttribute('content', 'width=' + sw + ', initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover');
+        iw = window.innerWidth || d.clientWidth || 0;
+      }
+      // ④ 메타를 무시하는 WebView: 실제 폰 폭만큼 확대해 미니앱과 같은 크기·밀도로
+      if (phone && iw >= 650) {
+        var z = Math.round((iw / sw) * 100) / 100;
+        if (z < 1.05) z = 1.05;
+        if (z > 4) z = 4;
+        d.style.setProperty('--fm-zoom', String(z));
+        d.style.zoom = String(z);
+        d.classList.add('force-mobile');
+      } else if (d.classList.contains('force-mobile')) {
+        d.style.removeProperty('--fm-zoom');
+        d.style.zoom = '';
+        d.classList.remove('force-mobile');
+      }
+    }
+    check();
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function () { requestAnimationFrame(check); });
+    }
+    setTimeout(check, 120);
+    setTimeout(check, 400);
+    window.addEventListener('resize', check);
+    window.addEventListener('orientationchange', function () { setTimeout(check, 250); });
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1099,6 +1147,26 @@
     gap: 8px;
   }
   .sync-bar strong { color: var(--open-text); font-weight: 700; }
+
+  /* ---------- 변환 APK(WebView) PC 폭 강제 렌더 → 폰 레이아웃 복원 ----------
+     viewport 메타가 무시돼 980px 로 그려지는 환경에서는 미디어쿼리가 980px 기준으로
+     판단되므로, 폰에서 쓰는 규칙을 html.force-mobile 아래에 그대로 다시 적용한다.
+     (zoom 은 JS 가 --fm-zoom 으로 넣는다) */
+  html.force-mobile { zoom: var(--fm-zoom, 2.5); }
+  html.force-mobile .topbar { padding: 8px 10px; }
+  html.force-mobile .topbar-inner { gap: 6px; }
+  html.force-mobile .nav-pills { width: 100%; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html.force-mobile .nav-btn { padding: 6px 8px; font-size: 13px; }
+  html.force-mobile .refresh-btn { padding: 6px 8px; position: sticky; right: 0; }
+  html.force-mobile .wrap { padding: 10px 10px; }
+  html.force-mobile .panel { padding: 11px; }
+  html.force-mobile .main-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html.force-mobile .cam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.force-mobile .rec-grid { grid-template-columns: 1fr; }
+  html.force-mobile .modal-backdrop { align-items: flex-end; }
+  html.force-mobile .modal-sheet { max-height: calc(82vh / var(--fm-zoom, 2.5)); }
+  html.force-mobile .day-row { grid-template-columns: 88px 26px minmax(0, 1fr) auto; gap: 6px; padding: 10px 10px; }
+  html.force-mobile .day-row .d-cond { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
 </style>
 </head>
 <body>
