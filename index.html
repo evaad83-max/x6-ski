@@ -112,10 +112,11 @@
     flex-shrink: 0;
   }
   @media (max-width: 560px) {
+    .topbar { padding: 8px 10px; }
     .topbar-inner { gap: 6px; }
     .nav-pills { width: 100%; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .nav-btn { padding: 7px 9px; font-size: 13.5px; }
-    .refresh-btn { padding: 6px 9px; }
+    .nav-btn { padding: 7px 8px; font-size: 13.5px; }
+    .refresh-btn { padding: 6px 8px; position: sticky; right: 0; }
   }
   .nav-btn.active {
     background: var(--accent);
@@ -1078,7 +1079,7 @@
     max-width: 960px;
     margin: 0 auto;
     padding: 0 12px 7px;
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--muted);
     display: flex;
     justify-content: space-between;
