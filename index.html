@@ -9,12 +9,17 @@
     var d = document.documentElement;
     var meta = document.querySelector('meta[name="viewport"]');
     function testW() {
-      var m = /[?&]fmtest=([0-9]+)/.exec(location.search);
+      var m = /[?&]fmtest=([0-9]+)(?:x([0-9]+))?/.exec(location.search);
       return m ? parseInt(m[1], 10) : 0;
+    }
+    function testH() {
+      var m = /[?&]fmtest=([0-9]+)(?:x([0-9]+))?/.exec(location.search);
+      return m && m[2] ? parseInt(m[2], 10) : 0;
     }
     function screenW() { return testW() || (window.screen && screen.width) || 0; }
     function screenMin() {
-      if (testW()) return testW();
+      var w = testW();
+      if (w) return testH() ? Math.min(w, testH()) : w;
       if (!window.screen) return 0;
       return Math.min(screen.width || 0, screen.height || 0);
     }
