@@ -114,7 +114,8 @@
   @media (max-width: 560px) {
     .topbar-inner { gap: 6px; }
     .nav-pills { width: 100%; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .nav-btn { padding: 8px 11px; font-size: 14px; }
+    .nav-btn { padding: 7px 9px; font-size: 13.5px; }
+    .refresh-btn { padding: 6px 9px; }
   }
   .nav-btn.active {
     background: var(--accent);
@@ -258,6 +259,7 @@
     padding: 8px 13px;
     border-radius: 8px;
     cursor: pointer;
+    flex-shrink: 0;
   }
   .live-btn.on {
     background: rgba(239, 68, 68, 0.85);
@@ -292,8 +294,9 @@
   }
   .badge.open { background: var(--open-bg); color: var(--open-text); }
   .badge.closed { background: var(--closed-bg); color: var(--closed-text); }
-  .stage-title h2 { margin: 0; font-size: 21px; font-weight: 800; color: #fff; }
-  .stage-title p { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.9); }
+  .stage-title { min-width: 0; }
+  .stage-title h2 { margin: 0; font-size: 21px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage-title p { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .slope-bar {
     background: var(--surface-2);
@@ -807,6 +810,7 @@
   .day-row:hover { border-color: var(--accent); }
   .day-row .d-name { font-weight: 700; white-space: nowrap; }
   .day-row .d-cond { color: var(--muted); font-size: 14.5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .day-row .d-precip { white-space: nowrap; }
   .day-row .d-temp { font-weight: 700; font-size: 15.5px; text-align: right; white-space: nowrap; }
   /* 좁은 폰에서는 날씨·강수량을 줄바꿈으로 모두 보여준다 */
   @media (max-width: 560px) {
@@ -2565,7 +2569,7 @@
             <button class="day-row" type="button" data-resort="${activeResort}" data-day-idx="${idx}">
               <span class="d-name">${mmdd} (${wk})</span>
               <span>${weatherEmoji(cond)}</span>
-              <span class="d-cond">${cond ? condKo(cond) : '불러오는 중'} · 💧${precip ?? 0}%${dayMmText}</span>
+              <span class="d-cond"><span>${cond ? condKo(cond) : '불러오는 중'}</span> · <span class="d-precip">💧${precip ?? 0}%${dayMmText}</span></span>
               <span class="d-temp">${low ?? '-'}° / ${high ?? '-'}° ▸</span>
             </button>
           `;
