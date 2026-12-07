@@ -1,6 +1,6 @@
 /* FireGate PWA 서비스 워커 — /firegate/ 범위의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'firegate-shell-v6'; /* 화면 구성이 바뀌면 올린다(v6: 포트폴리오별 자동 주문 스위치) */
+const CACHE = 'firegate-shell-v7'; /* 화면 구성이 바뀌면 올린다(v7: 장부 삭제 · 목표 수익 축하(🥂 수익 인증) 카드) */
 const SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
+  './celebrate.png',
   './favicon.svg',
   './favicon-32.png'
 ];

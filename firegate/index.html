@@ -387,6 +387,43 @@
   .set-btn-row .btn{padding:12px 8px;font-size:13px;line-height:1.35}
   .set-tip{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
 
+  /* ───────── 포트폴리오 관리(설정) · 축하 인증 ───────── */
+  .pf-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #eceef3}
+  .pf-row:first-of-type{border-top:0}
+  .pf-row .pf-l{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px}
+  .pf-row .pf-l b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pf-row .pf-l .small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pf-del{flex:none;border:1px solid #f0d2d2;background:#fdf4f4;color:#b23b3b;border-radius:10px;padding:7px 12px;
+    font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  .pf-del:active{background:#fbe8e8}
+  .pf-del:disabled{opacity:.45;cursor:default}
+  .pf-tip{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
+  .banner{cursor:pointer}
+  .banner img{display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1;padding:4px 6px}
+  .celebrate{max-width:420px;padding:0;overflow:hidden}
+  .celebrate .hero{position:relative;background:radial-gradient(120% 140% at 50% 0%,#2a2f45 0%,#101528 55%,#080b12 100%)}
+  .celebrate .hero img{display:block;width:100%;height:auto}
+  .celebrate .hero .tag{position:absolute;left:14px;top:13px;font-size:11.5px;font-weight:900;letter-spacing:.02em;
+    color:#ffe7b0;background:rgba(0,0,0,.28);border:1px solid rgba(255,231,176,.35);border-radius:999px;padding:5px 10px}
+  .celebrate .body{padding:16px 20px 18px;text-align:center}
+  .celebrate .sym{font-size:15px;font-weight:900;letter-spacing:-.01em}
+  .celebrate .sym span{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:5px}
+  .celebrate .profit{font-size:34px;font-weight:900;color:var(--red);letter-spacing:-.04em;margin:6px 0 0;
+    font-variant-numeric:tabular-nums}
+  .celebrate .rate{font-size:15px;font-weight:800;color:#b83232;margin-top:2px}
+  .celebrate .period{font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+  .celebrate .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:left}
+  .celebrate .stats div{background:#f7f8fb;border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+  .celebrate .stats span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+  .celebrate .stats b{font-size:13px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .celebrate .btns{display:flex;gap:8px;margin-top:16px}
+  .celebrate .btns .btn{flex:1;font-size:13.5px}
+  .celebrate .note{margin:12px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+  .cyc-tap{cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .cyc-tap:active{transform:scale(.99);box-shadow:0 6px 18px rgba(16,24,40,.1)}
+  .cyc-tap:after{content:"🥂 축하 인증";display:block;margin-top:10px;font-size:11.5px;font-weight:800;
+    color:#9a6b10;background:#fff8e6;border:1px solid #f3e2b4;border-radius:10px;padding:6px 9px;text-align:center}
+
   /* ───────── 하단 탭(모바일) ───────── */
   .bottom{display:none}
 
@@ -625,7 +662,7 @@
       <div class="cols">
         <div>
           <div class="muted small" style="text-align:center">수익 인증</div>
-          <div class="banner"><span>🥂</span></div>
+          <div class="banner" id="rpBanner" role="button" tabindex="0" aria-label="최근 완료 사이클 축하 인증 보기"></div>
           <div class="profitcard">
             <div class="p" id="rpProfit">—</div>
             <div class="r" id="rpRate">—</div>
@@ -637,6 +674,7 @@
               <div class="b"><span>🏆 베스트 종목</span><b id="rpBest">—</b></div>
             </div>
           </div>
+          <button class="btn line" id="rpCelebrateBtn" type="button" style="margin-top:12px">🥂 축하 인증 보기</button>
         </div>
         <div>
           <h2 class="h" style="margin-top:0">Rank</h2>
@@ -677,6 +715,17 @@
           <p class="set-desc">평일 정기 실행이 뉴욕 개장 30분 전에 실제 주문을 냅니다. 스위치를 바꾸면 비공개 저장소 <b>v4/state.json</b>에 바로 저장돼요.</p>
           <div class="set-body" id="setAutoBody"></div>
           <button class="btn line set-btn" id="setAutoBtn" type="button" disabled>자동 주문 켜기</button>
+        </div>
+
+        <!-- 포트폴리오 관리(지우기) -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>포트폴리오</h3>
+            <span class="pill" id="setPfPill">—</span>
+          </div>
+          <p class="set-desc">장부 목록입니다. 지운 장부는 <b>v4/state.json</b>의 <b>portfolios[]</b>에서 빠지고, 지금 장부였으면 남은 첫 장부로 바뀝니다. 완료 사이클 리포트는 그대로 남아요.</p>
+          <div class="set-body" id="setPfBody"></div>
+          <p class="pf-tip">최소 1개의 포트폴리오는 유지해야 해요. 지우기는 되돌릴 수 없어요.</p>
         </div>
 
         <!-- 보안 -->
@@ -969,6 +1018,7 @@ async function loadLive(opts){
     closeGate();
     renderAll();
     setChip('ok', '연결됨');
+    maybeCelebrate();          // 처음 보는 완료 사이클이면 🥂 축하 카드를 한 번 띄운다
   }catch(err){
     const cache = readCache();
     const code = err && err.message;
@@ -1326,6 +1376,185 @@ async function pfSave(newPf, message){
     throw new Error('HTTP' + r.status);
   }
   return st;
+}
+
+/* ═══════════ 포트폴리오 삭제(설정 탭) ═══════════ */
+/* state.json 사본을 고쳐 돌려주는 순수 함수(state.json 삭제와 검사가 함께 쓴다).
+   - portfolios[]에서 그 장부를 뺀다. 마지막 하나면 LASTPF.
+   - 지운 장부가 지금 장부면 남은 첫 장부로 바꾸고, 최상위 current_round·옛 last_order_date/
+     last_settle_date도 그 장부 것으로 맞춘다.
+   - 그 장부의 계획·주문·정산 기록(plans_by_pf·orders.by_pf·settle.by_pf)도 함께 지운다.
+   - 완료 사이클 리포트(report.completed_cycles)는 기록이라 남긴다. */
+function applyPfDelete(st, pid){
+  pid = String(pid || '');
+  const cur = (st.portfolio && st.portfolio.id) ? st.portfolio : null;
+  let cat = Array.isArray(st.portfolios) ? st.portfolios.filter(p=>p && p.id) : [];
+  if(cur && !cat.some(p=>p.id === cur.id)) cat = [cur].concat(cat);
+  const target = cat.find(p=>p.id === pid) || null;
+  if(!target) throw new Error('NOPF');
+  const rest = cat.filter(p=>p.id !== pid).map(p=>JSON.parse(JSON.stringify(p)));
+  if(!rest.length) throw new Error('LASTPF');
+  const wasActive = !!(cur && cur.id === pid);
+
+  if(st.plans_by_pf && typeof st.plans_by_pf === 'object') delete st.plans_by_pf[pid];
+  ['orders','settle'].forEach(k=>{
+    const m = st[k];
+    if(m && m.by_pf && typeof m.by_pf === 'object') delete m.by_pf[pid];
+  });
+
+  st.portfolios = rest;
+  if(wasActive){
+    const nxt = rest[0];
+    st.portfolio = nxt;
+    st.current_round = (nxt.current_round && typeof nxt.current_round === 'object')
+      ? JSON.parse(JSON.stringify(nxt.current_round))
+      : {start:null, buy_amount:0, sell_amount:0};
+    const o = st.orders;
+    if(o){
+      const rec = ((o.by_pf || {})[nxt.id]) || {};
+      if(rec.last_order_date){ o.last_order_date = rec.last_order_date; o.last_order_at = rec.last_order_at || null; }
+      else { delete o.last_order_date; delete o.last_order_at; }
+    }
+    const s = st.settle;
+    if(s){
+      const srec = ((s.by_pf || {})[nxt.id]) || {};
+      if(srec.last_settle_date) s.last_settle_date = srec.last_settle_date;
+      else delete s.last_settle_date;
+    }
+  }
+  rest.forEach(p=>{ if(typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
+  if(st.portfolio) st.portfolio.auto_order_enabled = !!st.portfolio.auto_order_enabled;
+  st.auto_order_enabled = rest.some(p=>p.auto_order_enabled);   // 옛 화면 호환 합계
+  st.updated_at = kstIso();
+  st.updated_by = 'firegate-pwa';
+  return st;
+}
+
+function pfFromFlat(p){
+  const cap = Number(p.capital || 0);
+  return {id:p.id, name:p.name || p.alias || p.symbol || p.id, symbol:p.symbol, exchange:p.exchange || 'AMEX',
+    tag:p.tag, version:p.version || '4.0', S:p.S, tau:p.tau, fee:p.fee, capital:cap,
+    created_at:p.created_at, auto_order_enabled:!!p.auto_order_enabled,
+    book:{H:Number(p.H || 0), A:Number(p.A || 0), R:Number(p.R || 0), T:Number(p.T || 0), rev:!!p.rev,
+          recent:[], P:(p.P == null ? null : Number(p.P)), rounds:0, cap:cap, cap_total:cap}};
+}
+
+function pfDeleteAsk(pid){
+  const list = pfList();
+  const p = list.find(x=>x.id === pid);
+  if(!p) return;
+  if(list.length <= 1){ toast('최소 1개의 포트폴리오는 유지해야 해요'); return; }
+  if(MODE !== 'sample' && (MODE !== 'live' || !TOKEN)){ openGate(null); return; }
+  const rest = list.filter(x=>x.id !== pid);
+  const tag = String(p.tag || p.id).replace(/^#/, '');
+  const label = (p.name || p.symbol || p.id) + ' (#' + tag + ')';
+  const next = rest[0] ? (rest[0].name || rest[0].symbol || rest[0].id) : '—';
+  const card = $('modalCard');
+  card.className = 'modal-card';
+  card.innerHTML = `
+    <h3>${esc(label)} 장부를 지울까요?</h3>
+    <p>이 장부를 <b>v4/state.json</b>에서 지웁니다. 그 장부의 계획·주문·정산 기록도 함께 빠지고, 되돌릴 수 없어요.</p>
+    <div class="kv"><span>장부</span><b>${esc(label)}</b></div>
+    <div class="kv"><span>보유</span><b>${num(p.H,0)}주 · 평단 ${usd(p.A)}</b></div>
+    <div class="kv"><span>시드</span><b>${usd(p.capital,0)}</b></div>
+    ${p.active ? `<div class="kv"><span>지금 장부</span><b>${esc(next)} 로 바뀝니다</b></div>` : ''}
+    <div class="kv"><span>완료 사이클 리포트</span><b>그대로 남습니다</b></div>
+    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
+    ${bioOn() ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 지웁니다.</p>' : ''}
+    <div class="btns">
+      <button class="btn line" id="mCancel">취소</button>
+      <button class="btn danger" id="mOk">삭제</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('mCancel').onclick = closeModal;
+  $('mOk').onclick = async ()=>{
+    if(bioOn() && !(await bioGuard())) return;
+    closeModal();
+    await pfDoDelete(pid);
+  };
+}
+
+/* state.json에서 그 장부를 지운다 — sha 충돌이면 한 번 더 읽고 다시 쓴다. */
+async function pfDeleteSave(pid){
+  const read = async ()=>{
+    const meta = await ghMeta('v4/state.json');
+    if(!meta) throw new Error('NOSTATE');
+    const text = meta.content ? b64dec(meta.content)
+      : await (await fetch(API + 'v4/state.json?ref=' + BRANCH,
+          {headers:Object.assign(ghHeaders(), {Accept:'application/vnd.github.raw'}), cache:'no-store'})).text();
+    return {sha:meta.sha, text:text};
+  };
+  const put = (st, sha)=> fetch(API + 'v4/state.json', {
+    method:'PUT',
+    headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
+    body: JSON.stringify({message:'v4: 장부 삭제 — ' + pid + ' (FireGate PWA)', branch:BRANCH, sha:sha,
+                          content:b64enc(JSON.stringify(st, null, 2) + '\n')})
+  });
+  let meta = await read();
+  let st = applyPfDelete(JSON.parse(meta.text), pid);
+  let r = await put(st, meta.sha);
+  if(r.status === 409 || r.status === 422){
+    meta = await read();
+    st = applyPfDelete(JSON.parse(meta.text), pid);
+    r = await put(st, meta.sha);
+  }
+  if(!r.ok){
+    if(r.status === 401) throw new Error('TOKEN401');
+    if(r.status === 403) throw new Error('FORBIDDEN');
+    throw new Error('HTTP' + r.status);
+  }
+  return st;
+}
+
+async function pfDoDelete(pid){
+  const list = pfList();
+  const p = list.find(x=>x.id === pid);
+  if(!p) return;
+  if(list.length <= 1){ toast('최소 1개의 포트폴리오는 유지해야 해요'); return; }
+  const tag = String(p.tag || p.id).replace(/^#/, '');
+  const label = (p.name || p.symbol || p.id) + ' (#' + tag + ')';
+  if(MODE === 'sample'){ pfDeleteLocal(pid, label); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
+  if(!statePf(pid)){ toast('이 장부를 state.json에서 찾지 못했어요. 새로고침한 뒤 다시 시도해 주세요.'); return; }
+  toast('지우는 중…');
+  try{
+    const st = await pfDeleteSave(pid);
+    STATE = st;
+    if(DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios))
+      DATA.v4.portfolios = DATA.v4.portfolios.filter(x=>x && x.id !== pid);
+    mergeState(); saveCache(); renderAll();
+    const now = (STATE.portfolio || {});
+    toast(label + ' 장부를 지웠어요.' + (p.active && now.id ? ' 지금 장부는 ' + (now.name || now.symbol || now.id) + ' 로 바뀌었어요.' : ''));
+  }catch(err){
+    const code = (err && err.message) || 'ERR';
+    const text = {
+      TOKEN401:'토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
+      FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
+      NOSTATE:'저장소에서 v4/state.json을 찾지 못했어요.',
+      LASTPF:'최소 1개의 포트폴리오는 유지해야 해요.',
+      NOPF:'이 장부를 state.json에서 찾지 못했어요. 새로고침한 뒤 다시 시도해 주세요.'
+    }[code] || ('지우지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.');
+    toast(text);
+  }
+}
+
+/* 미리보기(샘플) — 화면 데이터에서만 지운다(저장 안 됨) */
+function pfDeleteLocal(pid, label){
+  const curId = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '';
+  let removed = false;
+  if(DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios)){
+    const before = DATA.v4.portfolios.length;
+    DATA.v4.portfolios = DATA.v4.portfolios.filter(p=>p && p.id !== pid);
+    removed = DATA.v4.portfolios.length < before;
+  }
+  if(!removed) return;
+  if(STATE){ try{ applyPfDelete(STATE, pid); }catch(e){} }
+  if(curId === pid){
+    const rest = (DATA.v4.portfolios || []);
+    if(rest.length) applyPortfolio(pfFromFlat(rest[0]));
+  }
+  renderPfChips(); renderSettings(); renderMeta();
+  toast('미리보기 — ' + label + ' 장부를 지웠어요(저장 안 됨).');
 }
 
 function renderV4(){
@@ -2034,7 +2263,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'firegate-shell-v6';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'firegate-shell-v7';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const WF_FILE = 'v4-manual.yml';
 const DISPATCH_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + WF_FILE + '/dispatches';
@@ -2663,7 +2892,26 @@ function renderVR(){
 }
 
 /* ═══════════ 리포트 ═══════════ */
-function allCycles(){ return ((DATA && DATA.report && DATA.report.cycles) || []); }
+/* 완료 사이클 한 건을 화면 공통 이름으로 — state.json의 옛 이름(start/end/profit/seed_amount)과
+   새 이름(started_at/ended_at/profit_usd/seed)을 둘 다 읽는다. */
+function cycleNorm(c){
+  if(!c || typeof c !== 'object') return null;
+  const pick = (keys, dflt)=>{ for(const k of keys){ if(c[k] !== undefined && c[k] !== null) return c[k]; } return dflt; };
+  const n = Object.assign({}, c);
+  n.start = pick(['started_at','start'], null);
+  n.end = pick(['ended_at','end'], null);
+  n.profit = Number(pick(['profit_usd','profit'], 0)) || 0;
+  n.return_pct = Number(c.return_pct || 0);
+  n.days = Number(c.days || 0);
+  n.seed = Number(pick(['seed','seed_amount'], 0)) || 0;
+  n.seed_pct = (c.seed_pct !== undefined && c.seed_pct !== null) ? Number(c.seed_pct)
+             : (n.seed ? n.profit / n.seed * 100 : 0);
+  n.buy_amount = Number(c.buy_amount || 0);
+  n.sell_amount = Number(c.sell_amount || 0);
+  n.tag = String(c.tag || '').replace(/^#/, '');
+  return n;
+}
+function allCycles(){ return (((DATA && DATA.report && DATA.report.cycles) || []).map(cycleNorm).filter(Boolean)); }
 function cycleFilter(){
   const now = new Date();
   const y = now.getFullYear();
@@ -2728,7 +2976,7 @@ function renderReport(){
 
   $('cycleCount').textContent = cycles.length?'':'(0건)';
   $('cycles').innerHTML = cycles.slice().sort((x,y)=>(y.end||'').localeCompare(x.end||'')).map(c=>`
-    <div class="cyclecard">
+    <div class="cyclecard cyc-tap" data-cyc="${esc(c.id || '')}" role="button" tabindex="0" title="카드를 누르면 축하 인증이 열립니다">
       <div class="l1"><span>${dot(c.start)} ~ ${dot(c.end)}</span><span>${esc(c.tag||'')} ${num(c.split,0)}분할</span></div>
       <div class="l2">
         <span class="ver">Ver ${esc(c.version||'4.0')}</span>
@@ -2737,6 +2985,20 @@ function renderReport(){
       </div>
       <div class="l1" style="justify-content:flex-end;margin-top:6px"><span>시드 대비 수익률 ${Number(c.seed_pct).toFixed(1)}%</span></div>
     </div>`).join('') || '<div class="empty">완료된 사이클이 없습니다.</div>';
+  $('cycles').querySelectorAll('[data-cyc]').forEach(el=>{
+    el.onclick = ()=>openCelebrate(el.dataset.cyc);
+  });
+
+  /* 수익 인증 배너 — 축하 일러스트(누르면 축하 인증 카드) */
+  const banner = $('rpBanner');
+  if(banner){
+    banner.innerHTML = '<img src="./celebrate.png" alt="샴페인 잔을 맞대고 건배하는 축하 그림" width="1000" height="400">';
+  }
+  const celBtn = $('rpCelebrateBtn');
+  if(celBtn){
+    celBtn.disabled = !allCycles().length;
+    celBtn.onclick = ()=>openCelebrate(null);
+  }
 
   const now = new Date();
   const from = ui.period==='year'?`${now.getFullYear()}. 01. 01`:ui.period==='all'?'전체':`${new Date(now.getTime()-90*86400000).getFullYear()}. ${String(new Date(now.getTime()-90*86400000).getMonth()+1).padStart(2,'0')}. ${String(new Date(now.getTime()-90*86400000).getDate()).padStart(2,'0')}`;
@@ -2751,6 +3013,80 @@ function renderReport(){
   }
   $('chips').innerHTML = tags.map(t=>`<button class="chip ${ui.tag===t?'on':''}" data-tag="${esc(t)}">${t==='전체'?'전체':'#'+esc(t)}</button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ui.tag=b.dataset.tag;renderReport();});
+}
+
+/* ═══════════ 목표 수익 달성 축하(🥂 수익 인증) ═══════════ */
+const LS_CYC_SEEN = 'fg_cyc_seen_v1';   // 축하 팝업을 이미 보여 준 완료 사이클 id
+let celebrateTimer = null;
+function cycleSeenList(){
+  try{ const a = JSON.parse(localStorage.getItem(LS_CYC_SEEN) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function markCyclesSeen(ids){
+  try{
+    const s = new Set(cycleSeenList().map(String));
+    (ids || []).forEach(id=>{ if(id) s.add(String(id)); });
+    localStorage.setItem(LS_CYC_SEEN, JSON.stringify(Array.from(s).slice(-300)));
+  }catch(e){}
+}
+function cycleById(id){ return allCycles().find(c=>String(c.id) === String(id)) || null; }
+function latestCycle(){
+  return allCycles().slice().sort((a,b)=>String(b.end||'').localeCompare(String(a.end||'')))[0] || null;
+}
+
+function celebrateHTML(c){
+  const r = rate();
+  const krwVal = r ? c.profit * r : 0;
+  return `
+    <div class="hero">
+      <span class="tag">🥂 수익 인증</span>
+      <img src="./celebrate.png" alt="샴페인 잔을 맞대는 축하 그림" width="1000" height="400">
+    </div>
+    <div class="body">
+      <div class="sym">${esc(c.symbol || '—')}<span>${esc(c.tag ? '#' + c.tag : '')}${c.split ? ' · ' + num(c.split,0) + '분할' : ''}</span></div>
+      <div class="profit">${c.profit > 0 ? '+' : ''}${usd(c.profit)}</div>
+      <div class="rate">수익률 ${pct(c.return_pct)}</div>
+      <div class="period">${dot(c.start)} ~ ${dot(c.end)} · ${num(c.days,0)}일</div>
+      <div class="stats">
+        <div><span>원화 환산</span><b>${r ? krw(krwVal) : '환율 없음'}</b></div>
+        <div><span>시드 대비</span><b>${pct(c.seed_pct)}</b></div>
+        <div><span>매입 금액</span><b>${usd(c.buy_amount)}</b></div>
+        <div><span>매도 금액</span><b>${usd(c.sell_amount)}</b></div>
+      </div>
+      <div class="btns">
+        <button class="btn line" id="celClose" type="button">닫기</button>
+        <button class="btn dark" id="celReport" type="button">리포트 전체 보기</button>
+      </div>
+      <p class="note">보유 수량이 0이 된 정산에서 자동으로 기록된 사이클이에요.</p>
+    </div>`;
+}
+
+/* 축하 카드 열기 — id를 주면 그 사이클, 없으면 가장 최근 사이클 */
+function openCelebrate(id, opts){
+  const c = (id && cycleById(id)) || latestCycle();
+  if(!c){ toast('아직 완료된 사이클이 없어요. 목표 수익을 달성하면 여기서 축하해 드릴게요.'); return; }
+  const card = $('modalCard');
+  card.className = 'modal-card celebrate';
+  card.innerHTML = celebrateHTML(c);
+  $('modal').hidden = false;
+  $('celClose').onclick = closeModal;
+  $('celReport').onclick = ()=>{ closeModal(); showTab('report'); };
+  if(opts && opts.auto) markCyclesSeen(allCycles().map(x=>x.id));   // 처음 한 번만 자동으로 띄운다
+  else markCyclesSeen([c.id]);
+}
+
+/* 실데이터에 처음 보이는 완료 사이클이면 축하 카드를 한 번 띄운다 */
+function maybeCelebrate(){
+  if(MODE !== 'live') return;
+  if(!$('modal').hidden) return;            // 다른 팝업(삭제 확인 등)을 보고 있으면 다음에
+  const list = allCycles();
+  if(!list.length) return;
+  const seen = new Set(cycleSeenList().map(String));
+  const fresh = list.filter(c=>c.id && !seen.has(String(c.id)));
+  if(!fresh.length) return;
+  const c = fresh.slice().sort((a,b)=>String(b.end||'').localeCompare(String(a.end||'')))[0];
+  clearTimeout(celebrateTimer);
+  celebrateTimer = setTimeout(()=>{ if(MODE === 'live') openCelebrate(c.id, {auto:true}); }, 700);
 }
 
 function syncCurButtons(){
@@ -2810,6 +3146,34 @@ function renderSettings(){
   ab.textContent = curAuto ? ('지금 장부(' + curName + ') 자동 주문 끄기') : ('지금 장부(' + curName + ') 자동 주문 켜기');
   ab.className = 'btn set-btn ' + (curAuto ? 'line' : 'primary');
   ab.disabled = !live || !curId;
+
+  /* 포트폴리오 — 장부 목록과 삭제 */
+  const onlyOne = list.length <= 1;
+  const pfp = $('setPfPill');
+  if(pfp){
+    pfp.className = 'pill' + (list.length ? ' blue' : '');
+    pfp.textContent = list.length ? list.length + '개' : '—';
+  }
+  const pfBody = $('setPfBody');
+  if(pfBody){
+    pfBody.innerHTML = list.length
+      ? list.map(p=>`<div class="pf-row">
+          <span class="pf-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">지금 장부</span>' : ''}</b>
+            <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · ${num(p.H,0)}주 · 시드 ${usd(p.capital,0)}</span></span>
+          <button type="button" class="pf-del" data-pfdel="${esc(p.id)}" ${onlyOne?'disabled aria-disabled="true"':''}
+            title="${onlyOne?'최소 1개의 포트폴리오는 유지해야 해요':'이 장부를 지우기(되돌릴 수 없음)'}"
+            aria-label="${esc((p.name || p.id) + ' 장부 삭제')}">삭제</button>
+        </div>`).join('')
+        + (onlyOne ? `<p class="pf-tip">장부가 하나뿐이라 지울 수 없어요. <b>최소 1개의 포트폴리오는 유지해야 해요.</b></p>`
+                    : `<p class="pf-tip">삭제를 누르면 장부 이름과 함께 한 번 더 확인해요.</p>`)
+      : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
+    pfBody.querySelectorAll('[data-pfdel]').forEach(b=>{
+      b.onclick = ()=>{
+        if(b.disabled){ toast('최소 1개의 포트폴리오는 유지해야 해요'); return; }
+        pfDeleteAsk(b.dataset.pfdel);
+      };
+    });
+  }
 
   /* 보안 · 생체 인증 */
   const on = bioOn(), other = bioElsewhere();
