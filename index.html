@@ -1316,7 +1316,7 @@
               <span class="cam-pill" id="pill-high1">CAM 01</span>
               <span class="badge open">운영 중 · 11/24 개장</span>
             </div>
-            <div class="stage-status">전용 포트(1935) 제한 · 아래 공식 버튼으로 바로 열기</div>
+            <div class="stage-status" id="status-high1">공식 웹캠 채널로 바로 열기</div>
             <div class="stage-bottom">
               <div class="stage-title">
                 <p>강원 정선 · 하이원 리조트</p>
@@ -1397,12 +1397,13 @@
         <!-- 6. 지산 포레스트 -->
         <div class="resort-panel" data-panel="jisan">
           <div class="stage">
+            <video class="stage-img stage-video" id="video-jisan" controls autoplay muted playsinline preload="metadata" aria-label="지산 포레스트 실시간 웹캠"></video>
             <div class="stage-overlay"></div>
             <div class="stage-top">
               <span class="cam-pill" id="pill-jisan">CAM 01</span>
               <span class="badge closed">개장 전 · 일정 대기</span>
             </div>
-            <div class="stage-status">전용 포트(5443) 제한 · 아래 공식 버튼으로 바로 열기</div>
+            <div class="stage-status" id="status-jisan" style="display:none;"></div>
             <div class="stage-bottom">
               <div class="stage-title">
                 <p>경기 이천 · 지산 포레스트</p>
@@ -2482,7 +2483,10 @@
       return;
     }
     const video = document.getElementById(`video-${rk}`);
-    if (!video) return;
+    if (!video) {
+      showCamFallback(rk, selectedCam[rk] || 0, '');
+      return;
+    }
     const idx = selectedCam[rk] || 0;
     let url = null;
     try {
