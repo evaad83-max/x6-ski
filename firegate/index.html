@@ -4700,7 +4700,7 @@ function vru_renderSheet(){
         : (st === 'reserved' ? '<span class="stt reserved">예약 완료</span>' : '');
       return `<div class="row ${vru_TAB} ${sel?'sel':''} ${done?('done '+st):''}" data-i="${i}"${done?' aria-disabled="true"':''}>
         <span class="box"></span>
-        <span class="qty"><b>${vru_n0(total)}주</b><i>${ord}</i>${badge}</span>
+        <span class="qty"><b>${vru_n0(total)}주</b>${done? badge : `<i>${ord}</i>`}</span>
         <span class="price">${vru_usd(r.price)}<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i></span>
         <span class="pool">${vru_usdTrunc(r.poolAfter)}<i>체결 후</i></span>
         <button class="go" data-one="${i}"${done?' disabled aria-label="이미 주문이 완료된 줄"':' aria-label="이 줄만 주문"'}>↗</button>
