@@ -1,6 +1,6 @@
 /* FireGate PWA 서비스 워커 — /firegate/ 범위의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'firegate-shell-v4'; /* 화면 구성이 바뀌면 올린다(v4: 하단 설정 탭·실행 시 생체 잠금) */
+const CACHE = 'firegate-shell-v5'; /* 화면 구성이 바뀌면 올린다(v5: 1회 투자금·평단/종가 그래프·포트폴리오 만들기) */
 const SHELL = [
   './',
   './index.html',
