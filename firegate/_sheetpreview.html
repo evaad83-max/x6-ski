@@ -754,6 +754,7 @@
   #tab-vr .row .stt{display:inline-block; margin-top:2px; padding:0 4px; border-radius:5px;
     font-family:var(--label); font-size:9.5px; letter-spacing:0; white-space:nowrap; line-height:1.7;
     max-width:100%; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .row .price .stt{display:block; width:fit-content; margin:2px 0 0 auto}
   #tab-vr .row .stt.filled{background:var(--leaf-bg); color:var(--ok);
     border:1px solid color-mix(in srgb, var(--ok) 30%, transparent)}
   #tab-vr .row .stt.reserved{background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent);
@@ -4701,8 +4702,8 @@ function vru_renderSheet(){
         : (st === 'reserved' ? '<span class="stt reserved">예약 완료</span>' : '');
       return `<div class="row ${vru_TAB} ${sel?'sel':''} ${done?('done '+st):''}" data-i="${i}"${done?' aria-disabled="true"':''}>
         <span class="box"></span>
-        <span class="qty"><b>${vru_n0(total)}주</b>${done? badge : `<i>${ord}</i>`}</span>
-        <span class="price">${vru_usd(r.price)}<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i></span>
+        <span class="qty"><b>${vru_n0(total)}주</b><i>${ord}</i></span>
+        <span class="price">${vru_usd(r.price)}${done? badge : `<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i>`}</span>
         <span class="pool">${vru_usdTrunc(r.poolAfter)}<i>체결 후</i></span>
         <button class="go" data-one="${i}"${done?' disabled aria-label="이미 주문이 완료된 줄"':' aria-label="이 줄만 주문"'}>↗</button>
       </div>`;
