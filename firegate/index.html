@@ -1541,6 +1541,7 @@ async function pfDoDelete(pid){
 
 /* 미리보기(샘플) — 화면 데이터에서만 지운다(저장 안 됨) */
 function pfDeleteLocal(pid, label){
+  if(pfList().length <= 1){ toast('최소 1개의 포트폴리오는 유지해야 해요'); return; }
   const curId = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '';
   let removed = false;
   if(DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios)){
