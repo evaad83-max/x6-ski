@@ -3273,7 +3273,7 @@
     const nowSlot = getNowSeoulSlot();
     const groups = week.filter((d, i) => activeCmpDay === 'all' || activeCmpDay === String(i));
 
-    let headTop = '<tr><th class="cmp-corner" rowspan="2">스키장</th>';
+    let headTop = '<tr><th class="cmp-corner">스키장</th>';
     groups.forEach(g => {
       const isToday = g.date === nowSlot.date;
       const isWe = g.weekday === 'Sat' || g.weekday === 'Sun';
@@ -3281,7 +3281,7 @@
       headTop += `<th class="${cls}" colspan="${CMP_SLOTS.length}">${WEEKDAY_KO[g.weekday] || g.weekday} <span class="cmp-day-d">${mmdd(g.date)}</span></th>`;
     });
     headTop += '</tr>';
-    let headHour = '<tr>';
+    let headHour = '<tr><th class="cmp-corner">시간</th>';
     groups.forEach(g => {
       CMP_SLOTS.forEach((t, ti) => {
         const isNow = g.date === nowSlot.date && t === nowSlot.time;
