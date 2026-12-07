@@ -2509,6 +2509,9 @@
     const player = { el: video, url, hls: null };
     livePlayers[rk] = player;
     let failed = false;
+    video.addEventListener('playing', () => {
+      if (livePlayers[rk] === player) setStatus(rk, null);
+    });
     const fail = () => {
       if (failed) return;
       failed = true;
@@ -2521,7 +2524,6 @@
       const hls = new window.Hls({ maxBufferLength: 12, backBufferLength: 30 });
       player.hls = hls;
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        if (livePlayers[rk] === player) setStatus(rk, null);
         video.play().catch(() => {});
       });
       hls.on(window.Hls.Events.ERROR, (_evt, data) => {
@@ -2544,7 +2546,6 @@
     } else if (nativeHls) {
       video.src = url;
       video.addEventListener('loadedmetadata', () => {
-        if (livePlayers[rk] === player) setStatus(rk, null);
         video.play().catch(() => {});
       }, { once: true });
       video.addEventListener('error', fail, { once: true });
