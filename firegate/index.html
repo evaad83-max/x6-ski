@@ -1146,6 +1146,7 @@
         <button data-m="edit">설정 수정</button>
         <button data-m="book">장부 수정 (V · Pool · 보유)</button>
         <button data-m="cycle">사이클 갱신</button>
+        <button data-m="sheetreset">주문표 잠금 풀기 (상태 초기화)</button>
         <button data-m="del" class="danger">이 VR 삭제</button>
       </div>
     </div>
@@ -4449,8 +4450,7 @@ function vru_rowState(p, side, row){
   }
   return '';
 }
-function vru_markOrders(side, rows, status){
-  if(!vru_P) return;
+function vru_markOrders(side, rows, status){  if(!vru_P) return;
   const s = vru_sheetOf(vru_P);
   const at = new Date().toISOString();
   (rows||[]).forEach(r=>{
@@ -4463,6 +4463,29 @@ function vru_markOrders(side, rows, status){
     }
     if(!hit){ hit = {side: side, price: Number(r.price)||0, qty: Number(r.qty)||0}; s.orders.push(hit); }
     hit.status = status; hit.at = at;
+  });
+}
+/* 잠긴 주문표를 다시 열기 — 보낸 줄의 예약·체결 표시만 지우고 표 기준은 그대로 둔다 */
+function vru_confirmSheetReset(){
+  if(!vru_P) return;
+  const s = vru_sheetOf(vru_P);
+  const n = (s.orders||[]).length;
+  if(!n){ vru_toast('이번 사이클에 잠긴 줄이 없습니다.'); return; }
+  const filled = (s.orders||[]).filter(o=>o.status === 'filled').length;
+  vru_confirmAction({
+    icon:'🔓', title:'주문표 잠금 풀기',
+    desc:'이번 사이클 주문표에 찍힌 <b>체결·예약 표시만</b> 지워 다시 주문할 수 있게 합니다. 사이클 기준값과 장부는 그대로입니다.',
+    detail: vru_cfRow('이번 사이클', vru_rangeTxt(s.start, s.end)) +
+      vru_cfRow('잠긴 줄', '체결 ' + filled + '건 · 예약 ' + (n - filled) + '건'),
+    changes:['주문표의 체결·예약 표시가 지워져 다시 선택할 수 있습니다'],
+    unchanged:['사이클 기준값(H·Pool·V)과 장부 숫자는 그대로입니다','키움 계좌의 예약주문은 취소되지 않습니다 — 실제 취소는 키움에서 하세요'],
+    warn:'이미 나간 예약주문은 그대로 남아 있습니다. 표시만 지우면 같은 줄을 또 보낼 수 있으니 주의하세요.',
+    onConfirm: ()=>{
+      s.orders = [];
+      vru_pushLog('sheet_reset', {});
+      vru_persist(); vru_recalc();
+      vru_toast('주문표 잠금을 풀었습니다.');
+    }
   });
 }
 
@@ -5110,6 +5133,7 @@ vrg('dMenu').addEventListener('click', e=>{
   if(m === 'edit') vru_openWizard('edit', vru_PID);
   else if(m === 'book') vru_openBookEdit();
   else if(m === 'cycle') vru_doCycleRefresh();
+  else if(m === 'sheetreset') vru_confirmSheetReset();
   else if(m === 'del') vru_confirmDelete();
 });
 vrg('btnGoSheet').addEventListener('click', ()=>{
