@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<title>FireGate · 무한매수·VR</title>
+<meta name="description" content="FireGate — 무한매수 V4 · VR · 리포트를 한 화면에서. 비공개 저장소에 연결하면 내 장부를 불러옵니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b1220">
+<meta name="application-name" content="FireGate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FireGate">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#15171c; --muted:#767c88; --line:#e6e8ee;
+    --red:#e03a3a; --red-soft:#fdecec; --blue:#2f6fd0; --blue-soft:#eaf1fb;
+    --green:#178a5b; --green-soft:#e8f5ee; --pill:#eef1f6; --shadow:0 1px 2px rgba(16,24,40,.05);
+    --navy:#0b1220;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    overscroll-behavior-y:none}
+  body{min-height:100vh;padding-top:env(safe-area-inset-top)}
+  a{color:var(--blue)}
+  button{font-family:inherit}
+  [hidden]{display:none!important}
+
+  /* ───────── 상단 바 ───────── */
+  .hdr{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+    padding:9px 12px;background:rgba(11,18,32,.96);color:#fff;backdrop-filter:saturate(140%) blur(8px)}
+  .hdr-brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:15px}
+  .hdr-brand .logo{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#2fbf8f,#1d8f6a);
+    display:grid;place-items:center;font-size:12px;color:#fff}
+  .hdr-sub{font-size:11.5px;font-weight:600;color:#9fb0c8;letter-spacing:0}
+  .hdr-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .st-chip{font-size:11px;font-weight:700;border-radius:999px;padding:4px 9px;background:#243147;color:#c9d6e8;
+    white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+  .st-chip i{width:6px;height:6px;border-radius:50%;background:#8b98ad;display:inline-block}
+  .st-chip.ok{background:rgba(23,138,91,.22);color:#7fe0b4}.st-chip.ok i{background:#3ddc97}
+  .st-chip.warn{background:rgba(217,155,40,.22);color:#ffd58a}.st-chip.warn i{background:#f0b429}
+  .st-chip.err{background:rgba(224,58,58,.24);color:#ffb3b3}.st-chip.err i{background:#ef5b5b}
+  .icon-btn{border:0;background:#1b2740;color:#e8eef8;width:32px;height:32px;border-radius:10px;font-size:15px;
+    display:grid;place-items:center;cursor:pointer;line-height:1}
+  .icon-btn:active{background:#27375a}
+  .icon-btn.spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ───────── 레이아웃 ───────── */
+  .app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 46px)}
+  .side{background:#fbfbfd;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:46px;height:calc(100vh - 46px);
+    display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:9px;padding:0 10px 18px;font-weight:800;letter-spacing:-.02em}
+  .brand .dot{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#2fbf8f,#1d8f6a);
+    display:grid;place-items:center;color:#fff;font-size:13px}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav button{border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:11px;
+    padding:11px 12px;border-radius:12px;font-size:14.5px;color:#3d424d;cursor:pointer;font-weight:600}
+  .nav button .ico{width:22px;text-align:center;font-size:16px;opacity:.85}
+  .nav button:hover{background:#f1f3f8}
+  .nav button.on{background:#eceff5;color:var(--ink)}
+  .side .note{margin-top:auto;padding:14px 10px 4px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+  .side .foot{padding:10px 10px 4px;font-size:11px;color:var(--muted);line-height:1.5}
+
+  main{padding:24px 28px 90px;max-width:1180px;width:100%}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+  h1{font-size:24px;margin:0;letter-spacing:-.03em}
+  .stamp{font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
+  .datanote{font-size:12px;line-height:1.5;border-radius:12px;padding:9px 12px;margin:0 0 16px;
+    border:1px solid var(--line);background:#fff;color:#5c6270;display:flex;gap:8px;align-items:flex-start}
+  .datanote.warn{border-color:#f0d6a8;background:#fffaf1;color:#7a5400}
+  .datanote:empty{display:none}
+  .tab{display:none}
+  .tab.on{display:block}
+  .cols{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:22px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:var(--pill);border-radius:999px;
+    padding:3px 9px;font-size:11.5px;color:#4a505c;font-weight:600}
+  .pill.green{background:var(--green-soft);color:var(--green)}
+  .pill.blue{background:var(--blue-soft);color:var(--blue)}
+  .pill.red{background:var(--red-soft);color:var(--red)}
+  .ver{background:#3d6fe0;color:#fff;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}
+
+  /* ───────── 자동 주문 스위치 ───────── */
+  .auto-banner{display:flex;align-items:center;gap:13px;border-radius:18px;padding:14px 16px;margin:0 0 18px;
+    border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);cursor:pointer;
+    width:100%;text-align:left;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+  .auto-banner .lamp{width:12px;height:12px;border-radius:50%;background:#c3c7d0;flex:none}
+  .auto-banner .t{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .auto-banner .s{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .auto-banner .sw{margin-left:auto;font-size:13px;font-weight:900;letter-spacing:.08em;border-radius:999px;
+    padding:8px 15px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+  .auto-banner.on{border-color:#bfe3cf;background:linear-gradient(180deg,#f2fbf6,#ffffff)}
+  .auto-banner.on .lamp{background:var(--green);box-shadow:0 0 0 4px rgba(23,138,91,.14)}
+  .auto-banner.on .sw{background:var(--green-soft);color:var(--green)}
+  .auto-banner.off{border-color:#f0d6a8;background:linear-gradient(180deg,#fffaf1,#ffffff)}
+  .auto-banner.off .lamp{background:#d99b28;box-shadow:0 0 0 4px rgba(217,155,40,.16)}
+  .auto-banner.off .sw{background:#fdf1d9;color:#8a5a00}
+
+  /* ───────── 무한매수 카드 ───────── */
+  .pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .pf-symbol{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:10px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pf-id{font-size:12.5px;color:var(--muted)}
+  .statbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0 14px;
+    display:grid;gap:7px;background:#fcfcfe}
+  .statrow{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .statrow b{font-variant-numeric:tabular-nums}
+  .bar{height:9px;background:#eceef3;border-radius:999px;overflow:hidden;flex:1}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#1a1c22,#3a3e48);border-radius:999px}
+  .prog{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+  .prog b{font-size:13px;font-variant-numeric:tabular-nums}
+  .sect{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+  .tag{display:inline-block;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;margin-bottom:10px}
+  .tag.buy{background:var(--red)} .tag.sell{background:#2f74dd}
+  .mainline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .mainline .r{font-size:15px;font-weight:800}
+  .big{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:13.5px;
+    border-top:1px dashed #eceef3;font-variant-numeric:tabular-nums}
+  .row:first-of-type{border-top:0}
+  .row .l{color:#5a606c}
+  .row .l b{color:var(--ink);font-weight:700;margin-right:4px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .kpi div{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+  .kpi span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+  .kpi b{font-size:13.5px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .revbox{border:1px solid #f2d4d4;background:#fffafa;border-radius:14px;padding:12px 14px;margin:14px 0 0}
+  .revbox .rt{font-size:12px;font-weight:800;color:#b83232;margin-bottom:6px}
+
+  /* ───────── VR ───────── */
+  .vr-card{margin-bottom:16px}
+  .vr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .vr-name{font-size:13.5px;font-weight:700}
+  .vr-cycle{font-size:12px;color:var(--muted);margin-left:2px}
+  .vr-vlabel{font-size:12px;color:var(--muted);margin:14px 0 0}
+  .vr-v{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+  .vr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .vr-stats div{min-width:0}
+  .vr-stats div span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+  .vr-stats div b{font-size:13.5px;font-variant-numeric:tabular-nums}
+  details.ladder{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  details.ladder summary{cursor:pointer;font-size:12.5px;color:#4a505c;font-weight:600;list-style:none}
+  details.ladder summary::-webkit-details-marker{display:none}
+  details.ladder summary:before{content:"▸ ";color:var(--muted)}
+  details.ladder[open] summary:before{content:"▾ "}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px -4px 0;padding:0 4px}
+  table.rows{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px;font-variant-numeric:tabular-nums}
+  table.rows th{font-weight:600;color:var(--muted);text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.rows td{padding:5px 4px;text-align:right;border-bottom:1px solid #f1f2f6;white-space:nowrap}
+  table.rows td:first-child, table.rows th:first-child{text-align:left}
+  table.rows tbody tr:last-child td{border-bottom:0}
+
+  /* ───────── 리포트 ───────── */
+  .controls{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content}
+  .seg button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;color:#555b67;cursor:pointer}
+  .seg button.on{background:#1b1d22;color:#fff}
+  .filterline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  select.period{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--ink)}
+  .dates{font-size:12.5px;color:#4a505c;display:flex;align-items:center;gap:7px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;
+    cursor:pointer;color:#41464f;font-weight:600}
+  .chip.on{background:#4a6cff;border-color:#4a6cff;color:#fff}
+  .banner{height:132px;border-radius:18px;margin:8px 0 14px;position:relative;overflow:hidden;
+    background:radial-gradient(120% 140% at 15% 10%,#2a2f45 0%,#0f1320 55%,#080b12 100%);
+    display:grid;place-items:center;color:#f2d9a0;font-size:44px}
+  .banner:after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 70% 20%,rgba(255,215,140,.22),transparent 42%),
+               radial-gradient(circle at 30% 85%,rgba(120,170,255,.18),transparent 45%)}
+  .banner span{position:relative;z-index:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+  .profitcard{background:#fdeeee;border:1px solid #f7dcdc;border-radius:18px;padding:22px 18px 18px;text-align:center}
+  .profitcard .p{font-size:34px;font-weight:900;color:var(--red);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .profitcard .r{font-size:17px;font-weight:800;color:#b83232;margin-top:4px}
+  .profitcard .badge{display:inline-block;margin-top:14px;background:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;color:#7c4a4a}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;text-align:left}
+  .grid4 .b{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+  .grid4 .b span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+  .grid4 .b b{font-size:15px;font-variant-numeric:tabular-nums;word-break:break-all}
+  h2.h{font-size:15px;margin:24px 0 10px;letter-spacing:-.02em}
+  h3.h{font-size:14px;margin:22px 0 8px;color:#2b2f38}
+  .rank{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .rank .b{background:#eef0f4;border-radius:16px;padding:14px;min-width:0}
+  .rank .b .t{font-size:12px;font-weight:700;color:#4d525d;margin-bottom:8px}
+  .rank .b .s{font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .rank .b .v{font-size:13.5px;font-weight:700;color:var(--red);margin-top:6px;font-variant-numeric:tabular-nums}
+  .rank .b .d{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .chart{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px}
+  .chart .plot{display:flex;align-items:flex-end;gap:14px;height:170px;padding:8px 6px 0;border-bottom:1px solid var(--line);position:relative}
+  .chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;max-width:90px;min-width:0}
+  .chart .col .v{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chart .col .bx{width:100%;background:var(--red);border-radius:2px;min-height:0}
+  .chart .xlab{display:flex;gap:14px;padding:8px 6px 0}
+  .chart .xlab div{flex:1;text-align:center;font-size:12px;color:#4a505c;max-width:90px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .hist .col .bx{background:#4a6cff}
+  .cyclecard{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;margin-bottom:10px}
+  .cyclecard .l1{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap}
+  .cyclecard .l2{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .cyclecard .sym{font-size:20px;font-weight:800}
+  .cyclecard .amt{font-size:19px;font-weight:900;color:var(--red);margin-left:auto;font-variant-numeric:tabular-nums}
+  .empty{padding:26px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:16px}
+  .footnote{margin-top:28px;font-size:11.5px;color:var(--muted);line-height:1.7}
+
+  /* ───────── 하단 탭(모바일) ───────── */
+  .bottom{display:none}
+
+  /* ───────── 연결 화면 · 모달 ───────── */
+  .gate{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#0b1220 0%,#101a2e 100%);
+    color:#eef3fb;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
+    padding:max(24px,env(safe-area-inset-top)) 16px 32px}
+  .gate-card{width:100%;max-width:430px;background:#131d31;border:1px solid #24314a;border-radius:22px;
+    padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .gate-logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#2fbf8f,#1d8f6a);
+    display:grid;place-items:center;font-size:24px;margin-bottom:14px}
+  .gate h2{margin:0 0 6px;font-size:20px;letter-spacing:-.03em}
+  .gate p.lead{margin:0 0 18px;font-size:13px;line-height:1.6;color:#a9b8cf}
+  .gate code{background:#1e2a42;border-radius:6px;padding:1px 6px;font-size:12px;color:#bcd3f2;word-break:break-all}
+  .steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
+  .steps li{display:flex;gap:10px;font-size:12.5px;line-height:1.6;color:#c7d3e6}
+  .steps .n{flex:none;width:20px;height:20px;border-radius:50%;background:#2b3d5e;color:#dbe7f8;
+    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+  .steps b{color:#fff}
+  .gate a{color:#7fb4ff}
+  .gate .field{margin:14px 0 10px}
+  .gate label{display:block;font-size:11.5px;font-weight:700;color:#9fb0c8;margin-bottom:6px}
+  .gate input[type=text],.gate input[type=password]{width:100%;border:1px solid #2b3a56;background:#0d1626;color:#eef3fb;
+    border-radius:12px;padding:12px;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+  .gate input:focus{outline:2px solid #3b6fd4;outline-offset:1px}
+  .gate .row-between{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+  .gate .tiny{font-size:11px;color:#8fa1ba;line-height:1.5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;
+    border-radius:12px;padding:12px 14px;font-size:14px;font-weight:800;cursor:pointer;width:100%}
+  .btn.primary{background:#2fbf8f;color:#06231a}
+  .btn.primary:active{background:#27a97d}
+  .btn.ghost{background:#1b2740;color:#dce7f7;border-color:#2b3a56}
+  .btn.ghost:active{background:#243356}
+  .btn.danger{background:#3a1c22;color:#ffb3b3;border-color:#5a2a33}
+  .btn:disabled{opacity:.55;cursor:default}
+  .gate .divider{display:flex;align-items:center;gap:10px;color:#5f718d;font-size:11px;margin:14px 0}
+  .gate .divider:before,.gate .divider:after{content:"";flex:1;height:1px;background:#24314a}
+  .gate .err{display:none;margin:10px 0 0;font-size:12px;line-height:1.55;color:#ffb3b3;background:#3a1c22;
+    border:1px solid #5a2a33;border-radius:10px;padding:9px 11px}
+  .gate .err.show{display:block}
+  .gate .install-tip{margin-top:16px;font-size:11.5px;color:#8fa1ba;line-height:1.6}
+
+  .modal{position:fixed;inset:0;z-index:110;background:rgba(8,13,22,.62);display:flex;align-items:center;
+    justify-content:center;padding:18px}
+  .modal-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);
+    max-height:90vh;overflow-y:auto}
+  .modal-card h3{margin:0 0 8px;font-size:17px;letter-spacing:-.02em}
+  .modal-card p{margin:0 0 14px;font-size:13px;line-height:1.6;color:#4b5160}
+  .modal-card .btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .modal-card .btn{flex:1;min-width:120px}
+  .btn.dark{background:#1b1d22;color:#fff}
+  .btn.line{background:#fff;color:#2a2f38;border-color:#d9dde6}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-top:1px dashed #eceef3}
+  .kv:first-of-type{border-top:0}
+  .kv span:first-child{color:#6a7280}
+  .kv b{font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
+  .steps-mini{font-size:12.5px;line-height:1.7;color:#4b5160;background:#f7f8fb;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+  .steps-mini b{color:#15171c}
+
+  .toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    background:#151b26;color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:.22s;z-index:130;max-width:88vw;text-align:center;line-height:1.45}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ───────── 좁은 폰(갤럭시 폴드 커버 등) ───────── */
+  @media (max-width:900px){
+    .app{display:block;min-height:0}
+    .side{display:none}
+    main{padding:16px 14px 92px;max-width:none}
+    h1{font-size:21px}
+    .cols{grid-template-columns:1fr}
+    .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+      padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:50}
+    .bottom button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:11px;color:#7b818d;font-weight:700;padding:6px 0;cursor:pointer}
+    .bottom button .i{font-size:18px}
+    .bottom button.on{color:#15171c}
+    .rank{gap:7px}
+    .rank .b{padding:11px 10px}
+    .rank .b .s{font-size:15px}
+    .profitcard .p{font-size:29px}
+    .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  }
+  @media (min-width:901px){
+    .hdr-brand{display:none}
+    .hdr{justify-content:flex-end}
+  }
+  @media (max-width:420px){
+    main{padding:12px 10px 88px}
+    .card{padding:15px 13px;border-radius:16px}
+    h1{font-size:19px}
+    .pf-symbol{font-size:26px}
+    .big{font-size:22px}
+    .kpi{grid-template-columns:1fr 1fr}
+    .kpi div:last-child{grid-column:1 / -1}
+    .rank{grid-template-columns:1fr}
+    .rank .b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .rank .b .t{margin:0;flex:none}
+    .rank .b .v{margin-left:auto}
+    .grid4{gap:7px}
+    .profitcard .p{font-size:26px}
+    .banner{height:110px}
+    .st-chip{font-size:10.5px;padding:3px 7px}
+    .hdr-sub{display:none}
+    .chart .plot{gap:8px}
+    .chart .xlab{gap:8px}
+  }
+  @media (prefers-color-scheme:dark){
+    /* 앱 안은 밝은 종이 화면을 유지한다(장부 가독성). 상단 바만 어둡다. */
+  }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-brand"><span class="logo">◆</span><span>FireGate</span><span class="hdr-sub">무한매수·VR</span></div>
+  <div class="hdr-actions">
+    <span class="st-chip" id="connChip"><i></i><span id="connText">미연결</span></span>
+    <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">⟳</button>
+    <button class="icon-btn" id="settingsBtn" title="연결 설정" aria-label="연결 설정">⚙</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="dot">◆</span> FireGate</div>
+    <nav class="nav" id="nav">
+      <button data-tab="v4" class="on"><span class="ico">▦</span> 무한매수 V4</button>
+      <button data-tab="vr"><span class="ico">↗</span> VR</button>
+      <button data-tab="report"><span class="ico">✧</span> 리포트</button>
+    </nav>
+    <div class="note">한국투자증권 무한매수 V4 자동 주문·정산과 키움 VR 예약주문을 한 화면에서.<br><br>
+      이 앱은 비공개 저장소 <b>evaad83-max/firegate-auto</b>의 장부를 내 브라우저에서 직접 읽습니다. 공개 페이지에는 장부가 없습니다.</div>
+    <div class="foot">데이터 기준<br><b id="updatedSide">—</b></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1 id="title">무한매수법</h1>
+      <div class="stamp"><span id="stampLine1">—</span><br><span id="stampLine2" class="muted"></span></div>
+    </div>
+
+    <div class="datanote" id="dataNote"></div>
+
+    <!-- ═══════════ 무한매수 V4 ═══════════ -->
+    <section class="tab on" id="tab-v4">
+      <button class="auto-banner off" id="autoBanner" type="button" aria-live="polite">
+        <span class="lamp"></span>
+        <span>
+          <span class="t" id="autoTitle">자동 주문 스위치</span>
+          <span class="s" id="autoSub">—</span>
+        </span>
+        <span class="sw" id="autoSw">—</span>
+      </button>
+      <div class="cols">
+        <div id="v4card"></div>
+        <div>
+          <div class="card">
+            <h3 class="h" style="margin-top:0">오늘의 주문</h3>
+            <div id="v4plan"></div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3 class="h" style="margin-top:0">자동 실행</h3>
+            <div id="v4auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ VR ═══════════ -->
+    <section class="tab" id="tab-vr">
+      <div class="cols">
+        <div id="vrlist"></div>
+        <div>
+          <div class="card">
+            <h3 class="h" style="margin-top:0">예약주문 방식</h3>
+            <div id="vrhow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 리포트 ═══════════ -->
+    <section class="tab" id="tab-report">
+      <div class="controls">
+        <div class="filterline">
+          <div class="seg" id="segCur">
+            <button data-cur="USD" class="on">USD</button>
+            <button data-cur="KRW">KRW</button>
+          </div>
+          <select class="period" id="period">
+            <option value="year">올해</option>
+            <option value="all">전체</option>
+            <option value="90">최근 3개월</option>
+          </select>
+          <div class="dates"><span id="dateFrom">—</span> ~ <span id="dateTo">—</span></div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="cols">
+        <div>
+          <div class="muted small" style="text-align:center">수익 인증</div>
+          <div class="banner"><span>🥂</span></div>
+          <div class="profitcard">
+            <div class="p" id="rpProfit">—</div>
+            <div class="r" id="rpRate">—</div>
+            <div class="badge" id="rpBadge">—</div>
+            <div class="grid4">
+              <div class="b"><span>🪙 매입 금액</span><b id="rpBuy">—</b></div>
+              <div class="b"><span>💰 매도 금액</span><b id="rpSell">—</b></div>
+              <div class="b"><span>🗂 완료 사이클</span><b id="rpCycles">—</b></div>
+              <div class="b"><span>🏆 베스트 종목</span><b id="rpBest">—</b></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2 class="h" style="margin-top:0">Rank</h2>
+          <div class="rank" id="rank"></div>
+          <h3 class="h">종목별 수익금</h3>
+          <div class="chart" id="symChart"></div>
+          <h3 class="h">사이클 소요기간</h3>
+          <div class="chart hist" id="durChart"></div>
+        </div>
+      </div>
+      <div class="cols" style="margin-top:8px">
+        <div>
+          <h3 class="h">완료된 사이클 <span class="muted small" id="cycleCount"></span></h3>
+          <div id="cycles"></div>
+        </div>
+        <div>
+          <h3 class="h">결산 기준</h3>
+          <div class="card small muted" style="line-height:1.75">
+            완료 사이클은 보유 수량이 0이 된 정산에서 자동으로 한 건 추가됩니다.
+            매입·매도 금액은 그 사이클 동안의 체결 금액 합계이고, 수익률은 수익÷매입,
+            시드 대비 수익률은 수익÷시드입니다. 원화는 장부의 참고 환율(report.usdkrw)로 환산합니다.
+          </div>
+        </div>
+      </div>
+      <div class="footnote" id="footnote"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom" id="bottom">
+  <button data-tab="v4" class="on"><span class="i">▦</span>무한매수</button>
+  <button data-tab="vr"><span class="i">↗</span>VR</button>
+  <button data-tab="report"><span class="i">✧</span>리포트</button>
+</nav>
+
+<!-- ═══════════ 연결 화면 ═══════════ -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-logo">◆</div>
+    <h2>비공개 저장소 연결</h2>
+    <p class="lead">내 장부는 공개 페이지가 아니라 <code>evaad83-max/firegate-auto</code>에 있습니다.
+      아래 토큰을 한 번 넣으면 이 기기에서만 장부를 읽어 3개 탭을 채웁니다.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><span><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub에서 Fine-grained 토큰 만들기</a><br>
+        <b>Repository access</b> → Only select repositories → <code>firegate-auto</code><br>
+        <b>Permissions</b> → Contents: <b>Read and write</b> (스위치를 바꾸려면 쓰기 필요)</span></li>
+      <li><span class="n">2</span><span>만든 토큰(<code>github_pat_…</code>)을 아래에 붙여넣기</span></li>
+      <li><span class="n">3</span><span>연결하기 → 무한매수·VR·리포트 탭에 내 장부가 뜹니다</span></li>
+    </ol>
+    <div class="field">
+      <label for="tokenInput">GitHub 토큰 (이 기기 브라우저에만 저장)</label>
+      <input type="password" id="tokenInput" inputmode="text" autocomplete="off" autocapitalize="off"
+        spellcheck="false" placeholder="github_pat_...">
+      <div class="row-between">
+        <span class="tiny">토큰은 GitHub API 호출에만 쓰이고 어디에도 전송·저장되지 않습니다.</span>
+        <button type="button" class="tiny" id="showToken" style="border:0;background:none;color:#7fb4ff;cursor:pointer;font-weight:700">보기</button>
+      </div>
+    </div>
+    <button class="btn primary" id="connectBtn">연결하기</button>
+    <div class="err" id="gateErr"></div>
+    <div class="divider">또는</div>
+    <button class="btn ghost" id="sampleBtn">미리보기 (샘플 데이터)</button>
+    <div class="install-tip">💡 홈 화면에 앱처럼 설치하려면 Chrome 메뉴 <b>⋮</b> → <b>앱 설치</b>(또는 홈 화면에 추가)를 누르세요.</div>
+  </div>
+</div>
+
+<!-- ═══════════ 모달 ═══════════ -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════════
+   FireGate PWA — 공개 셸. 장부·계좌 정보는 이 파일에 없다.
+   연결하면 비공개 저장소(evaad83-max/firegate-auto)에서
+   v4/state.json · web/data.json 을 GitHub Contents API로 읽어 화면을 그린다.
+   ════════════════════════════════════════════════════════════════════ */
+const OWNER = 'evaad83-max';
+const REPO  = 'firegate-auto';
+const BRANCH = 'main';
+const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
+const LS_TOKEN = 'fg_pat_v1';
+const LS_CACHE = 'fg_cache_v1';
+const LS_MODE  = 'fg_mode_v1';
+
+const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":280.0,"A":39.6,"R":24800.0,"T":9.0,"rev":false,"recent":[38.6,40.2,39.1,37.4,37.8],"P":37.8,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.76800000000001,"limit_price":47.52,"per":1180.952380952381,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":11088.0,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.52,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9974.81},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.77,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2992.58},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.76,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":556.12},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.6,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":633.88},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1441.55,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"firegate-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0}},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":52.4,"invest":1676.8,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.2,"invest":918.0,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
+
+let TOKEN = '';
+let DATA = null;          // 화면 데이터 (data.json 스냅샷 + state.json 보정)
+let STATE = null;         // v4/state.json 원본
+let VRSTATE = null;       // vr/state.json 원본
+let MODE = 'none';        // 'live' | 'sample' | 'none'
+let LOADED_AT = 0;
+let NO_PLAN = false;
+const ui = {currency:'USD', period:'year', tag:'전체'};
+
+const $ = (id) => document.getElementById(id);
+const rate = () => Number((DATA && DATA.usdkrw) || 0);
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function group(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');}
+function num(v,d=2){const n=Number(v||0);const neg=n<0;const s=Math.abs(n).toFixed(d);
+  const parts=s.split('.');return (neg?'-':'')+group(parts[0])+(d>0&&parts[1]!==undefined?'.'+parts[1]:'');}
+function usd(v,d=2){const n=Number(v||0);return (n<0?'-':'')+'$'+num(Math.abs(n),d);}
+function krw(v){const n=Math.round(Number(v||0));return (n<0?'-':'')+'₩'+group(Math.abs(n));}
+function money(v,d=2){
+  if(ui.currency==='KRW'){
+    const r = rate();
+    if(!r) return usd(v,d);
+    return krw(Number(v||0)*r);
+  }
+  return usd(v,d);
+}
+function pct(v,d=2){const n=Number(v||0);return (n>0?'+':'')+n.toFixed(d)+'%';}
+function md(s){return s? String(s).slice(5,7)+'.'+String(s).slice(8,10) : '—';}
+function dot(s){return s? String(s).replaceAll('-','.') : '—';}
+function stamp(s){return s? String(s).replace('T',' ').slice(0,16) : '—';}
+
+/* ───────── 토스트 ───────── */
+let toastTimer = null;
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+/* ───────── 상태 칩 ───────── */
+function setChip(kind, text){
+  const c=$('connChip'); c.className='st-chip'+(kind?' '+kind:'');
+  $('connText').textContent = text;
+}
+
+/* ───────── base64 (UTF-8) ───────── */
+function b64dec(s){
+  const bin = atob(String(s||'').replace(/\s/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin='';
+  const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(bin);
+}
+function kstIso(){
+  const d = new Date(Date.now() + 9*3600*1000);
+  return d.toISOString().slice(0,19) + '+09:00';
+}
+
+/* ───────── GitHub 읽기 ───────── */
+function ghHeaders(){
+  return {
+    'Authorization': 'Bearer ' + TOKEN,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+}
+async function ghFileText(path){
+  const url = API + path + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now();
+  const r = await fetch(url, {headers: ghHeaders(), cache:'no-store'});
+  if(r.status===404) return null;
+  if(r.status===401) throw new Error('TOKEN401');
+  if(r.status===403) throw new Error('FORBIDDEN');
+  if(!r.ok) throw new Error('HTTP'+r.status);
+  const meta = await r.json();
+  if(Array.isArray(meta)) throw new Error('NOTFILE');
+  if(!meta.content || !meta.content.length){
+    // 1MB가 넘는 파일은 content가 비어 온다 → raw로 한 번 더
+    const raw = await fetch(API + path + '?ref=' + encodeURIComponent(BRANCH), {
+      headers: Object.assign(ghHeaders(), {Accept:'application/vnd.github.raw'}), cache:'no-store'});
+    if(!raw.ok) throw new Error('HTTP'+raw.status);
+    return raw.text();
+  }
+  return b64dec(meta.content);
+}
+async function ghFileJson(path){
+  const text = await ghFileText(path);
+  return text == null ? null : JSON.parse(text);
+}
+/* 장부 스냅샷: 저장소가 커밋하는 web/index.html 안의 DATA를 그대로 꺼낸다.
+   (워크플로가 state.json을 커밋할 때마다 index.html도 함께 갱신되므로 항상 최신)
+   꺼내지 못하면 web/data.json → 없으면 최소 화면으로 넘어간다. */
+async function loadSnapshot(){
+  try{
+    const html = await ghFileText('web/index.html');
+    if(html){
+      const i = html.indexOf('const DATA = ');
+      if(i >= 0){
+        const s = html.indexOf('{', i);
+        const e = html.indexOf(';\nconst $ =', s);
+        if(s >= 0 && e > s){
+          try{
+            const d = JSON.parse(html.slice(s, e));
+            if(d && d.v4) return d;
+          }catch(err){}
+        }
+      }
+    }
+  }catch(err){
+    if(err && (err.message==='TOKEN401'||err.message==='FORBIDDEN')) throw err;
+  }
+  try{
+    const d = await ghFileJson('web/data.json');
+    return (d && d.v4) ? d : null;
+  }catch(err){
+    return null;
+  }
+}
+
+/* ───────── 저장/복원 ───────── */
+function saveCache(){
+  try{
+    localStorage.setItem(LS_CACHE, JSON.stringify({data:DATA, state:STATE, vr:VRSTATE, at:Date.now()}));
+  }catch(e){}
+}
+function readCache(){
+  try{
+    const raw = localStorage.getItem(LS_CACHE);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+
+/* ───────── 데이터 불러오기(연결) ───────── */
+async function loadLive(opts){
+  const keep = opts && opts.keep;
+  $('refreshBtn').classList.add('spin');
+  if(!keep) setChip('', '불러오는 중');
+  try{
+    const [state, data, vr] = await Promise.all([
+      ghFileJson('v4/state.json'),
+      loadSnapshot(),
+      ghFileJson('vr/state.json')
+    ]);
+    if(!state) throw new Error('NOSTATE');
+    STATE = state; VRSTATE = vr;
+    NO_PLAN = !data;
+    DATA = data ? data : buildFallback(state, vr);
+    mergeState();
+    MODE = 'live';
+    LOADED_AT = Date.now();
+    try{ localStorage.setItem(LS_MODE, 'live'); }catch(e){}
+    saveCache();
+    closeGate();
+    renderAll();
+    setChip('ok', '연결됨');
+  }catch(err){
+    const cache = readCache();
+    const code = err && err.message;
+    if(cache && cache.data){
+      DATA = cache.data; STATE = cache.state; VRSTATE = cache.vr; MODE='live';
+      mergeState(); renderAll();
+      setChip('warn', '오프라인');
+      showDataNote('마지막으로 불러온 장부(' + stamp(new Date(cache.at).toISOString()) + ')를 보여주고 있어요. 연결을 확인한 뒤 ⟳를 눌러 주세요.', true);
+    }else{
+      setChip('err', '연결 실패');
+      openGate(code);
+    }
+  }finally{
+    $('refreshBtn').classList.remove('spin');
+  }
+}
+
+/* data.json이 아직 없을 때 state.json만으로 그리는 최소 화면 */
+function buildFallback(state, vr){
+  const pf = (state && state.portfolio) || {};
+  const b = pf.book || {};
+  const S = Number(pf.S || 0);
+  const T = Number(b.T || 0), H = Number(b.H || 0), R = Number(b.R || 0), A = Number(b.A || 0);
+  const cap = Number(pf.capital || b.cap_total || 0);
+  const mode = b.rev ? 'reverse' : (H<=0 ? 'first' : (T > S-1 ? 'reverse_first' : 'general'));
+  const profiles = ((vr && vr.profiles) || []).map(p => ({
+    id:p.id, name:p.name, symbol:p.symbol, kind:p.kind, kind_ko: ({accum:'적립식',lump:'거치식',draw:'인출식'})[p.kind]||'적립식',
+    V:p.V, pool:p.pool, H:p.H, A:p.A, mn: p.V!=null ? Math.round(p.V*(1-(p.band||0.15))*100)/100 : null,
+    mx: p.V!=null ? Math.round(p.V*(1+(p.band||0.15))*100)/100 : null,
+    band:p.band, cyc:p.cyc, cycStart:p.cycStart, cycEnd:p.cycEnd, invest: Number(p.H||0)*Number(p.A||0),
+    budget: p.csp, ladder:null
+  }));
+  return {
+    generated_at: null,
+    usdkrw: ((state.report||{}).usdkrw) || 0,
+    v4: {
+      portfolio: pf,
+      dash: {mode:mode, used: Math.max(0, cap - R), invest: H*A, progress: S? (T/S)*100:0,
+             progress_pct: S? (T/S)*100:0, used_pct: cap? (cap-R)/cap*100 : 0},
+      plan: null,
+      cash_required: null,
+      trading_day: null,
+      current_round: state.current_round || null
+    },
+    vr: {profiles: profiles, config:(vr||{}).config || {}},
+    report: {cycles: ((state.report||{}).completed_cycles)||[], tags: []}
+  };
+}
+
+/* state.json(진짜 값)을 화면 데이터 위에 덮는다 — 스위치는 항상 state가 기준 */
+function mergeState(){
+  if(!DATA || !STATE) return;
+  DATA.v4 = DATA.v4 || {};
+  DATA.v4.auto_order_enabled = !!STATE.auto_order_enabled;
+  DATA.v4.auto_order_changed_at = STATE.auto_order_changed_at || null;
+  DATA.v4.auto_order_changed_by = STATE.auto_order_changed_by || null;
+  DATA.v4.last_order = (STATE.orders||{}).last_order_date || null;
+  DATA.v4.last_settle = (STATE.settle||{}).last_settle_date || null;
+  if((STATE.report||{}).usdkrw) DATA.usdkrw = STATE.report.usdkrw;
+  DATA.report = DATA.report || {};
+  const cyc = (STATE.report||{}).completed_cycles;
+  if(Array.isArray(cyc) && cyc.length) DATA.report.cycles = cyc;
+  if(!DATA.v4.portfolio && STATE.portfolio) DATA.v4.portfolio = STATE.portfolio;
+}
+
+/* ───────── 연결 화면 ───────── */
+function openGate(errCode){
+  const g = $('gate');
+  g.hidden = false;
+  const e = $('gateErr');
+  e.className = 'err';
+  e.textContent = '';
+  if(errCode){
+    const msg = {
+      TOKEN401:'토큰이 만료됐거나 잘못됐어요 (401). GitHub에서 새로 만들어 다시 넣어 주세요.',
+      FORBIDDEN:'이 토큰으로 저장소를 읽을 수 없어요 (403). Repository access에 firegate-auto가 선택됐는지, Contents 권한이 Read인지 확인해 주세요.',
+      NOSTATE:'저장소에서 v4/state.json을 찾지 못했어요. 저장소 이름과 브랜치를 확인해 주세요.',
+      NOTFILE:'저장소 경로가 파일이 아니에요. 토큰의 저장소 범위를 확인해 주세요.',
+      NETWORK:'네트워크에 연결할 수 없어요. 인터넷을 확인한 뒤 다시 시도해 주세요.'
+    }[errCode] || ('연결하지 못했어요 (' + esc(errCode) + '). 잠시 뒤 다시 시도해 주세요.');
+    e.textContent = msg.replace(/&lt;/g,'<'); e.className = 'err show';
+  }
+  $('tokenInput').value = '';
+  $('tokenInput').type = 'password';
+}
+function closeGate(){ $('gate').hidden = true; }
+
+$('showToken').onclick = () => {
+  const i = $('tokenInput');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  $('showToken').textContent = i.type === 'password' ? '보기' : '가리기';
+};
+
+$('connectBtn').onclick = async () => {
+  const t = ($('tokenInput').value || '').trim();
+  if(!t){ $('gateErr').textContent='토큰을 붙여넣어 주세요.'; $('gateErr').className='err show'; return; }
+  if(!/^(github_pat_|ghp_)/.test(t)){ $('gateErr').textContent='GitHub 토큰은 github_pat_ 또는 ghp_로 시작해요. 복사가 잘 됐는지 확인해 주세요.'; $('gateErr').className='err show'; return; }
+  const btn = $('connectBtn'); btn.disabled = true; btn.textContent = '확인 중…';
+  TOKEN = t;
+  try{
+    const state = await ghFileJson('v4/state.json');
+    if(!state) throw new Error('NOSTATE');
+    try{ localStorage.setItem(LS_TOKEN, t); }catch(e){}
+    await loadLive({keep:true});
+    toast('연결됐어요. 내 장부를 불러왔습니다.');
+  }catch(err){
+    TOKEN = '';
+    try{ localStorage.removeItem(LS_TOKEN); }catch(e){}
+    openGate(err && err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = '연결하기';
+  }
+};
+$('tokenInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') $('connectBtn').click(); });
+
+$('sampleBtn').onclick = () => {
+  MODE = 'sample'; TOKEN = ''; STATE = null; VRSTATE = null;
+  DATA = JSON.parse(JSON.stringify(SAMPLE));
+  NO_PLAN = false;
+  try{ localStorage.setItem(LS_MODE, 'sample'); localStorage.removeItem(LS_TOKEN); }catch(e){}
+  closeGate();
+  renderAll();
+  ui.currency = 'USD'; syncCurButtons();
+  setChip('warn', '미리보기');
+  toast('샘플 데이터입니다. 실제 장부가 아니에요.');
+};
+
+/* ───────── 탭 ───────── */
+const TITLES = {v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트'};
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.id==='tab-'+t));
+  document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  $('title').textContent = TITLES[t] || '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ───────── 데이터 기준 안내 ───────── */
+function showDataNote(html, warn){
+  const el = $('dataNote');
+  el.className = 'datanote' + (warn?' warn':'');
+  el.innerHTML = html || '';
+}
+function renderMeta(){
+  const gen = DATA && DATA.generated_at;
+  $('updatedSide').textContent = gen ? stamp(gen) : (STATE && STATE.updated_at ? stamp(STATE.updated_at) : '—');
+  $('stampLine1').textContent = gen ? ('계획 기준 ' + stamp(gen)) : (STATE && STATE.updated_at ? ('장부 기준 ' + stamp(STATE.updated_at)) : '—');
+  $('stampLine2').textContent = rate() ? ('USD/KRW ' + num(rate(),0) + ' 참고') : '';
+  $('footnote').textContent = '데이터: v4/state.json · vr/state.json · web/data.json — ' + (gen || (STATE && STATE.updated_at) || '—');
+
+  const notes = [];
+  if(MODE==='sample') notes.push('🧪 <b>미리보기(샘플 데이터)</b>입니다. 실제 장부가 아닙니다. ⚙에서 연결하세요.');
+  else if(NO_PLAN) notes.push('계획 표(주문·사다리)는 저장소의 <b>web/index.html</b> 스냅샷에서 읽어요. 다음 정기 실행이 이 파일을 다시 만듭니다.');
+  else if(gen && STATE && STATE.updated_at && String(STATE.updated_at) > String(gen)){
+    notes.push('장부가 화면 스냅샷보다 최신이에요. 주문표는 다음 정기 실행(정산·주문)에서 다시 계산됩니다.');
+  }
+  if(notes.length) showDataNote(notes.join('<br>'), MODE!=='live' || NO_PLAN);
+  else showDataNote('', false);
+}
+
+/* ═══════════ 무한매수 V4 ═══════════ */
+function renderV4(){
+  if(!DATA || !DATA.v4) return;
+  const v = DATA.v4;
+  const pf = v.portfolio || {};
+  const book = pf.book || {};
+  const d = v.dash || {};
+  const autoOn = !!v.auto_order_enabled;
+  const banner = $('autoBanner');
+  banner.className = 'auto-banner ' + (autoOn ? 'on' : 'off');
+  $('autoTitle').textContent = autoOn ? '자동 주문 ON — 정기 실행이 오늘 주문을 냅니다'
+                                      : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다';
+  $('autoSub').textContent = (autoOn ? '평일 21·22·23시(KST) 중 뉴욕 개장 30분 전에만 주문해요.'
+                                     : '수동 --force 주문과 정산은 그대로 동작해요.')
+    + ' · 눌러서 ' + (autoOn?'끄기':'켜기')
+    + (v.auto_order_changed_at ? ' · 마지막 변경 ' + stamp(v.auto_order_changed_at)
+        + (v.auto_order_changed_by ? ' (' + v.auto_order_changed_by + ')' : '') : '');
+  $('autoSw').textContent = autoOn ? 'ON' : 'OFF';
+
+  const plan = v.plan || null;
+  const kind = (plan && plan.kind) || d.mode || 'general';
+  const kindKo = {first:'첫 매수', general:'일반', reverse:'리버스'}[kind] || kind;
+  const modeTxt = kind==='reverse' ? '<span class="pill red">리버스모드</span>'
+                : kind==='first' ? '<span class="pill blue">첫 매수</span>'
+                : '<span class="pill blue">일반</span>';
+  const orders = (plan && plan.orders) || [];
+  const buys = orders.filter(o=>o.side==='buy' && o.role!=='ladder_buy');
+  const ladders = orders.filter(o=>o.role==='ladder_buy');
+  const sells = orders.filter(o=>o.side==='sell');
+  const cap = Number(pf.capital || book.cap_total || 1);
+  const used = Number(d.used != null ? d.used : (cap - Number(book.R||0)));
+  const usedPct = cap ? used / cap * 100 : 0;
+
+  const orderLine = (o) => `<div class="mainline"><span class="r">${esc(o.role_ko || o.role)} ${esc(String(o.ord_dvsn_name||'').split('(')[0])}</span>
+      <span class="big">${usd(o.price)} <span style="font-size:15px;color:#555">× ${num(o.qty,0)}주</span></span></div>`;
+
+  let revBox = '';
+  if(kind==='reverse'){
+    const px = (d.rev_sell_px!=null ? d.rev_sell_px : (orders.find(o=>o.role==='reverse_sell')||{}).price);
+    const bx = (d.rev_buy_px!=null ? d.rev_buy_px : (orders.find(o=>o.role==='reverse_buy')||{}).price);
+    const q  = (d.rev_qty!=null ? d.rev_qty : (orders.find(o=>o.role==='reverse_sell')||{}).qty);
+    revBox = `<div class="revbox"><div class="rt">리버스 모드</div>
+      <div class="row"><span class="l">리버스 매도</span><span>${px!=null?usd(px):'—'} × ${q!=null?num(q,0):'—'}주</span></div>
+      <div class="row"><span class="l">리버스 매수</span><span>${bx!=null?usd(bx):'—'} (잔금의 1/4)</span></div>
+      <p class="hint" style="margin:6px 0 0">최근 5일 평균가를 별지점으로 씁니다. 보유의 ${num((pf.S||0)/2,0)}분의 1씩 매도합니다.</p></div>`;
+  }
+
+  $('v4card').innerHTML = `
+    <div class="card">
+      <div class="pf-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="ver">Ver ${esc(pf.version||'4.0')}</span>${modeTxt}
+          </div>
+          <div class="pf-symbol">${esc(pf.symbol||'—')}</div>
+          <div class="pf-id">${esc(pf.id||'')} · ${esc(pf.exchange||'')}</div>
+          <div style="margin-top:8px"><span class="pill blue">${esc(pf.tag||('#'+(pf.id||'')))}</span></div>
+        </div>
+        <div style="font-size:20px" title="자동 주문">📡</div>
+      </div>
+      <div class="statbox">
+        <div class="statrow"><span class="muted">평단가</span><b>${usd(book.A)}</b></div>
+        <div class="statrow"><span class="muted">보유 수량</span><b>${num(book.H,0)}주</b></div>
+        <div class="statrow"><span class="muted">매입 금액</span><b>${usd(Number(book.H||0)*Number(book.A||0))}</b></div>
+      </div>
+      <div class="prog"><div class="bar"><i style="width:${Math.max(0,Math.min(100,usedPct)).toFixed(1)}%"></i></div><b>${usedPct.toFixed(1)}%</b></div>
+      <div class="sect">
+        <span class="tag buy">매수</span>
+        ${buys.length? buys.map(orderLine).join('')
+          : '<div class="muted small">오늘 매수 주문 없음</div>'}
+        ${ladders.length?`<div class="small muted" style="margin-top:14px;font-weight:700">⚡ 폭락장 대비 추가 매수 ${ladders.length}건</div>
+          <div class="tbl-scroll"><table class="rows"><thead><tr><th>가격</th><th>수량</th><th>금액</th></tr></thead><tbody>
+          ${ladders.map(o=>`<tr><td>${usd(o.price)}</td><td>${num(o.qty,0)}주</td><td>${usd(o.cash)}</td></tr>`).join('')}
+          </tbody></table></div>`:''}
+      </div>
+      <div class="sect">
+        <span class="tag sell">매도</span>
+        ${sells.length? sells.map(orderLine).join('')
+          : '<div class="muted small">오늘 매도 주문 없음</div>'}
+      </div>
+      ${revBox}
+      <div class="kpi">
+        <div><span>잔금 R</span><b>${usd(book.R)}</b></div>
+        <div><span>T / S</span><b>${num(book.T,3)} / ${num(pf.S,0)}</b></div>
+        <div><span>직전 종가 P</span><b>${usd(book.P)}</b></div>
+      </div>
+      <p class="hint">${esc(kindKo)} · 기준가 ${usd((plan&&plan.close_ref)||book.P)} · 시드 ${usd(pf.capital,0)} · 목표 ±${(Number(pf.tau||0)*100).toFixed(0)}% · ${num(pf.S,0)}분할</p>
+    </div>`;
+
+  let planHtml;
+  if(!plan){
+    planHtml = '<div class="empty">주문표를 아직 계산할 수 없어요.<br>저장소의 <b>web/index.html</b> 스냅샷을 읽지 못했습니다. ⟳로 다시 시도해 주세요.</div>';
+  }else if(!orders.length){
+    planHtml = '<div class="empty">오늘 낼 주문이 없습니다.</div>';
+  }else{
+    planHtml = '<div class="tbl-scroll"><table class="rows"><thead><tr><th>구분</th><th>주문</th><th>가격</th><th>수량</th><th>금액</th></tr></thead><tbody>'
+      + orders.map(o=>`<tr><td>${o.side==='buy'?'<span style="color:var(--red);font-weight:700">매수</span>':'<span style="color:#2f74dd;font-weight:700">매도</span>'}</td>
+        <td>${esc(o.role_ko||o.role)}</td><td>${o.price==null?'MOC':usd(o.price)}</td><td>${num(o.qty,0)}주</td><td>${usd(o.cash)}</td></tr>`).join('')
+      + '</tbody></table></div>'
+      + `<p class="hint">매수 합계 ${usd(v.cash_required)} · 주문구분 LOC=34, 지정가=00, MOC=33</p>`;
+  }
+  $('v4plan').innerHTML = planHtml;
+
+  $('v4auto').innerHTML = `
+    <div class="row"><span class="l">자동 주문 스위치</span><span>${autoOn?'<b style="color:var(--green)">ON</b> — 정기 실행이 주문함':'<b style="color:#8a5a00">OFF</b> — 정기 실행 중지'}</span></div>
+    <div class="row"><span class="l">정기 실행 시간</span><span>평일 21·22·23시(KST) 중 <b>뉴욕 개장 30분 전</b>에만</span></div>
+    <div class="row"><span class="l">아침 정산</span><span>화~토 07:00(KST) · 전날 체결로 장부 갱신</span></div>
+    <div class="row"><span class="l">마지막 주문</span><span>${esc(v.last_order||'없음')}</span></div>
+    <div class="row"><span class="l">마지막 정산</span><span>${esc(v.last_settle||'없음')}</span></div>
+    <div class="row"><span class="l">미국 휴장일</span><span>${v.trading_day==null?'—':(v.trading_day?'오늘 거래일':'오늘 휴장')}</span></div>
+    <p class="hint">중복 주문 방지: 미체결·당일 체결이 있으면 주문하지 않아요. 매수가능금액이 모자라면 경고만 남깁니다.</p>
+    <div class="btns" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <a class="btn line" style="flex:1;min-width:130px;text-decoration:none" href="https://github.com/${OWNER}/${REPO}/actions/workflows/v4-manual.yml" target="_blank" rel="noopener">V4 수동 실행 (GitHub)</a>
+      <a class="btn line" style="flex:1;min-width:130px;text-decoration:none" href="https://github.com/${OWNER}/${REPO}/actions" target="_blank" rel="noopener">Actions 열기</a>
+    </div>`;
+}
+
+/* ═══════════ 자동 주문 스위치 ═══════════ */
+$('autoBanner').onclick = () => openAutoModal();
+
+function openAutoModal(){
+  if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. ⚙에서 연결하세요.'); return; }
+  if(MODE!=='live' || !TOKEN){ openGate(null); return; }
+  if(!DATA || !DATA.v4) return;
+  const on = !!DATA.v4.auto_order_enabled;
+  const want = !on;
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>자동 주문을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
+    <p>${want
+      ? 'ON이면 <b>평일 정기 실행</b>이 뉴욕 개장 30분 전에 실제 주문을 냅니다. 지금 바로 주문이 나가지는 않지만, 다음 정기 실행부터 적용됩니다.'
+      : 'OFF면 정기 실행은 주문을 내지 않습니다. 수동 실행(<b>--force</b>)과 정산은 그대로 동작합니다.'}</p>
+    <div class="kv"><span>지금 상태</span><b>${on?'ON':'OFF'}</b></div>
+    <div class="kv"><span>바꿀 상태</span><b>${want?'ON':'OFF'}</b></div>
+    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
+    <div class="btns">
+      <button class="btn line" id="mCancel">취소</button>
+      <button class="btn ${want?'primary':'dark'}" id="mOk">${want?'ON으로 바꾸기':'OFF로 바꾸기'}</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('mCancel').onclick = closeModal;
+  $('mOk').onclick = () => { closeModal(); setAutoOrder(want); };
+}
+
+function closeModal(){ $('modal').hidden = true; }
+$('modal').addEventListener('click', (e)=>{ if(e.target === $('modal')) closeModal(); });
+
+async function setAutoOrder(want){
+  toast('저장 중…');
+  try{
+    const meta = await ghMeta('v4/state.json');
+    if(!meta) throw new Error('NOSTATE');
+    let text, sha = meta.sha;
+    if(meta.content){
+      text = b64dec(meta.content);
+    }else{
+      const r = await fetch(API + 'v4/state.json?ref=' + BRANCH, {headers:Object.assign(ghHeaders(),{Accept:'application/vnd.github.raw'}), cache:'no-store'});
+      text = await r.text(); sha = meta.sha;
+    }
+    const st = JSON.parse(text);
+    st.auto_order_enabled = want;
+    st.auto_order_changed_at = kstIso();
+    st.auto_order_changed_by = 'firegate-pwa';
+    const body = {
+      message: 'v4: 자동 주문 ' + (want?'ON':'OFF') + ' (FireGate PWA)',
+      branch: BRANCH,
+      sha: sha,
+      content: b64enc(JSON.stringify(st, null, 2) + '\n')
+    };
+    let r = await fetch(API + 'v4/state.json', {
+      method:'PUT',
+      headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
+      body: JSON.stringify(body)
+    });
+    if(r.status===409 || r.status===422){
+      // sha 충돌: 최신 sha로 한 번 더
+      const m2 = await ghMeta('v4/state.json');
+      if(!m2) throw new Error('NOSTATE');
+      const st2 = JSON.parse(b64dec(m2.content));
+      st2.auto_order_enabled = want;
+      st2.auto_order_changed_at = kstIso();
+      st2.auto_order_changed_by = 'firegate-pwa';
+      body.sha = m2.sha;
+      body.content = b64enc(JSON.stringify(st2, null, 2) + '\n');
+      r = await fetch(API + 'v4/state.json', {
+        method:'PUT',
+        headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
+        body: JSON.stringify(body)
+      });
+    }
+    if(!r.ok){
+      if(r.status===401) throw new Error('TOKEN401');
+      if(r.status===403) throw new Error('FORBIDDEN');
+      throw new Error('HTTP'+r.status);
+    }
+    // 실제 반영 확인: 방금 저장한 값으로 화면 갱신
+    if(STATE){
+      STATE.auto_order_enabled = want;
+      STATE.auto_order_changed_at = st.auto_order_changed_at;
+      STATE.auto_order_changed_by = 'firegate-pwa';
+    }
+    mergeState();
+    saveCache();
+    renderV4();
+    toast(want ? '자동 주문 ON — 다음 정기 실행부터 실제 주문이 나갑니다.' : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다.');
+  }catch(err){
+    const code = (err && err.message) || 'ERR';
+    const msg = {
+      TOKEN401:'토큰이 만료됐어요. ⚙에서 새 토큰으로 연결해 주세요.',
+      FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
+      NOSTATE:'저장소에서 v4/state.json을 찾지 못했어요.'
+    }[code] || ('저장하지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.');
+    toast(msg);
+  }
+}
+
+async function ghMeta(path){
+  const r = await fetch(API + path + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now(), {headers: ghHeaders(), cache:'no-store'});
+  if(r.status===404) return null;
+  if(r.status===401) throw new Error('TOKEN401');
+  if(r.status===403) throw new Error('FORBIDDEN');
+  if(!r.ok) throw new Error('HTTP'+r.status);
+  return r.json();
+}
+
+/* ═══════════ VR ═══════════ */
+function renderVR(){
+  if(!DATA) return;
+  const profiles = ((DATA.vr && DATA.vr.profiles) || []);
+  $('vrlist').innerHTML = profiles.map(p=>{
+    const L = p.ladder;
+    const lrow = (r)=>`<tr><td>${r.after}주</td><td>${usd(r.price)}</td><td>${num(r.qty,0)}주</td><td>${usd(r.cash)}</td><td>${usd(r.poolAfter)}</td></tr>`;
+    const days = (p.daysLeft==null) ? '' : (p.daysLeft>=0 ? ' · 종료까지 '+p.daysLeft+'일' : ' · 사이클 지남');
+    return `<div class="card vr-card">
+      <div class="vr-head">
+        <span class="pill green">${esc(p.kind_ko||'적립식')}</span>
+        <span class="vr-name">${esc(p.name)}</span>
+        <span class="vr-cycle">${dot(p.cycStart)} ~ ${dot(p.cycEnd)}${days}</span>
+      </div>
+      <div class="vr-vlabel">V 값</div>
+      <div class="vr-v">${usd(p.V)}</div>
+      <div class="vr-stats">
+        <div><span>Pool</span><b>${usd(p.pool)}</b></div>
+        <div><span>평단가</span><b>${usd(p.A)}</b></div>
+        <div><span>보유 수량</span><b>${num(p.H,0)}주</b></div>
+      </div>
+      ${L ? `<details class="ladder"><summary>사다리 · 예약 조건 (매수 ${L.buy.length}건 · 매도 ${L.sell.length}건)</summary>
+        <div class="small muted" style="margin-top:8px">밴드 ${usd(p.mn)} ~ ${usd(p.mx)} · 사용한도 ${usd(p.budget)} 남음 · ${num(p.cyc,0)}번째 사이클</div>
+        <div class="small" style="margin-top:10px;font-weight:700">매수</div>
+        ${L.buy.length?`<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${L.buy.map(lrow).join('')}</tbody></table></div>`:`<div class="small muted" style="margin-top:4px">${esc(L.buy_note||'없음')}</div>`}
+        <div class="small" style="margin-top:12px;font-weight:700">매도</div>
+        ${L.sell.length?`<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${L.sell.map(lrow).join('')}</tbody></table></div>`:`<div class="small muted" style="margin-top:4px">${esc(L.sell_note||'없음')}</div>`}
+      </details>`
+      : `<p class="hint">${NO_PLAN?'사다리는 저장소의 web/index.html 스냅샷이 갱신되면 표시됩니다.':'사다리 데이터가 없습니다.'}</p>`}
+    </div>`;
+  }).join('') || '<div class="empty">VR 프로필이 없습니다.</div>';
+
+  $('vrhow').innerHTML = `
+    <div class="row"><span class="l">방식</span><span>키움 <b>기간예약(잔량주문)</b></span></div>
+    <div class="row"><span class="l">기간</span><span>이번 사이클 시작 ~ 종료</span></div>
+    <div class="row"><span class="l">매매구분</span><span>지정가(00) · LOC는 30</span></div>
+    <div class="row"><span class="l">확인</span><span>예약 내역으로 중복 확인</span></div>
+    <p class="hint">키움은 App Key에 등록한 <b>허용 IP</b>에서만 토큰이 나옵니다. GitHub Actions 러너는 IP가 매번 달라 거부될 수 있어, 기본 경로는 고정 IP의 피클 미니앱 백엔드가 실주문을 맡습니다.</p>`;
+}
+
+/* ═══════════ 리포트 ═══════════ */
+function allCycles(){ return ((DATA && DATA.report && DATA.report.cycles) || []); }
+function cycleFilter(){
+  const now = new Date();
+  const y = now.getFullYear();
+  let from = null, to = null;
+  if(ui.period==='year'){ from = new Date(y,0,1); to = new Date(y,11,31); }
+  if(ui.period==='90'){ from = new Date(now.getTime()-90*86400000); to = now; }
+  return allCycles().filter(c=>{
+    const d = new Date(c.end||c.start);
+    if(from && d<from) return false;
+    if(to && d>to) return false;
+    if(ui.tag!=='전체' && (c.tag||'')!==ui.tag) return false;
+    return true;
+  });
+}
+function agg(cycles){
+  let profit=0,buy=0,sell=0; const per={};
+  cycles.forEach(c=>{profit+=+c.profit||0;buy+=+c.buy_amount||0;sell+=+c.sell_amount||0;
+    per[c.symbol]=(per[c.symbol]||0)+(+c.profit||0);});
+  const best=Object.keys(per).sort((a,b)=>per[b]-per[a])[0]||'—';
+  return {profit,buy,sell,per,best,rate:buy?profit/buy*100:0};
+}
+function renderReport(){
+  if(!DATA) return;
+  const cycles = cycleFilter();
+  const a = agg(cycles);
+  $('rpProfit').textContent = money(a.profit);
+  $('rpRate').textContent = (a.rate>=0?'+':'')+a.rate.toFixed(1)+'%';
+  const msg = a.rate>=15?'🔥 폭등 이번 결산, 완전 불장이었어요!':a.rate>=5?'🙂 잔잔하게 플러스 결산이에요':a.rate>0?'🌱 조금씩 쌓였어요':'❄️ 이번 구간은 마이너스예요';
+  $('rpBadge').textContent = cycles.length? msg : '아직 완료된 사이클이 없습니다';
+  $('rpBuy').textContent = money(a.buy);
+  $('rpSell').textContent = money(a.sell);
+  $('rpCycles').textContent = cycles.length+'회';
+  $('rpBest').textContent = a.best;
+
+  const rank = (title, c, fmt, sub)=>{
+    if(!c) return `<div class="b"><div class="t">${title}</div><div class="s">—</div><div class="v">—</div></div>`;
+    return `<div class="b"><div class="t">${title}</div><div class="s">${esc(c.symbol)}</div>
+      <div class="v">${fmt(c)}</div><div class="d">${sub(c)}</div></div>`;
+  };
+  let topP=null,topR=null,short=null;
+  cycles.forEach(c=>{ if(!topP||+c.profit>+topP.profit)topP=c;
+    if(!topR||+c.return_pct>+topR.return_pct)topR=c;
+    if(!short||+c.days<+short.days)short=c;});
+  $('rank').innerHTML = rank('🏆 Top 수익', topP, c=>money(c.profit), c=>`수익률 ${Number(c.return_pct).toFixed(2)}%`)
+    + rank('📈 Top 수익률', topR, c=>(c.return_pct>=0?'+':'')+Number(c.return_pct).toFixed(2)+'%', c=>`수익 ${money(c.profit)}`)
+    + rank('💗 최단 소요', short, c=>c.days+'일', c=>`${md(c.start)} ~ ${md(c.end)}`);
+
+  const syms = Object.keys(a.per).map(s=>({symbol:s,profit:a.per[s]})).sort((x,y)=>y.profit-x.profit);
+  const maxAbs = Math.max(1,...syms.map(s=>Math.abs(s.profit)));
+  $('symChart').innerHTML = syms.length? `
+    <div class="plot">${syms.map(s=>`<div class="col"><div class="v">${money(s.profit,0)}</div>
+      <div class="bx" style="height:${Math.max(2,Math.abs(s.profit)/maxAbs*130).toFixed(0)}px;${s.profit<0?'background:#9aa0ab':''}"></div></div>`).join('')}</div>
+    <div class="xlab">${syms.map(s=>`<div>${esc(s.symbol)}</div>`).join('')}</div>` : '<div class="empty">표시할 종목이 없습니다.</div>';
+
+  const buckets=[['<20일',0,19],['20-40일',20,40],['40-60일',41,60],['60-90일',61,90],['90일+',91,1e9]]
+    .map(([label,lo,hi])=>({label,count:cycles.filter(c=>+c.days>=lo&&+c.days<=hi).length}));
+  const maxC = Math.max(1,...buckets.map(b=>b.count));
+  $('durChart').innerHTML = `
+    <div class="plot">${buckets.map(b=>`<div class="col"><div class="v">${b.count||''}</div>
+      <div class="bx" style="height:${b.count?Math.max(3,b.count/maxC*130):2}px;${b.count?'':'background:#e3e6ee'}"></div></div>`).join('')}</div>
+    <div class="xlab">${buckets.map(b=>`<div>${b.label}</div>`).join('')}</div>`;
+
+  $('cycleCount').textContent = cycles.length?'':'(0건)';
+  $('cycles').innerHTML = cycles.slice().sort((x,y)=>(y.end||'').localeCompare(x.end||'')).map(c=>`
+    <div class="cyclecard">
+      <div class="l1"><span>${dot(c.start)} ~ ${dot(c.end)}</span><span>${esc(c.tag||'')} ${num(c.split,0)}분할</span></div>
+      <div class="l2">
+        <span class="ver">Ver ${esc(c.version||'4.0')}</span>
+        <span class="sym">${esc(c.symbol)}</span>
+        <span class="amt">${money(c.profit)} / ${(+c.return_pct>=0?'+':'')+Number(c.return_pct).toFixed(1)}%</span>
+      </div>
+      <div class="l1" style="justify-content:flex-end;margin-top:6px"><span>시드 대비 수익률 ${Number(c.seed_pct).toFixed(1)}%</span></div>
+    </div>`).join('') || '<div class="empty">완료된 사이클이 없습니다.</div>';
+
+  const now = new Date();
+  const from = ui.period==='year'?`${now.getFullYear()}. 01. 01`:ui.period==='all'?'전체':`${new Date(now.getTime()-90*86400000).getFullYear()}. ${String(new Date(now.getTime()-90*86400000).getMonth()+1).padStart(2,'0')}. ${String(new Date(now.getTime()-90*86400000).getDate()).padStart(2,'0')}`;
+  const to = ui.period==='all'?'전체':`${now.getFullYear()}. ${String(now.getMonth()+1).padStart(2,'0')}. ${String(now.getDate()).padStart(2,'0')}`;
+  $('dateFrom').textContent = from; $('dateTo').textContent = to;
+
+  const tags = ['전체'].concat((DATA.report&&DATA.report.tags)||[]);
+  // 태그가 장부에 없으면 사이클에서 모은다
+  if(tags.length===1){
+    const seen=new Set(); allCycles().forEach(c=>{ if(c.tag) seen.add(c.tag); });
+    seen.forEach(t=>tags.push(t));
+  }
+  $('chips').innerHTML = tags.map(t=>`<button class="chip ${ui.tag===t?'on':''}" data-tag="${esc(t)}">${t==='전체'?'전체':'#'+esc(t)}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ui.tag=b.dataset.tag;renderReport();});
+}
+
+function syncCurButtons(){
+  $('segCur').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.cur===ui.currency));
+  const noRate = !rate();
+  $('segCur').querySelectorAll('button').forEach(x=>{ if(x.dataset.cur==='KRW' && noRate) x.style.opacity='.4'; });
+}
+$('segCur').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.cur==='KRW' && !rate()){ toast('장부에 참고 환율(report.usdkrw)이 없어 원화로 바꿀 수 없어요.'); return; }
+  ui.currency=b.dataset.cur;
+  syncCurButtons();
+  renderV4(); renderVR(); renderReport();
+});
+$('period').onchange=(e)=>{ ui.period=e.target.value; renderReport(); };
+
+/* ═══════════ 전체 그리기 ═══════════ */
+function renderAll(){
+  renderV4(); renderVR(); renderReport();
+  renderMeta();
+}
+
+/* ═══════════ 설정(⚙) ═══════════ */
+$('settingsBtn').onclick = () => openSettings();
+function openSettings(){
+  const card = $('modalCard');
+  const connected = MODE==='live' && !!TOKEN;
+  card.innerHTML = `
+    <h3>연결 설정</h3>
+    <div class="kv"><span>상태</span><b>${MODE==='live'?(connected?'연결됨':'오프라인 데이터'):MODE==='sample'?'미리보기(샘플)':'미연결'}</b></div>
+    <div class="kv"><span>저장소</span><b>${OWNER}/${REPO}</b></div>
+    <div class="kv"><span>데이터 기준</span><b>${stamp((DATA&&DATA.generated_at)||(STATE&&STATE.updated_at))}</b></div>
+    <div class="kv"><span>마지막 확인</span><b>${LOADED_AT?stamp(new Date(LOADED_AT).toISOString()):'—'}</b></div>
+    <div class="steps-mini" style="margin-top:14px">
+      <b>홈 화면에 앱으로 설치</b><br>
+      Chrome 오른쪽 위 <b>⋮</b> → <b>앱 설치</b>(또는 “홈 화면에 추가”). 주소창·탭 없이 전체 화면으로 열립니다.
+    </div>
+    <div class="btns">
+      <button class="btn line" id="sRefresh">새로고침</button>
+      <button class="btn line" id="sInstall" ${deferredPrompt?'':'hidden'}>앱 설치</button>
+    </div>
+    <div class="btns">
+      <button class="btn line" id="sToken">${connected?'토큰 교체':'토큰으로 연결'}</button>
+      <button class="btn line" id="sSample">미리보기</button>
+    </div>
+    <div class="btns">
+      <button class="btn danger" id="sDisconnect" ${connected?'':'disabled'}>연결 해제 (토큰 삭제)</button>
+    </div>
+    <p class="tiny muted" style="margin:12px 0 0;font-size:11px;line-height:1.6">토큰은 이 브라우저의 localStorage에만 저장되고, GitHub API 호출에만 쓰입니다. 연결을 해제하면 즉시 지워집니다.</p>`;
+  $('modal').hidden = false;
+  $('sRefresh').onclick = ()=>{ closeModal(); refresh(); };
+  $('sInstall').onclick = async ()=>{
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try{ await deferredPrompt.userChoice; }catch(e){}
+    deferredPrompt = null; closeModal();
+  };
+  $('sToken').onclick = ()=>{ closeModal(); openGate(null); };
+  $('sSample').onclick = ()=>{ closeModal(); $('sampleBtn').click(); };
+  $('sDisconnect').onclick = ()=>{
+    try{ localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE); localStorage.removeItem(LS_MODE); }catch(e){}
+    TOKEN=''; MODE='none'; DATA=null; STATE=null; VRSTATE=null; LOADED_AT=0;
+    closeModal(); setChip('','미연결'); openGate(null);
+    toast('토큰을 지웠어요.');
+  };
+}
+
+/* ═══════════ 새로고침 ═══════════ */
+function refresh(){
+  if(MODE==='sample'){
+    DATA = JSON.parse(JSON.stringify(SAMPLE));
+    renderAll(); toast('샘플 데이터를 다시 불러왔어요.');
+    return;
+  }
+  if(MODE==='live' && TOKEN){ loadLive(); }
+  else { openGate(null); }
+}
+$('refreshBtn').onclick = refresh;
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) return;
+  if(MODE==='live' && TOKEN && Date.now()-LOADED_AT > 120000) loadLive();
+});
+window.addEventListener('online', ()=>{ if(MODE==='live' && TOKEN) loadLive(); });
+
+/* ═══════════ 설치 프롬프트 ═══════════ */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  toast('홈 화면에 앱으로 설치할 수 있어요. ⚙ → 앱 설치');
+});
+
+/* ═══════════ 시작 ═══════════ */
+function boot(){
+  try{ TOKEN = localStorage.getItem(LS_TOKEN) || ''; }catch(e){ TOKEN=''; }
+  let mode = null;
+  try{ mode = localStorage.getItem(LS_MODE); }catch(e){}
+  if(TOKEN){
+    MODE='live';
+    loadLive();
+  }else if(mode==='sample'){
+    MODE='sample'; DATA = JSON.parse(JSON.stringify(SAMPLE)); renderAll(); setChip('warn','미리보기'); closeGate();
+  }else{
+    MODE='none'; openGate(null); setChip('','미연결');
+  }
+}
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+boot();
+</script>
+</body>
+</html>
