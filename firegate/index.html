@@ -234,11 +234,6 @@
     margin:0 0 18px;box-shadow:var(--shadow)}
   .quick-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .quick-head h3{margin:0;font-size:14.5px;letter-spacing:-.02em}
-  .bio-pill{margin-left:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 11px;
-    border:1px solid var(--line);background:#f7f8fb;color:#5a606c;cursor:pointer;
-    display:inline-flex;align-items:center;gap:5px;font-family:inherit}
-  .bio-pill.on{background:var(--green-soft);border-color:#bfe3cf;color:var(--green)}
-  .bio-pill.warn{background:#fdf1d9;border-color:#f0d6a8;color:#8a5a00}
   .quick-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .quick-btns .btn{padding:13px 12px;font-size:13.5px;line-height:1.35}
   .quick .hint{margin-top:10px}
@@ -278,6 +273,26 @@
   .lock .err.show{display:block}
   .lock .foot{margin-top:16px;font-size:11px;color:#7f92ad;line-height:1.6}
 
+  /* ───────── 설정 탭 ───────── */
+  .set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+  .set-card{padding:20px}
+  .set-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+  .set-head h3{margin:0;font-size:15px;letter-spacing:-.02em}
+  .set-head .pill{margin-left:auto;flex:none}
+  .set-desc{margin:0 0 4px;font-size:12.5px;line-height:1.65;color:#5a606c}
+  .set-desc b{color:var(--ink)}
+  .set-body .row{padding:9px 0;gap:12px;font-size:13px;align-items:baseline}
+  .set-body .row .l{flex:none}
+  .set-body .row > span:last-child{text-align:right;min-width:0;word-break:break-all}
+  .set-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px}
+  .set-badge i{width:8px;height:8px;border-radius:50%;background:#c3c7d0;display:inline-block;flex:none}
+  .set-badge.on i{background:var(--green);box-shadow:0 0 0 3px rgba(23,138,91,.14)}
+  .set-badge.off i{background:#d99b28}
+  .set-btn{margin-top:14px}
+  .set-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .set-btn-row .btn{padding:12px 8px;font-size:13px;line-height:1.35}
+  .set-tip{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
+
   /* ───────── 하단 탭(모바일) ───────── */
   .bottom{display:none}
 
@@ -286,7 +301,10 @@
     color:#eef3fb;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
     padding:max(24px,env(safe-area-inset-top)) 16px 32px}
   .gate-card{width:100%;max-width:430px;background:#131d31;border:1px solid #24314a;border-radius:22px;
-    padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+    padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative}
+  .gate-close{position:absolute;top:12px;right:12px;width:30px;height:30px;border:0;border-radius:9px;
+    background:#1e2a42;color:#a9b8cf;font-size:14px;line-height:1;cursor:pointer}
+  .gate-close:active{background:#2b3d5e}
   .gate-logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#2fbf8f,#1d8f6a);
     display:grid;place-items:center;font-size:24px;margin-bottom:14px}
   .gate h2{margin:0 0 6px;font-size:20px;letter-spacing:-.03em}
@@ -388,6 +406,8 @@
     .chart .xlab{gap:8px}
     .quick{padding:14px 14px}
     .quick-btns{grid-template-columns:1fr}
+    .set-grid{grid-template-columns:1fr;gap:12px}
+    .set-card{padding:16px 14px;border-radius:16px}
   }
   @media (prefers-color-scheme:dark){
     /* 앱 안은 밝은 종이 화면을 유지한다(장부 가독성). 상단 바만 어둡다. */
@@ -401,7 +421,6 @@
   <div class="hdr-actions">
     <span class="st-chip" id="connChip"><i></i><span id="connText">미연결</span></span>
     <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">⟳</button>
-    <button class="icon-btn" id="settingsBtn" title="연결 설정" aria-label="연결 설정">⚙</button>
   </div>
 </header>
 
@@ -412,6 +431,7 @@
       <button data-tab="v4" class="on"><span class="ico">▦</span> 무한매수 V4</button>
       <button data-tab="vr"><span class="ico">↗</span> VR</button>
       <button data-tab="report"><span class="ico">✧</span> 리포트</button>
+      <button data-tab="settings"><span class="ico">⚙</span> 설정</button>
     </nav>
     <div class="note">한국투자증권 무한매수 V4 자동 주문·정산과 키움 VR 예약주문을 한 화면에서.<br><br>
       이 앱은 비공개 저장소 <b>evaad83-max/firegate-auto</b>의 장부를 내 브라우저에서 직접 읽습니다. 공개 페이지에는 장부가 없습니다.</div>
@@ -441,9 +461,6 @@
       <div class="quick" id="quickCard">
         <div class="quick-head">
           <h3>빠른 실행</h3>
-          <button class="bio-pill" id="bioPill" type="button" title="생체 인증 잠금 설정">
-            <span id="bioPillText">🔓 생체 잠금 OFF</span>
-          </button>
         </div>
         <div class="quick-btns">
           <button class="btn primary" id="manualOrderBtn" type="button">지금 수동 주문 넣기</button>
@@ -542,6 +559,65 @@
       </div>
       <div class="footnote" id="footnote"></div>
     </section>
+
+    <!-- ═══════════ 설정 ═══════════ -->
+    <section class="tab" id="tab-settings">
+      <div class="set-grid">
+
+        <!-- 자동 주문 -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>자동 주문</h3>
+            <span class="pill" id="setAutoPill">—</span>
+          </div>
+          <p class="set-desc">평일 정기 실행이 뉴욕 개장 30분 전에 실제 주문을 냅니다. 스위치를 바꾸면 비공개 저장소 <b>v4/state.json</b>에 바로 저장돼요.</p>
+          <div class="set-body" id="setAutoBody"></div>
+          <button class="btn line set-btn" id="setAutoBtn" type="button" disabled>자동 주문 켜기</button>
+        </div>
+
+        <!-- 보안 -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>보안 · 생체 인증 잠금</h3>
+            <span class="pill" id="setBioPill">—</span>
+          </div>
+          <p class="set-desc">켜 두면 앱을 열 때 지문·얼굴 확인을 거쳐야 장부와 주문 화면이 열립니다. 확인은 이 기기 안에서만 이뤄져요.</p>
+          <div class="set-body" id="setBioBody"></div>
+          <button class="btn primary set-btn" id="setBioBtn" type="button">지문·얼굴 등록하고 켜기</button>
+          <button class="btn line set-btn" id="setLockNow" type="button" hidden>지금 잠그기</button>
+        </div>
+
+        <!-- 저장소 연결 -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>저장소 연결</h3>
+            <span class="pill" id="setConnPill">—</span>
+          </div>
+          <p class="set-desc">장부는 비공개 저장소 <a href="https://github.com/evaad83-max/firegate-auto" target="_blank" rel="noopener">evaad83-max/firegate-auto</a>에 있고, 이 브라우저가 토큰으로 직접 읽습니다.</p>
+          <div class="set-body" id="setConnBody"></div>
+          <div class="set-btn-row">
+            <button class="btn line" id="setTokenBtn" type="button">토큰으로 연결</button>
+            <button class="btn danger" id="setDisconnectBtn" type="button">연결 해제</button>
+          </div>
+          <p class="set-tip">토큰은 이 브라우저에만 저장되고 GitHub API 호출에만 쓰여요. 연결을 해제하면 바로 지워집니다.</p>
+        </div>
+
+        <!-- 앱 관리 -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>앱 관리</h3>
+            <span class="pill" id="setVerPill">—</span>
+          </div>
+          <div class="set-body" id="setAppBody"></div>
+          <div class="set-btn-row">
+            <button class="btn line" id="setRefreshBtn" type="button">새로고침</button>
+            <button class="btn line" id="setInstallBtn" type="button" hidden>앱 설치</button>
+          </div>
+          <p class="set-tip" id="setInstallTip">홈 화면에 앱으로 설치하면 주소창 없이 전체 화면으로 열려요.</p>
+        </div>
+
+      </div>
+    </section>
   </main>
 </div>
 
@@ -549,15 +625,17 @@
   <button data-tab="v4" class="on"><span class="i">▦</span>무한매수</button>
   <button data-tab="vr"><span class="i">↗</span>VR</button>
   <button data-tab="report"><span class="i">✧</span>리포트</button>
+  <button data-tab="settings"><span class="i">⚙</span>설정</button>
 </nav>
 
 <!-- ═══════════ 연결 화면 ═══════════ -->
 <div class="gate" id="gate" hidden>
   <div class="gate-card">
+    <button class="gate-close" id="gateClose" type="button" aria-label="닫기" title="닫기">✕</button>
     <div class="gate-logo">◆</div>
     <h2>비공개 저장소 연결</h2>
     <p class="lead">내 장부는 공개 페이지가 아니라 <code>evaad83-max/firegate-auto</code>에 있습니다.
-      아래 토큰을 한 번 넣으면 이 기기에서만 장부를 읽어 3개 탭을 채웁니다.</p>
+      아래 토큰을 한 번 넣으면 이 기기에서만 장부를 읽어 무한매수·VR·리포트 탭을 채웁니다.</p>
     <ol class="steps">
       <li><span class="n">1</span><span><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub에서 Fine-grained 토큰 만들기</a><br>
         <b>Repository access</b> → Only select repositories → <code>firegate-auto</code><br>
@@ -848,6 +926,8 @@ function mergeState(){
 function openGate(errCode){
   const g = $('gate');
   g.hidden = false;
+  const gc = $('gateClose');
+  if(gc) gc.hidden = !(TOKEN || MODE!=='none');
   const e = $('gateErr');
   e.className = 'err';
   e.textContent = '';
@@ -865,6 +945,7 @@ function openGate(errCode){
   $('tokenInput').type = 'password';
 }
 function closeGate(){ $('gate').hidden = true; }
+$('gateClose').onclick = ()=>closeGate();
 
 $('showToken').onclick = () => {
   const i = $('tokenInput');
@@ -907,12 +988,13 @@ $('sampleBtn').onclick = () => {
 };
 
 /* ───────── 탭 ───────── */
-const TITLES = {v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트'};
+const TITLES = {v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트', settings:'설정'};
 function showTab(t){
   if(!TITLES[t]) t = 'v4';
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.id==='tab-'+t));
   document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   $('title').textContent = TITLES[t] || '';
+  if(t==='settings') renderSettings();
   try{ history.replaceState(null, '', '#' + t); }catch(e){}
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -936,7 +1018,7 @@ function renderMeta(){
   $('footnote').textContent = '데이터: v4/state.json · vr/state.json · web/index.html 스냅샷 — ' + (gen || (STATE && STATE.updated_at) || '—');
 
   const notes = [];
-  if(MODE==='sample') notes.push('🧪 <b>미리보기(샘플 데이터)</b>입니다. 실제 장부가 아닙니다. ⚙에서 연결하세요.');
+  if(MODE==='sample') notes.push('🧪 <b>미리보기(샘플 데이터)</b>입니다. 실제 장부가 아닙니다. <b>설정</b> 탭에서 연결하세요.');
   else if(NO_PLAN) notes.push('계획 표(주문·사다리)는 저장소의 <b>web/index.html</b> 스냅샷에서 읽어요. 다음 정기 실행이 이 파일을 다시 만듭니다.');
   else if(gen && STATE && STATE.updated_at && String(STATE.updated_at) > String(gen)){
     notes.push('장부가 화면 스냅샷보다 최신이에요. 주문표는 다음 정기 실행(정산·주문)에서 다시 계산됩니다.');
@@ -1156,6 +1238,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
+const SHELL_VER = 'firegate-shell-v4';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const WF_FILE = 'v4-manual.yml';
 const DISPATCH_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + WF_FILE + '/dispatches';
@@ -1257,10 +1340,23 @@ async function bioGuard(){
 function showLock(){ $('lock').hidden = false; document.body.style.overflow = 'hidden'; }
 function hideLock(){ $('lock').hidden = true; document.body.style.overflow = ''; }
 
-async function unlockWithBio(){
+/* 앱을 열면 잠금 화면을 먼저 띄우고, WebAuthn 창을 한 번 자동으로 띄운다.
+   브라우저가 사용자 동작을 요구해 막으면 아래 버튼으로 다시 시도한다. */
+let lockAutoTimer = null;
+function autoUnlock(){
+  clearTimeout(lockAutoTimer);
+  const err = $('lockErr');
+  if(err){ err.className = 'err'; err.textContent = ''; }
+  lockAutoTimer = setTimeout(()=>{
+    if(bioOn() && !bioOpen && !$('lock').hidden) unlockWithBio({auto:true});
+  }, 350);
+}
+
+async function unlockWithBio(opts){
+  const auto = !!(opts && opts.auto);
   const btn = $('lockBio'), err = $('lockErr');
+  clearTimeout(lockAutoTimer);
   err.className = 'err'; err.textContent = '';
-  const label = btn.textContent;
   btn.disabled = true; btn.textContent = '확인 중…';
   try{
     await bioAssert();
@@ -1268,13 +1364,26 @@ async function unlockWithBio(){
     hideLock();
     bootData();
   }catch(e){
-    err.textContent = bioErrText(e); err.className = 'err show';
+    const n = (e && e.name) || '';
+    const blocked = auto && (n==='NotAllowedError' || n==='AbortError' || (e && e.message)==='CANCELED');
+    err.textContent = blocked
+      ? '지문·얼굴 확인 창이 자동으로 뜨지 않았어요. 아래 버튼을 눌러 잠금을 해제해 주세요.'
+      : bioErrText(e);
+    err.className = 'err show';
   }finally{
-    btn.disabled = false; btn.textContent = label;
+    btn.disabled = false; btn.textContent = '지문·얼굴로 잠금 해제';
   }
 }
-$('lockBio').onclick = unlockWithBio;
+$('lockBio').onclick = ()=>unlockWithBio();
 $('lockHelp').onclick = openLockHelp;
+
+/* 지금 잠그기(설정 탭): 앱을 닫지 않고 바로 잠금 화면으로 돌린다. */
+function lockNow(){
+  if(!bioOn()){ toast('생체 인증 잠금이 꺼져 있어요.'); return; }
+  bioOpen = false;
+  showLock();
+  unlockWithBio({auto:true});
+}
 
 /* 생체 인증이 계속 안 될 때: 연결 토큰으로 본인 확인 후 잠금을 끈다(조용한 우회 없음). */
 function openLockHelp(){
@@ -1292,7 +1401,7 @@ function openLockHelp(){
       <button class="btn line" id="recCancel">취소</button>
       <button class="btn dark" id="recOk">확인하고 잠금 끄기</button>
     </div>
-    <p class="tiny muted" style="margin:12px 0 0;font-size:11px;line-height:1.6">토큰도 없고 생체 인증도 안 되면, 이 기기에서 사이트 데이터를 지운 뒤 ⚙에서 다시 연결해야 해요.</p>`;
+    <p class="tiny muted" style="margin:12px 0 0;font-size:11px;line-height:1.6">토큰도 없고 생체 인증도 안 되면, 이 기기에서 사이트 데이터를 지운 뒤 설정 탭에서 다시 연결해야 해요.</p>`;
   $('modal').hidden = false;
   $('recCancel').onclick = closeModal;
   $('recOk').onclick = async ()=>{
@@ -1346,7 +1455,7 @@ async function enableBio(){
   try{
     const bio = await bioRegister();
     storeBio(bio);
-    closeModal(); renderQuick();
+    closeModal(); renderQuick(); renderSettings();
     toast('생체 인증 잠금을 켰어요. 다음에 앱을 열 때 지문·얼굴을 확인합니다.');
   }catch(e){
     toast(bioErrText(e));
@@ -1358,7 +1467,7 @@ async function disableBio(){
   try{ await bioAssert(); }
   catch(e){ toast(bioErrText(e)); return; }
   storeBio(null); bioOpen = true;
-  closeModal(); renderQuick();
+  closeModal(); renderQuick(); renderSettings();
   toast('생체 인증 잠금을 껐어요. 등록 정보를 지웠습니다.');
 }
 
@@ -1416,15 +1525,9 @@ function renderQuick(){
   const note = $('quickNote');
   if(note){
     note.innerHTML = sample
-      ? '미리보기(샘플) 모드예요. 실제 주문은 ⚙에서 토큰으로 연결한 뒤에 넣을 수 있어요.'
-      : (!live ? '⚙에서 토큰으로 연결하면 주문 버튼이 켜져요.'
+      ? '미리보기(샘플) 모드예요. 실제 주문은 <b>설정</b> 탭에서 토큰으로 연결한 뒤에 넣을 수 있어요.'
+      : (!live ? '<b>설정</b> 탭에서 토큰으로 연결하면 주문 버튼이 켜져요.'
                : '수동 주문은 주문표를 확인하고 <b>체크</b>한 뒤에만 실행돼요. 오늘 이미 주문한 기록이 있으면 중복을 막기 위해 건너뜁니다.');
-  }
-  const pill = $('bioPill'), pt = $('bioPillText');
-  if(pill && pt){
-    const on = bioOn();
-    pill.className = 'bio-pill' + (on ? ' on' : (bioElsewhere() ? ' warn' : ''));
-    pt.textContent = on ? '🔒 생체 잠금 ON' : (bioElsewhere() ? '🔒 이 주소에서 다시 등록' : '🔓 생체 잠금 OFF');
   }
   renderRunLine();
 }
@@ -1524,7 +1627,7 @@ async function runDispatch(inputs, label){
   }catch(err){
     const code = (err && err.message) || 'ERR';
     const msg = {
-      TOKEN401: '토큰이 만료됐어요. ⚙에서 새 토큰으로 연결해 주세요.',
+      TOKEN401: '토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
       ACTIONS403: '이 토큰에는 Actions 권한이 없어요(403). GitHub 토큰 편집에서 Actions: Read and write를 켜 주세요.',
       WF404: '저장소에서 ' + WF_FILE + ' 워크플로를 찾지 못했어요.',
       INPUTS422: '실행 입력값이 워크플로 형식과 맞지 않아요(422). 저장소의 워크플로를 확인해 주세요.'
@@ -1555,7 +1658,7 @@ async function pollRun(){
   RUN.polls = (RUN.polls || 0) + 1;
   try{
     const r = await fetch(RUNS_URL + '?per_page=5&event=workflow_dispatch&t=' + Date.now(), {headers: ghHeaders(), cache:'no-store'});
-    if(r.status === 401) return setRunError('토큰이 만료돼 상태를 읽지 못했어요. ⚙에서 다시 연결해 주세요.');
+    if(r.status === 401) return setRunError('토큰이 만료돼 상태를 읽지 못했어요. 설정 탭에서 다시 연결해 주세요.');
     if(r.status === 403) return setRunError('토큰에 Actions: Read and write 권한이 없어 실행 상태를 읽지 못했어요(403).');
     if(!r.ok) throw new Error('HTTP' + r.status);
     const js = await r.json();
@@ -1589,13 +1692,12 @@ async function pollRun(){
 
 $('manualOrderBtn').onclick = openManualOrder;
 $('refreshAccountBtn').onclick = dispatchBalance;
-$('bioPill').onclick = openBioModal;
 
 /* ═══════════ 자동 주문 스위치 ═══════════ */
 $('autoBanner').onclick = () => openAutoModal();
 
 function openAutoModal(){
-  if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. ⚙에서 연결하세요.'); return; }
+  if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
   if(MODE!=='live' || !TOKEN){ openGate(null); return; }
   if(!DATA || !DATA.v4) return;
   const on = !!DATA.v4.auto_order_enabled;
@@ -1681,12 +1783,12 @@ async function setAutoOrder(want){
     }
     mergeState();
     saveCache();
-    renderV4();
+    renderV4(); renderSettings();
     toast(want ? '자동 주문 ON — 다음 정기 실행부터 실제 주문이 나갑니다.' : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다.');
   }catch(err){
     const code = (err && err.message) || 'ERR';
     const msg = {
-      TOKEN401:'토큰이 만료됐어요. ⚙에서 새 토큰으로 연결해 주세요.',
+      TOKEN401:'토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
       FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
       NOSTATE:'저장소에서 v4/state.json을 찾지 못했어요.'
     }[code] || ('저장하지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.');
@@ -1856,58 +1958,107 @@ $('period').onchange=(e)=>{ ui.period=e.target.value; renderReport(); };
 /* ═══════════ 전체 그리기 ═══════════ */
 function renderAll(){
   renderV4(); renderVR(); renderReport();
-  renderMeta();
+  renderMeta(); renderSettings();
 }
 
-/* ═══════════ 설정(⚙) ═══════════ */
-$('settingsBtn').onclick = () => openSettings();
-function openSettings(){
-  const card = $('modalCard');
-  const connected = MODE==='live' && !!TOKEN;
-  card.innerHTML = `
-    <h3>연결 설정</h3>
-    <div class="kv"><span>상태</span><b>${MODE==='live'?(connected?'연결됨':'오프라인 데이터'):MODE==='sample'?'미리보기(샘플)':'미연결'}</b></div>
-    <div class="kv"><span>저장소</span><b>${OWNER}/${REPO}</b></div>
-    <div class="kv"><span>데이터 기준</span><b>${stamp((DATA&&DATA.generated_at)||(STATE&&STATE.updated_at))}</b></div>
-    <div class="kv"><span>마지막 확인</span><b>${LOADED_AT?stamp(new Date(LOADED_AT).toISOString()):'—'}</b></div>
-    <div class="kv"><span>생체 인증 잠금</span><b>${bioOn()?'켜짐 (지문·얼굴)':(bioElsewhere()?'다른 주소에서 등록됨':'꺼짐')}</b></div>
-    <div class="steps-mini" style="margin-top:14px">
-      <b>홈 화면에 앱으로 설치</b><br>
-      Chrome 오른쪽 위 <b>⋮</b> → <b>앱 설치</b>(또는 “홈 화면에 추가”). 주소창·탭 없이 전체 화면으로 열립니다.
-    </div>
-    <div class="btns">
-      <button class="btn line" id="sRefresh">새로고침</button>
-      <button class="btn line" id="sInstall" ${deferredPrompt?'':'hidden'}>앱 설치</button>
-    </div>
-    <div class="btns">
-      <button class="btn line" id="sBio">🔒 생체 인증 잠금 ${bioOn()?'끄기':'켜기'}</button>
-      <button class="btn line" id="sToken">${connected?'토큰 교체':'토큰으로 연결'}</button>
-    </div>
-    <div class="btns">
-      <button class="btn line" id="sSample">미리보기</button>
-    </div>
-    <div class="btns">
-      <button class="btn danger" id="sDisconnect" ${connected?'':'disabled'}>연결 해제 (토큰 삭제)</button>
-    </div>
-    <p class="tiny muted" style="margin:12px 0 0;font-size:11px;line-height:1.6">토큰은 이 브라우저의 localStorage에만 저장되고, GitHub API 호출에만 쓰입니다. 연결을 해제하면 즉시 지워집니다.</p>`;
-  $('modal').hidden = false;
-  $('sRefresh').onclick = ()=>{ closeModal(); refresh(); };
-  $('sInstall').onclick = async ()=>{
-    if(!deferredPrompt) return;
-    deferredPrompt.prompt();
-    try{ await deferredPrompt.userChoice; }catch(e){}
-    deferredPrompt = null; closeModal();
-  };
-  $('sToken').onclick = ()=>{ closeModal(); openGate(null); };
-  $('sBio').onclick = ()=>{ closeModal(); openBioModal(); };
-  $('sSample').onclick = ()=>{ closeModal(); $('sampleBtn').click(); };
-  $('sDisconnect').onclick = ()=>{
-    try{ localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE); localStorage.removeItem(LS_MODE); }catch(e){}
-    TOKEN=''; MODE='none'; DATA=null; STATE=null; VRSTATE=null; LOADED_AT=0;
-    closeModal(); setChip('','미연결'); openGate(null);
-    toast('토큰을 지웠어요.');
-  };
+/* ═══════════ 설정 탭 ═══════════ */
+function renderSettings(){
+  if(!$('tab-settings')) return;
+  const live = (MODE==='live' && !!TOKEN);
+  const v = (DATA && DATA.v4) || {};
+  const autoOn = !!v.auto_order_enabled;
+  const stateText = MODE==='live' ? (TOKEN ? '연결됨' : '오프라인 데이터')
+                                 : (MODE==='sample' ? '미리보기' : '미연결');
+
+  /* 자동 주문 */
+  const ap = $('setAutoPill');
+  ap.className = 'pill' + (MODE==='live' && autoOn ? ' green' : '');
+  ap.textContent = MODE==='live' ? (autoOn ? 'ON' : 'OFF') : (MODE==='sample' ? '샘플' : '—');
+  $('setAutoBody').innerHTML =
+    `<div class="row"><span class="l">지금 상태</span><span class="set-badge ${MODE==='live'&&autoOn?'on':'off'}"><i></i>${MODE==='live' ? (autoOn?'켜짐 — 정기 실행이 주문':'꺼짐 — 정기 실행 중지') : '장부를 먼저 연결해 주세요'}</span></div>
+     <div class="row"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
+     <div class="row"><span class="l">정기 실행</span><span>평일 21·22·23시 중 <b>개장 30분 전</b></span></div>
+     <div class="row"><span class="l">아침 정산</span><span>화~토 07:00 · 전날 체결</span></div>`;
+  const ab = $('setAutoBtn');
+  ab.textContent = autoOn ? '자동 주문 끄기' : '자동 주문 켜기';
+  ab.className = 'btn set-btn ' + (autoOn ? 'line' : 'primary');
+  ab.disabled = !live;
+
+  /* 보안 · 생체 인증 */
+  const on = bioOn(), other = bioElsewhere();
+  const bp = $('setBioPill');
+  bp.className = 'pill' + (on ? ' green' : (other ? ' red' : ''));
+  bp.textContent = on ? '켜짐' : (other ? '주소 다름' : '꺼짐');
+  $('setBioBody').innerHTML =
+    `<div class="row"><span class="l">지금 상태</span><span class="set-badge ${on?'on':'off'}"><i></i>${on ? '앱을 열 때 확인' : (other ? '다른 주소에서 등록됨' : '잠금 없음')}</span></div>
+     <div class="row"><span class="l">이 브라우저</span><span>${webauthnOk() ? '생체 인증 지원' : '지원 안 함'}</span></div>
+     ${other ? `<div class="row"><span class="l">등록된 주소</span><span>${esc(BIO.rpId)}</span></div>` : ''}
+     <div class="row"><span class="l">한 번 더 확인</span><span>수동 주문 · 자동 주문 ON</span></div>`;
+  const bb = $('setBioBtn');
+  bb.textContent = on ? '잠금 끄기 (등록 삭제)' : (other ? '이 주소에서 다시 등록' : '지문·얼굴 등록하고 켜기');
+  bb.className = 'btn set-btn ' + (on ? 'line' : 'primary');
+  $('setLockNow').hidden = !on;
+
+  /* 저장소 연결 */
+  const cp = $('setConnPill');
+  cp.className = 'pill' + (MODE==='live' && TOKEN ? ' green' : (MODE==='sample' ? ' blue' : ''));
+  cp.textContent = stateText;
+  $('setConnBody').innerHTML =
+    `<div class="row"><span class="l">데이터 기준</span><span>${stamp((DATA&&DATA.generated_at)||(STATE&&STATE.updated_at))}</span></div>
+     <div class="row"><span class="l">마지막 확인</span><span>${LOADED_AT ? stamp(new Date(LOADED_AT).toISOString()) : '—'}</span></div>
+     <div class="row"><span class="l">저장된 토큰</span><span>${TOKEN ? '있음 (이 브라우저)' : '없음'}</span></div>
+     <div class="row"><span class="l">저장소</span><span>${OWNER}/${REPO}</span></div>`;
+  $('setTokenBtn').textContent = TOKEN ? '토큰 교체' : '토큰으로 연결';
+  $('setDisconnectBtn').disabled = !(TOKEN || MODE!=='none');
+
+  /* 앱 관리 */
+  const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
+  const swState = ('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? '적용됨' : '등록 대기') : '없음';
+  $('setVerPill').textContent = 'v4';
+  $('setAppBody').innerHTML =
+    `<div class="row"><span class="l">셸 버전</span><span>${SHELL_VER}</span></div>
+     <div class="row"><span class="l">오프라인 캐시</span><span>${swState}</span></div>
+     <div class="row"><span class="l">실행 방식</span><span>${standalone ? '홈 화면 앱' : '브라우저 탭'}</span></div>`;
+  $('setInstallBtn').hidden = !deferredPrompt;
+  $('setInstallTip').textContent = standalone
+    ? '홈 화면 앱으로 실행 중이에요.'
+    : (deferredPrompt ? '설치하면 주소창 없이 전체 화면으로 열려요.'
+                      : 'Chrome 메뉴 ⋮ → 앱 설치(또는 홈 화면에 추가)로 설치할 수 있어요.');
 }
+
+function disconnectApp(){
+  try{ localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE); localStorage.removeItem(LS_MODE); }catch(e){}
+  TOKEN=''; MODE='none'; DATA=null; STATE=null; VRSTATE=null; LOADED_AT=0;
+  setChip('','미연결'); renderSettings(); openGate(null);
+  toast('토큰과 캐시를 지웠어요.');
+}
+
+function openDisconnectModal(){
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>연결을 해제할까요?</h3>
+    <p>이 브라우저에 저장된 GitHub 토큰과 마지막으로 불러온 장부 캐시를 지웁니다. 다시 쓰려면 토큰을 새로 넣어야 해요.</p>
+    <div class="btns">
+      <button class="btn line" id="dCancel">취소</button>
+      <button class="btn danger" id="dOk">연결 해제</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('dCancel').onclick = closeModal;
+  $('dOk').onclick = ()=>{ closeModal(); disconnectApp(); };
+}
+
+$('setAutoBtn').onclick = ()=>openAutoModal();
+$('setBioBtn').onclick = ()=>openBioModal();
+$('setLockNow').onclick = ()=>lockNow();
+$('setTokenBtn').onclick = ()=>openGate(null);
+$('setDisconnectBtn').onclick = ()=>openDisconnectModal();
+$('setRefreshBtn').onclick = ()=>refresh();
+$('setInstallBtn').onclick = async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  try{ await deferredPrompt.userChoice; }catch(e){}
+  deferredPrompt = null; renderSettings();
+};
 
 /* ═══════════ 새로고침 ═══════════ */
 function refresh(){
@@ -1932,7 +2083,7 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e)=>{
   e.preventDefault();
   deferredPrompt = e;
-  toast('홈 화면에 앱으로 설치할 수 있어요. ⚙ → 앱 설치');
+  toast('홈 화면에 앱으로 설치할 수 있어요. 설정 탭 → 앱 설치');
 });
 
 /* ═══════════ 시작 ═══════════ */
@@ -1940,7 +2091,7 @@ function boot(){
   loadBio();
   try{ TOKEN = localStorage.getItem(LS_TOKEN) || ''; }catch(e){ TOKEN=''; }
   /* 생체 잠금이 켜져 있으면 잠금 화면부터 — 확인 전에는 장부를 그리지 않는다. */
-  if(bioOn() && !bioOpen){ showLock(); return; }
+  if(bioOn() && !bioOpen){ showLock(); autoUnlock(); return; }
   bootData();
 }
 
