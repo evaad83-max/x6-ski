@@ -159,6 +159,30 @@
   table.rows td{padding:5px 4px;text-align:right;border-bottom:1px solid #f1f2f6;white-space:nowrap}
   table.rows td:first-child, table.rows th:first-child{text-align:left}
   table.rows tbody tr:last-child td{border-bottom:0}
+  .vr-acct{font-size:11.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+  .vr-mini{padding:6px 10px;font-size:11.5px;border-radius:10px;white-space:nowrap;margin-left:auto}
+  .vr-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .vr-acts .btn{flex:1;min-width:92px;padding:9px 8px;font-size:12px}
+  .vr-pool{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .vr-pool div{min-width:0}
+  .vr-pool div span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+  .vr-pool div b{font-size:12.5px;font-variant-numeric:tabular-nums}
+  details.ladder summary:hover{color:var(--ink)}
+  details.ladder summary:active{opacity:.6}
+  .vr-sel{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+  .vr-sel button{border:1px solid #d9dde6;background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#41464f;cursor:pointer;line-height:1.2}
+  .vr-sel button.on{background:#15171c;border-color:#15171c;color:#fff}
+  .vr-cfg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .vr-cfg label{display:block;font-size:11.5px;font-weight:700;color:#4b5160}
+  .vr-cfg input,.vr-cfg select{width:100%;border:1px solid #d9dde6;border-radius:10px;padding:9px;font-size:13px;margin-top:5px;background:#fff}
+  .vr-sum{background:#f7f8fb;border:1px solid #eceef3;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:12.5px;line-height:1.65}
+  .vr-sum b{font-variant-numeric:tabular-nums}
+  .sched-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #eceef3}
+  .sched-row:first-child{border-top:0}
+  .sched-l{min-width:0;flex:1}
+  .sched-l b{display:block;font-size:12.5px}
+  .sched-l .small{display:block;font-size:11px;color:#7b818d;margin-top:2px;line-height:1.45}
+  .sched-t{border:1px solid #d9dde6;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;background:#fff;flex:none;color:var(--ink)}
 
   /* ───────── 리포트 ───────── */
   .controls{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
@@ -633,12 +657,43 @@
 
     <!-- ═══════════ VR ═══════════ -->
     <section class="tab" id="tab-vr">
+      <!-- ═══ VR 빠른 실행: 예약주문 · 잔고·예약 내역 새로고침 ═══ -->
+      <div class="quick" id="vrQuickCard">
+        <div class="quick-head">
+          <h3>⚡ VR 빠른 실행</h3>
+          <span class="pill" id="vrQuickPill">키움 기간예약</span>
+          <button class="btn line vr-mini" id="vrAddBtn" type="button">＋ VR 추가</button>
+        </div>
+        <div class="quick-btns">
+          <button class="btn primary" id="vrOrderBtn" type="button">🚀 VR 예약주문 넣기</button>
+          <button class="btn line" id="vrRefreshBtn" type="button">🔄 잔고·예약 내역 새로고침</button>
+        </div>
+        <div class="runline" id="vrRunLine" hidden></div>
+        <p class="hint" id="vrQuickNote"></p>
+        <div class="btns" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn line" id="vrPlanBtn" type="button" style="flex:1;min-width:120px;font-size:12px">예약 주문표만 계산</button>
+          <button class="btn line" id="vrReservBtn" type="button" style="flex:1;min-width:120px;font-size:12px">예약 내역 조회</button>
+          <a class="btn line" id="vrActionsLink" style="flex:1;min-width:120px;font-size:12px;text-decoration:none"
+             href="https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml" target="_blank" rel="noopener">Actions 열기</a>
+        </div>
+      </div>
+
       <div class="cols">
         <div id="vrlist"></div>
         <div>
           <div class="card">
             <h3 class="h" style="margin-top:0">예약주문 방식</h3>
             <div id="vrhow"></div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3 class="h" style="margin-top:0">VR 공통 설정</h3>
+            <div class="vr-cfg" id="vrcfg"></div>
+            <button class="btn line" id="vrCfgSave" type="button" style="width:100%;margin-top:12px">설정 저장</button>
+            <p class="hint">수수료율·1회 주문 단위·기본 매매구분은 모든 VR에 함께 적용돼요. 저장하면 <b>vr/state.json</b>의 <b>config</b>가 바뀌고 주문표가 다시 계산됩니다.</p>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3 class="h" style="margin-top:0">키움 연결 · IP</h3>
+            <div id="vrkiwoom"></div>
           </div>
         </div>
       </div>
@@ -755,6 +810,21 @@
             <button class="btn danger" id="setDisconnectBtn" type="button">연결 해제</button>
           </div>
           <p class="set-tip">토큰은 이 브라우저에만 저장되고 GitHub API 호출에만 쓰여요. 연결을 해제하면 바로 지워집니다.</p>
+        </div>
+
+        <!-- 알림 · 주문 시간 -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>⏰ 알림 · 주문 시간</h3>
+            <span class="pill" id="setSchedPill">—</span>
+          </div>
+          <p class="set-desc">외화RP 매도 확인 알림과 정기 자동 주문·아침 정산 시각입니다. 저장하면 비공개 저장소 <b>v4/state.json</b>의 <b>schedule</b>에 기록돼요.</p>
+          <div class="set-body" id="setSchedBody"></div>
+          <div class="set-btn-row">
+            <button class="btn primary" id="setSchedSave" type="button">시간 저장</button>
+            <button class="btn line" id="setSchedReset" type="button">기본값</button>
+          </div>
+          <p class="set-tip">정기 자동 주문은 뉴욕 개장 30분 전에 돌아요. 서머타임 기간에는 22:00, 겨울에는 23:00이 기준입니다. 저장한 시각은 예약 실행이 다음 차례에 읽습니다.</p>
         </div>
 
         <!-- 앱 관리 -->
@@ -2283,15 +2353,24 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'firegate-shell-v8';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'firegate-shell-v9';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
-const WF_FILE = 'v4-manual.yml';
-const DISPATCH_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + WF_FILE + '/dispatches';
-const RUNS_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + WF_FILE + '/runs';
+const LS_RUN_VR = 'fg_run_vr_v1';
+const WF_V4 = 'v4-manual.yml';
+const WF_VR = 'vr-manual.yml';
+function wfApi(wf, tail){
+  return 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + wf + tail;
+}
+/* 실행 상태는 워크플로별로 따로 둔다 — V4와 VR을 동시에 눌러도 서로 덮어쓰지 않는다. */
+const RUNNERS = {
+  v4: {key:'v4', wf:WF_V4, ls:LS_RUN, line:'runLine',
+       dispatchUrl:wfApi(WF_V4,'/dispatches'), runsUrl:wfApi(WF_V4,'/runs'), st:null},
+  vr: {key:'vr', wf:WF_VR, ls:LS_RUN_VR, line:'vrRunLine',
+       dispatchUrl:wfApi(WF_VR,'/dispatches'), runsUrl:wfApi(WF_VR,'/runs'), st:null}
+};
 
 let BIO = null;        // {id, rpId, created}
 let bioOpen = false;   // 이번 화면에서 잠금을 풀었는지
-let RUN = null;        // 수동 실행 상태 {label,at,id,url,status,conclusion,polls,misses,timer,error}
 
 function b64urlEncode(buf){
   const b = new Uint8Array(buf); let s='';
@@ -2482,7 +2561,7 @@ function openBioModal(){
     <div class="kv"><span>지금 상태</span><b>${on ? '켜짐 — 앱을 열 때 확인' : (bioElsewhere() ? '다른 주소에서 등록됨' : '꺼짐')}</b></div>
     <div class="kv"><span>이 브라우저</span><b>${webauthnOk() ? '지원함' : '지원 안 함'}</b></div>
     ${bioElsewhere() ? `<div class="kv"><span>등록된 주소</span><b>${esc(BIO.rpId)}</b></div>` : ''}
-    <p>켜면 <b>앱을 열 때</b>, 그리고 <b>수동 주문</b>·<b>자동 주문 ON</b> 직전에 지문이나 얼굴로 한 번 더 확인합니다.
+    <p>켜면 <b>앱을 열 때</b>, 그리고 <b>수동 주문</b>·<b>자동 주문 ON</b>·<b>VR 예약주문</b>·<b>장부/사이클/시간 저장</b> 직전에 지문이나 얼굴로 한 번 더 확인합니다.
       확인은 이 기기 안에서만 이뤄지고 생체 정보는 서버로 보내지 않아요.</p>
     <div class="btns">
       <button class="btn line" id="bioCancel">닫기</button>
@@ -2516,14 +2595,15 @@ async function disableBio(){
   toast('생체 인증 잠금을 껐어요. 등록 정보를 지웠습니다.');
 }
 
-/* ═══════════ 수동 주문 · 잔고 새로고침 (workflow_dispatch) ═══════════ */
-function runStatusText(){
-  if(!RUN) return '—';
-  if(RUN.error) return '확인 실패';
-  const s = RUN.status || 'queued';
+/* ═══════════ 수동 실행 러너 (V4 · VR 공통) — workflow_dispatch + 5초 상태 확인 ═══════════ */
+function runStatusText(R){
+  const st = R && R.st;
+  if(!st) return '—';
+  if(st.error) return '확인 실패';
+  const s = st.status || 'queued';
   if(s === 'completed'){
-    if(RUN.conclusion === 'success') return '완료 · 성공';
-    if(RUN.conclusion === 'cancelled') return '완료 · 취소';
+    if(st.conclusion === 'success') return '완료 · 성공';
+    if(st.conclusion === 'cancelled') return '완료 · 취소';
     return '완료 · 실패';
   }
   if(s === 'in_progress') return '실행 중';
@@ -2531,35 +2611,37 @@ function runStatusText(){
   if(s === 'dispatching') return '요청 보내는 중';
   return s;
 }
-function renderRunLine(){
-  const el = $('runLine');
+function renderRunLine(R){
+  const el = $(R.line);
   if(!el) return;
-  if(!RUN){ el.hidden = true; el.innerHTML = ''; return; }
+  const st = R.st;
+  if(!st){ el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  const done = RUN.status === 'completed';
-  const cls = RUN.error ? 'err' : (done ? (RUN.conclusion === 'success' ? 'done' : 'err') : 'q');
+  const done = st.status === 'completed';
+  const cls = st.error ? 'err' : (done ? (st.conclusion === 'success' ? 'done' : 'err') : 'q');
   el.className = 'runline ' + cls;
-  const when = RUN.at ? kstShort(RUN.at) : '—';
-  el.innerHTML = `<span>${done || RUN.error ? '' : '<i class="pulse"></i>'}</span>
-    <span><b>${esc(RUN.label || '수동 실행')}</b> · ${esc(runStatusText())}
-      ${RUN.url ? ' · <a href="' + esc(RUN.url) + '" target="_blank" rel="noopener">실행 로그</a>' : ''}
-      <br><span class="muted">${esc(when)} 요청${RUN.error ? ' · ' + esc(RUN.error) : (done ? '' : ' · 몇 초마다 자동 확인')}</span></span>`;
+  const when = st.at ? kstShort(st.at) : '—';
+  el.innerHTML = `<span>${done || st.error ? '' : '<i class="pulse"></i>'}</span>
+    <span><b>${esc(st.label || '수동 실행')}</b> · ${esc(runStatusText(R))}
+      ${st.url ? ' · <a href="' + esc(st.url) + '" target="_blank" rel="noopener">실행 로그</a>' : ''}
+      <br><span class="muted">${esc(when)} 요청${st.error ? ' · ' + esc(st.error) : (done ? '' : ' · 몇 초마다 자동 확인')}</span></span>`;
 }
-function saveRun(){
-  if(!RUN) return;
-  try{ localStorage.setItem(LS_RUN, JSON.stringify({label:RUN.label, at:RUN.at, id:RUN.id, url:RUN.url, status:RUN.status, conclusion:RUN.conclusion})); }catch(e){}
+function saveRun(R){
+  const st = R && R.st;
+  if(!st) return;
+  try{ localStorage.setItem(R.ls, JSON.stringify({label:st.label, at:st.at, id:st.id, url:st.url, status:st.status, conclusion:st.conclusion})); }catch(e){}
 }
-function restoreRun(){
-  if(RUN) return;
+function restoreRun(R){
+  if(!R || R.st) return;
   let r = null;
-  try{ r = JSON.parse(localStorage.getItem(LS_RUN) || 'null'); }catch(e){}
+  try{ r = JSON.parse(localStorage.getItem(R.ls) || 'null'); }catch(e){}
   if(!r || !r.at) return;
-  if(Date.now() - Number(r.at) > 6*3600*1000){ try{ localStorage.removeItem(LS_RUN); }catch(e){} return; }
-  RUN = { label:r.label || '수동 실행', at:r.at, id:r.id || null, url:r.url || null,
-          status:r.status || 'queued', conclusion:r.conclusion || null, polls:0, misses:0, timer:null };
-  renderRunLine();
-  const live = ['dispatching','queued','waiting','requested','pending','in_progress'].indexOf(RUN.status) >= 0;
-  if(live && MODE === 'live' && TOKEN) startPoll();
+  if(Date.now() - Number(r.at) > 6*3600*1000){ try{ localStorage.removeItem(R.ls); }catch(e){} return; }
+  R.st = { label:r.label || '수동 실행', at:r.at, id:r.id || null, url:r.url || null,
+           status:r.status || 'queued', conclusion:r.conclusion || null, polls:0, misses:0, timer:null, error:null };
+  renderRunLine(R);
+  const live = ['dispatching','queued','waiting','requested','pending','in_progress'].indexOf(R.st.status) >= 0;
+  if(live && MODE === 'live' && TOKEN) startPoll(R);
 }
 function renderQuick(){
   const live = (MODE === 'live' && !!TOKEN);
@@ -2574,7 +2656,7 @@ function renderQuick(){
       : (!live ? '<b>설정</b> 탭에서 토큰으로 연결하면 주문 버튼이 켜져요.'
                : '수동 주문은 주문표를 확인하고 <b>체크</b>한 뒤에만 실행돼요. 오늘 이미 주문한 기록이 있으면 중복을 막기 위해 건너뜁니다.');
   }
-  renderRunLine();
+  renderRunLine(RUNNERS.v4);
 }
 
 /* ── 수동 주문: 주문표 확인 → 체크 → (생체 확인) → 실행 요청 ── */
@@ -2637,7 +2719,7 @@ function openManualOrder(){
     closeModal();
     if(bioOn() && !(await bioGuard())) return;
     /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문). */
-    runDispatch({mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
+    runDispatch(RUNNERS.v4, {mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
   };
 }
 
@@ -2645,18 +2727,20 @@ function dispatchBalance(){
   if(MODE === 'sample'){ toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
   const pf = ((DATA && DATA.v4 && DATA.v4.portfolio) || {});
-  runDispatch({mode:'balance', live:'true'}, '잔고·주문표 새로고침 · ' + (pf.symbol || ''));
+  runDispatch(RUNNERS.v4, {mode:'balance', live:'true'}, '잔고·주문표 새로고침 · ' + (pf.symbol || ''));
 }
 
-async function runDispatch(inputs, label){
-  if(RUN && RUN.status && RUN.status !== 'completed' && RUN.timer){
+async function runDispatch(R, inputs, label){
+  if(!R) return;
+  const cur = R.st;
+  if(cur && cur.status && cur.status !== 'completed' && cur.timer && !cur.error){
     toast('이미 실행 중인 요청이 있어요. 끝난 뒤에 다시 눌러 주세요.');
     return;
   }
-  RUN = { label, at: Date.now(), id: null, url: null, status: 'dispatching', conclusion: null, polls: 0, misses: 0, timer: null, error: null };
-  renderRunLine();
+  R.st = { label, at: Date.now(), id: null, url: null, status: 'dispatching', conclusion: null, polls: 0, misses: 0, timer: null, error: null };
+  renderRunLine(R);
   try{
-    const r = await fetch(DISPATCH_URL, {
+    const r = await fetch(R.dispatchUrl, {
       method: 'POST',
       headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
       body: JSON.stringify({ ref: BRANCH, inputs: inputs })
@@ -2668,73 +2752,74 @@ async function runDispatch(inputs, label){
       if(r.status === 422) throw new Error('INPUTS422');
       throw new Error('HTTP' + r.status);
     }
-    RUN.status = 'queued';
-    saveRun(); renderRunLine();
+    R.st.status = 'queued';
+    saveRun(R); renderRunLine(R);
     toast(label + ' 실행을 요청했어요. 진행 상태를 확인합니다.');
-    startPoll();
+    startPoll(R);
   }catch(err){
     const code = (err && err.message) || 'ERR';
     const msg = {
       TOKEN401: '토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
       ACTIONS403: '이 토큰에는 Actions 권한이 없어요(403). GitHub 토큰 편집에서 Actions: Read and write를 켜 주세요.',
-      WF404: '저장소에서 ' + WF_FILE + ' 워크플로를 찾지 못했어요.',
+      WF404: '저장소에서 ' + R.wf + ' 워크플로를 찾지 못했어요.',
       INPUTS422: '실행 입력값이 워크플로 형식과 맞지 않아요(422). 저장소의 워크플로를 확인해 주세요.'
     }[code] || ('실행을 요청하지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.');
-    RUN.error = msg; RUN.status = 'error';
-    renderRunLine();
+    R.st.error = msg; R.st.status = 'error';
+    renderRunLine(R);
     toast(msg);
   }
 }
 
-function startPoll(){
-  stopPoll();
-  if(!RUN) return;
-  RUN.timer = setInterval(pollRun, 5000);
-  pollRun();
+function startPoll(R){
+  stopPoll(R);
+  if(!R || !R.st) return;
+  R.st.timer = setInterval(()=>pollRun(R), 5000);
+  pollRun(R);
 }
-function stopPoll(){
-  if(RUN && RUN.timer){ clearInterval(RUN.timer); RUN.timer = null; }
+function stopPoll(R){
+  if(R && R.st && R.st.timer){ clearInterval(R.st.timer); R.st.timer = null; }
 }
-function setRunError(msg){
-  if(!RUN) return;
-  RUN.error = msg; RUN.status = 'error';
-  stopPoll(); renderRunLine(); saveRun();
+function setRunError(R, msg){
+  if(!R || !R.st) return;
+  R.st.error = msg; R.st.status = 'error';
+  stopPoll(R); renderRunLine(R); saveRun(R);
 }
-async function pollRun(){
-  if(!RUN || RUN.status === 'completed' || RUN.error) return;
-  if(MODE !== 'live' || !TOKEN){ stopPoll(); return; }
-  RUN.polls = (RUN.polls || 0) + 1;
+async function pollRun(R){
+  const st = R && R.st;
+  if(!st || st.status === 'completed' || st.error) return;
+  if(MODE !== 'live' || !TOKEN){ stopPoll(R); return; }
+  st.polls = (st.polls || 0) + 1;
   try{
-    const r = await fetch(RUNS_URL + '?per_page=5&event=workflow_dispatch&t=' + Date.now(), {headers: ghHeaders(), cache:'no-store'});
-    if(r.status === 401) return setRunError('토큰이 만료돼 상태를 읽지 못했어요. 설정 탭에서 다시 연결해 주세요.');
-    if(r.status === 403) return setRunError('토큰에 Actions: Read and write 권한이 없어 실행 상태를 읽지 못했어요(403).');
+    const r = await fetch(R.runsUrl + '?per_page=5&event=workflow_dispatch&t=' + Date.now(), {headers: ghHeaders(), cache:'no-store'});
+    if(r.status === 401) return setRunError(R, '토큰이 만료돼 상태를 읽지 못했어요. 설정 탭에서 다시 연결해 주세요.');
+    if(r.status === 403) return setRunError(R, '토큰에 Actions: Read and write 권한이 없어 실행 상태를 읽지 못했어요(403).');
     if(!r.ok) throw new Error('HTTP' + r.status);
     const js = await r.json();
     const list = (js && js.workflow_runs) || [];
-    let hit = RUN.id ? list.find(x => x.id === RUN.id) : null;
+    let hit = st.id ? list.find(x => x.id === st.id) : null;
     if(!hit){
-      const cand = list.filter(x => Date.parse(x.created_at) >= RUN.at - 20000);
+      const cand = list.filter(x => Date.parse(x.created_at) >= st.at - 20000);
       hit = cand[0] || null;
     }
     if(!hit){
-      if(RUN.polls > 24) return setRunError('실행이 만들어지지 않았어요. GitHub Actions에서 직접 확인해 주세요.');
-      RUN.status = 'queued'; renderRunLine();
+      if(st.polls > 24) return setRunError(R, '실행이 만들어지지 않았어요. GitHub Actions에서 직접 확인해 주세요.');
+      st.status = 'queued'; renderRunLine(R);
       return;
     }
-    RUN.id = hit.id; RUN.url = hit.html_url || RUN.url;
-    RUN.status = hit.status; RUN.conclusion = hit.conclusion || null;
-    RUN.misses = 0;
-    renderRunLine(); saveRun();
+    st.id = hit.id; st.url = hit.html_url || st.url;
+    st.status = hit.status; st.conclusion = hit.conclusion || null;
+    st.misses = 0;
+    renderRunLine(R); saveRun(R);
     if(hit.status === 'completed'){
-      stopPoll();
+      stopPoll(R);
       const ok = hit.conclusion === 'success';
       toast(ok ? '실행이 끝났어요(성공). 장부를 새로 불러옵니다.'
                : '실행이 ' + (hit.conclusion === 'cancelled' ? '취소됐어요' : '실패했어요') + '. 실행 로그를 확인해 주세요.');
-      if(ok) setTimeout(()=>{ if(MODE === 'live' && TOKEN) loadLive(); }, 4000);
+      if(ok) setTimeout(()=>{ if(MODE === 'live' && TOKEN) loadLive({keep:true}); }, 4000);
     }
   }catch(err){
-    RUN.misses = (RUN.misses || 0) + 1;
-    if(RUN.misses > 6) setRunError('실행 상태를 확인하다가 끊겼어요 (' + ((err && err.message) || 'network') + ').');
+    st.misses = (st.misses || 0) + 1;
+    if(st.misses > 6) setRunError(R, '실행 상태를 확인하다가 끊겼어요 (' + ((err && err.message) || 'network') + ').');
   }
 }
 
@@ -2865,25 +2950,397 @@ async function ghMeta(path){
   return r.json();
 }
 
-/* ═══════════ VR ═══════════ */
+/* ═══════════ VR 계산 — vr/engine.py 와 같은 규칙 ═══════════
+   화면(V·Pool·사다리)은 항상 vr/state.json 을 기준으로 이 브라우저에서 다시 계산한다.
+   web/data.json 스냅샷이 조금 늦어도 예약주문표가 어긋나지 않게 하기 위해서다. */
+function vrToday(){
+  const d = new Date(Date.now() + 9*3600*1000);
+  return d.toISOString().slice(0,10);
+}
+function vrRound(x, nd){
+  const f = Math.pow(10, nd||0), y = (Number(x)||0)*f, fl = Math.floor(y), d = y-fl;
+  let r;
+  if(Math.abs(Math.abs(d)-0.5) < 1e-9) r = (fl%2===0) ? fl : fl+1;
+  else r = Math.round(y);
+  return r/f;
+}
+function vrParseD(s){ const a = String(s||'').split('-').map(Number); return Date.UTC(a[0]||1970, (a[1]||1)-1, a[2]||1); }
+function vrFmtD(ms){ return new Date(ms).toISOString().slice(0,10); }
+function vrAddD(s,n){ return s ? vrFmtD(vrParseD(s) + n*86400000) : s; }
+function vrDiffDays(a,b){ if(!a||!b) return null; return Math.round((vrParseD(b)-vrParseD(a))/86400000); }
+function vrWeekday(s){ return (new Date(vrParseD(s)).getUTCDay()+6)%7; }      /* 월=0 … 일=6 */
+function vrCycleEnd(start, days){
+  if(!start) return start;
+  let e = vrAddD(start, Math.max(1, Number(days)||14) - 1);
+  while(vrWeekday(e) >= 5) e = vrAddD(e, -1);      /* 주말이면 직전 평일 */
+  return e;
+}
+function vrAdvanceAnchor(start, days, d){
+  let a = start || d;
+  const n = Math.max(1, Number(days)||14);
+  let guard = 0;
+  while((vrDiffDays(vrCycleEnd(a, n), d) || 0) > 0 && guard++ < 400) a = vrAddD(a, n);
+  return a;
+}
+function vrConfig(){
+  const a = (VRSTATE && VRSTATE.config) || {};
+  const b = (DATA && DATA.vr && DATA.vr.config) || {};
+  const pick = (k, dflt)=>{ if(a[k] !== undefined && a[k] !== null) return a[k];
+                            if(b[k] !== undefined && b[k] !== null) return b[k]; return dflt; };
+  return {fee: Number(pick('fee', 0.00044)) || 0, unit: Math.max(1, Math.floor(Number(pick('unit', 1))||1)),
+          trde: String(pick('trde', '00')) === '30' ? '30' : '00', addPool: pick('addPool', true) !== false};
+}
+function vrUseLimit(p){ return Math.min(1, Math.max(0, p.poolLimit == null ? 1 : Number(p.poolLimit))); }
+function vrBudgetTotal(p){ return Math.max(0, Number(p.csp == null ? p.pool : p.csp)||0) * vrUseLimit(p); }
+function vrBudgetLeft(p){
+  const pool = Math.max(0, Number(p.pool)||0);
+  const spent = Math.max(0, Number(p.bought)||0);
+  return Math.max(0, Math.min(vrBudgetTotal(p) - spent, pool));
+}
+function vrLadderPrice(p, side, have){
+  const V = Number(p.V)||0, band = Number(p.band)||0.15;
+  if(!(have > 0) || !(V > 0)) return 0;
+  const base = side === 'buy' ? V*(1-band) : V*(1+band);
+  return vrRound(base/have, 2);
+}
+function vrBuildLadder(p, side){
+  const cfg = vrConfig();
+  const rows = [];
+  const unit = Math.max(1, Math.floor(Number(cfg.unit)||1));
+  const H = Math.floor(Number(p.H)||0);
+  const V = Number(p.V)||0;
+  if(!(V > 0)) return {rows:rows, note:'V값이 없어 주문표를 만들 수 없습니다.'};
+  const MAX = 30;
+  if(side === 'buy'){
+    if(!(H > 0)) return {rows:rows, note:'보유 수량이 0주 — 매수 가격은 최소밴드 ÷ 보유수량이라 먼저 매수해야 표가 생깁니다.'};
+    const poolNow = Number(p.pool)||0;
+    if(!(poolNow > 0)) return {rows:rows, note:'Pool이 적자입니다(' + usd(poolNow) + '). 이번 사이클은 매수 여력이 없습니다.'};
+    let budget = Math.min(poolNow, vrBudgetTotal(p) - Math.max(0, Number(p.bought)||0));
+    if(!(budget > 0)) return {rows:rows, note:'이번 사이클 사용 한도(' + Math.round(vrUseLimit(p)*100) + '% · ' + usd(vrBudgetTotal(p)) + ')를 모두 사용했습니다.'};
+    let poolLeft = poolNow;
+    for(let k=1; k<=MAX; k++){
+      const have = H + (k-1)*unit;
+      const price = vrLadderPrice(p, 'buy', have);
+      if(!(price > 0)) break;
+      const cash = vrRound(price*unit, 2);
+      if(cash > budget + 1e-9) break;
+      budget = vrRound(budget - cash, 2);
+      poolLeft = vrRound(poolLeft - cash, 2);
+      rows.push({side:'buy', idx:rows.length, qty:unit, after:H + k*unit, price:price,
+        cash:cash, poolAfter:poolLeft, denom:have});
+    }
+    if(!rows.length){
+      return {rows:rows, note:'남은 예산 ' + usd(budget) + '이 다음 매수점 ' + usd(vrLadderPrice(p, 'buy', H)) +
+        '보다 적어 이번 사이클 추가 매수는 없습니다.'};
+    }
+  } else {
+    if(!(H > 0)) return {rows:rows, note:'보유 0주 — 매도할 물량이 없습니다.'};
+    let poolLeft = Number(p.pool)||0;
+    for(let k=1; k<=MAX; k++){
+      const have = H - (k-1)*unit;
+      if(!(have > 0)) break;
+      const price = vrLadderPrice(p, 'sell', have);
+      if(!(price > 0)) break;
+      const qty = Math.min(unit, have);
+      const cash = vrRound(price*qty, 2);
+      poolLeft = vrRound(poolLeft + cash, 2);
+      rows.push({side:'sell', idx:rows.length, qty:qty, after:have - qty, price:price,
+        cash:cash, poolAfter:poolLeft, denom:have});
+    }
+    if(!rows.length) return {rows:rows, note:'조건에 맞는 매도 주문이 없습니다.'};
+  }
+  return {rows:rows, note:''};
+}
+function vrSyncBands(p){
+  p.band = Number(p.band)||0.15;
+  p.mn = vrRound((Number(p.V)||0)*(1-p.band), 2);
+  p.mx = vrRound((Number(p.V)||0)*(1+p.band), 2);
+  return p;
+}
+function vrCycleDeposit(p){
+  const amt = Math.abs(Number(p.deposit)||0);
+  if(p.kind === 'accum') return amt;
+  if(p.kind === 'draw') return -amt;
+  return 0;
+}
+function vrNextCycle(p, price, cfg){
+  const day = vrToday(), px = Number(price)||0, dep = vrCycleDeposit(p);
+  const poolBefore = Number(p.pool)||0;
+  const addPool = !(cfg && cfg.addPool === false);
+  const newPool = addPool ? vrRound(poolBefore + dep, 2) : poolBefore;
+  p.csp = newPool; p.bought = 0;
+  if(px > 0 && (Number(p.V)||0) >= 0){
+    const E = (Number(p.H)||0)*px;
+    const g = Math.max(1, Number(p.g)||10);
+    p.V = (Number(p.V)||0) + poolBefore/g + dep + (E - (Number(p.V)||0))/(2*Math.sqrt(g));
+    p.pool = newPool;
+  }
+  p.cyc = (Number(p.cyc)||0) + 1;
+  p.cycStart = vrAdvanceAnchor(p.cycStart || p.start, p.cycleDays, day);
+  p.cycEnd = vrCycleEnd(p.cycStart, p.cycleDays);
+  p.lastRefresh = day;
+  if(px > 0) p.price = px;
+  return vrSyncBands(p);
+}
+function vrRecordBuy(p, n, amount, fee){
+  if(!(n > 0)) return;
+  const total = (Number(p.A)||0)*(Number(p.H)||0) + amount;
+  p.H = (Number(p.H)||0) + n;
+  p.A = p.H > 0 ? total/p.H : 0;
+  p.fb = (Number(p.fb)||0) + (Number(fee)||0);
+  p.pool = (Number(p.pool)||0) - (amount + (Number(fee)||0));
+  p.bought = (Number(p.bought)||0) + amount + (Number(fee)||0);
+}
+function vrRecordSell(p, n, proceeds){
+  if(!(n > 0)) return;
+  if(p.H > 0) p.fb = (p.fb||0) * Math.max(p.H - n, 0)/p.H;
+  p.H = p.H - n;
+  p.pool = (Number(p.pool)||0) + proceeds;
+  if(p.H <= 0){ p.H = 0; p.A = 0; p.fb = 0; }
+}
+function vrApplyTrade(st, t){
+  const qty = Math.max(0, Number(t.qty)||0), price = Math.max(0, Number(t.price)||0);
+  const fee = Math.max(0, Number(t.fee)||0);
+  if(!(qty > 0) || !(price > 0)) return;
+  if(t.side === 'sell') vrRecordSell(st, qty, qty*price - fee);
+  else vrRecordBuy(st, qty, qty*price, fee);
+}
+function vrRebuild(p){
+  if(!p.base || !isFinite(Number(p.base.V))){
+    const hist = (Array.isArray(p.trades) && p.trades.length) || (Array.isArray(p.snapshots) && p.snapshots.length);
+    p.base = {kind: hist ? 'manual' : 'open', day: hist ? vrToday() : (p.createdAt || vrToday()),
+      V:Number(p.V)||0, pool:Number(p.pool)||0, H:Number(p.H)||0, A:Number(p.A)||0, fb:Number(p.fb)||0};
+  }
+  const base = p.base;
+  const from = base.kind === 'manual' ? String(base.day||'') : '0000-00-00';
+  const st = {V:Number(base.V)||0, pool:Number(base.pool)||0, H:Number(base.H)||0,
+    A:Number(base.A)||0, fb:Number(base.fb)||0, bought:0};
+  const trades = (Array.isArray(p.trades) ? p.trades.slice() : [])
+    .filter(t => String(t.date||'') >= from)
+    .sort((a,b)=>(String(a.date||'')+String(a.at||'')).localeCompare(String(b.date||'')+String(b.at||'')));
+  const snaps = (Array.isArray(p.snapshots) ? p.snapshots.slice() : [])
+    .filter(s => String(s.day||'') >= from)
+    .sort((a,b)=>(String(a.day||'')+String(a.at||'')).localeCompare(String(b.day||'')+String(b.at||'')));
+  let i = 0, csp = st.pool;
+  snaps.forEach(sn=>{
+    while(i < trades.length && String(trades[i].date||'') <= String(sn.day||'')){ vrApplyTrade(st, trades[i]); i++; }
+    const g = Math.max(1, Number(sn.g)||10), dep = Number(sn.deposit)||0;
+    const E = st.H * (Number(sn.price)||0);
+    st.V = st.V + st.pool/g + dep + (E - st.V)/(2*Math.sqrt(g));
+    if(sn.addPool !== false) st.pool = vrRound(st.pool + dep, 2);
+    st.bought = 0;
+    csp = st.pool;
+  });
+  while(i < trades.length){ vrApplyTrade(st, trades[i]); i++; }
+  p.V = st.V; p.pool = st.pool; p.H = st.H; p.A = st.A; p.fb = st.fb;
+  p.bought = st.bought; p.csp = csp;
+  if(snaps.length){
+    const last = snaps[snaps.length-1];
+    if(last.newFrom) p.cycStart = last.newFrom;
+    if(last.newTo) p.cycEnd = last.newTo;
+    if(last.cycleNo) p.cyc = last.cycleNo;
+    p.lastRefresh = last.day;
+  }
+  return vrSyncBands(p);
+}
+function vrFeeOf(n, price){
+  const cfg = vrConfig();
+  const base = (Number(n)||0)*(Number(price)||0);
+  return vrRound(base*(Number(cfg.fee)||0), 2);
+}
+/* vr/state.json 을 화면 데이터 위에 덮은 VR 프로필 목록 — state가 진짜 값이다. */
+function vrProfiles(){
+  const snap = ((DATA && DATA.vr && DATA.vr.profiles) || []);
+  const useState = (MODE !== 'sample' && VRSTATE && Array.isArray(VRSTATE.profiles));
+  if(!useState) return snap;
+  return VRSTATE.profiles.map(sp=>{
+    const s = snap.find(x => x && ((x.id && x.id === sp.id) || (x.name && sp.name && x.name === sp.name))) || {};
+    const p = Object.assign({}, s, sp);
+    p.name = sp.name || s.name || sp.id || 'VR';
+    p.kind = p.kind || 'accum';
+    p.kind_ko = ({accum:'적립식', lump:'거치식', draw:'인출식'})[p.kind] || p.kind_ko || '적립식';
+    p.V = Number(p.V)||0; p.pool = Number(p.pool)||0;
+    p.H = Number(p.H)||0; p.A = Number(p.A)||0;
+    p.csp = (p.csp == null || p.csp === '') ? p.pool : Number(p.csp);
+    p.bought = Math.max(0, Number(p.bought)||0);
+    vrSyncBands(p);
+    p.invest = vrRound(p.H*p.A, 2);
+    p.H_units = Math.floor(p.H);
+    p.budget = vrBudgetLeft(p); p.budgetTotal = vrBudgetTotal(p);
+    p.cycStart = p.cycStart || p.start;
+    p.cycEnd = p.cycEnd || vrCycleEnd(p.cycStart, p.cycleDays);
+    p.daysLeft = p.cycEnd ? vrDiffDays(vrToday(), p.cycEnd) : null;
+    const b = vrBuildLadder(p, 'buy'), sl = vrBuildLadder(p, 'sell');
+    p.ladder = {buy:b.rows, buy_note:b.note, sell:sl.rows, sell_note:sl.note,
+                V:p.V, mn:p.mn, mx:p.mx, band:p.band, H:p.H, pool:p.pool};
+    p.reserveCount = b.rows.length + sl.rows.length;
+    p.trades = Array.isArray(p.trades) ? p.trades : [];
+    p.snapshots = Array.isArray(p.snapshots) ? p.snapshots : [];
+    return p;
+  });
+}
+function vrById(pid){ return vrProfiles().find(p => p.id === pid) || null; }
+function vrCanWrite(){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요. 설정 탭에서 토큰으로 연결해 주세요.'); return false; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return false; }
+  return true;
+}
+function vrWriteErr(err){
+  const code = (err && err.message) || 'ERR';
+  toast({
+    TOKEN401:'토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
+    FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
+    NOFILE:'저장소에서 vr/state.json을 찾지 못했어요.',
+    NOPROFILE:'이 VR을 vr/state.json에서 찾지 못했어요. 새로고침한 뒤 다시 시도해 주세요.',
+    CONFLICT:'저장 중에 다른 변경이 있었어요. 새로고침한 뒤 다시 시도해 주세요.'
+  }[code] || ('저장하지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.'));
+}
+async function ghReadFromMeta(path, meta){
+  if(meta && meta.content) return JSON.parse(b64dec(meta.content));
+  const txt = await ghFileText(path);
+  if(txt == null) throw new Error('NOFILE');
+  return JSON.parse(txt);
+}
+function ghPutJson(path, obj, message, sha){
+  return fetch(API + path, {
+    method:'PUT',
+    headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
+    body: JSON.stringify({message:message, branch:BRANCH, sha:sha,
+                          content:b64enc(JSON.stringify(obj, null, 2) + '\n')})
+  });
+}
+/* state.json 한 파일을 읽어 mutator로 고치고 커밋한다. sha 충돌(409/422)이면 최신 파일로 한 번 더. */
+async function ghWriteJson(path, mutate, message){
+  const meta = await ghMeta(path);
+  if(!meta) throw new Error('NOFILE');
+  let obj = mutate(await ghReadFromMeta(path, meta));
+  let r = await ghPutJson(path, obj, message, meta.sha);
+  if(r.status === 409 || r.status === 422){
+    const m2 = await ghMeta(path);
+    if(!m2) throw new Error('NOFILE');
+    obj = mutate(await ghReadFromMeta(path, m2));
+    r = await ghPutJson(path, obj, message, m2.sha);
+  }
+  if(!r.ok){
+    if(r.status === 401) throw new Error('TOKEN401');
+    if(r.status === 403) throw new Error('FORBIDDEN');
+    if(r.status === 404) throw new Error('NOFILE');
+    throw new Error('HTTP' + r.status);
+  }
+  return obj;
+}
+function vrFindRaw(st, pid){
+  const arr = Array.isArray(st.profiles) ? st.profiles : [];
+  const i = arr.findIndex(p => p && p.id === pid);
+  if(i < 0) throw new Error('NOPROFILE');
+  return {arr:arr, i:i};
+}
+async function vrSaveProfile(pid, fn, message){
+  const obj = await ghWriteJson('vr/state.json', (st)=>{
+    const f = vrFindRaw(st, pid);
+    const p = Object.assign({}, f.arr[f.i]);
+    fn(p);
+    f.arr[f.i] = p;
+    st.profiles = f.arr;
+    st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+    return st;
+  }, message);
+  VRSTATE = obj;
+  saveCache(); renderAll();
+  return obj;
+}
+/* 장부 직접 적용 — 지금 값이 새 기준(base=manual)이 된다. */
+function vrBookEdit(raw, vals){
+  raw.V = Number(vals.V)||0;
+  raw.pool = Number(vals.pool)||0;
+  raw.H = Math.max(0, Number(vals.H)||0);
+  raw.A = Math.max(0, Number(vals.A)||0);
+  raw.csp = raw.pool; raw.bought = 0;
+  if(Number(vals.price) > 0) raw.price = Number(vals.price);
+  raw.base = {kind:'manual', day:vrToday(), V:raw.V, pool:raw.pool, H:raw.H, A:raw.A, fb:Number(raw.fb)||0};
+  raw.lastRefresh = vrToday();
+  return vrSyncBands(raw);
+}
+/* 체결 입력 — 거래 원장에 한 줄 넣고 기준 시점부터 다시 계산한다. */
+function vrFillApply(raw, t){
+  const p = Object.assign({}, raw);
+  p.price = Number(t.price)||p.price;
+  if(!p.base || !isFinite(Number(p.base.V))){
+    const hist = (Array.isArray(p.trades) && p.trades.length) || (Array.isArray(p.snapshots) && p.snapshots.length);
+    p.base = {kind: hist ? 'manual' : 'open', day: hist ? vrToday() : (p.createdAt || vrToday()),
+      V:Number(p.V)||0, pool:Number(p.pool)||0, H:Number(p.H)||0, A:Number(p.A)||0, fb:Number(p.fb)||0};
+  }
+  p.trades = (Array.isArray(p.trades) ? p.trades : []).concat([t]);
+  vrRebuild(p);
+  return Object.assign(raw, p);
+}
+function vrCyclePreview(p, price, cfg){
+  const px = Number(price)||0;
+  const dep = vrCycleDeposit(p);
+  const g = Math.max(1, Number(p.g)||10);
+  const E = (Number(p.H)||0)*px;
+  const V2 = (Number(p.V)||0) + (Number(p.pool)||0)/g + dep + (E - (Number(p.V)||0))/(2*Math.sqrt(g));
+  const from = vrAdvanceAnchor(p.cycStart || p.start, p.cycleDays, vrToday());
+  return {dep:dep, E:E, V2:V2, from:from, to:vrCycleEnd(from, p.cycleDays),
+          mn:vrRound(V2*(1-p.band), 2), mx:vrRound(V2*(1+p.band), 2)};
+}
+function vrCycleApply(raw, price, cfg){
+  const p = Object.assign({}, raw);
+  const snap = {id:'cyc' + Date.now().toString(36), at:new Date().toISOString(), day:vrToday(),
+    preFrom:p.cycStart, preTo:p.cycEnd, price:Number(price), deposit:vrCycleDeposit(p),
+    g:Math.max(1, Number(p.g)||10), addPool:!(cfg && cfg.addPool === false),
+    cycleNo:(Number(p.cyc)||0) + 1};
+  vrNextCycle(p, Number(price), cfg);
+  snap.newFrom = p.cycStart; snap.newTo = p.cycEnd; snap.postV = p.V; snap.postPool = p.pool;
+  p.snapshots = (Array.isArray(p.snapshots) ? p.snapshots : []).concat([snap]);
+  return Object.assign(raw, p);
+}
+function vrNewProfile(o){
+  const today = vrToday();
+  const cycleDays = Math.max(1, Math.round(Number(o.cycleDays)||14));
+  const start = o.start || today;
+  const p = {id: o.id || ('vr' + Date.now().toString(36)),
+    name: String(o.name || '새 VR').slice(0, 30), account: String(o.account || ''),
+    symbol: String(o.symbol || 'TQQQ').toUpperCase().replace(/[^A-Z0-9.\-]/g,'').slice(0,12) || 'TQQQ',
+    stex: o.stex || 'ND', kind: o.kind || 'accum',
+    deposit: Math.abs(Number(o.deposit)||0), band: Math.max(1, Math.min(50, Number(o.band)||15))/100,
+    g: Math.max(1, Number(o.g)||10), poolLimit: Math.max(0, Math.min(100, Number(o.poolLimit)||100))/100,
+    cycleDays: cycleDays, start: start, cycStart: start, cycEnd: vrCycleEnd(start, cycleDays), cyc: 1,
+    V: Number(o.V)||0, pool: Number(o.pool)||0, csp: Number(o.pool)||0,
+    H: Number(o.H)||0, A: Number(o.A)||0, fb: 0, bought: 0, price: 0,
+    createdAt: today, lastRefresh: today, resumed: false, trades: [], snapshots: [],
+    base: {kind:'open', day: today, V: Number(o.V)||0, pool: Number(o.pool)||0,
+           H: Number(o.H)||0, A: Number(o.A)||0, fb: 0}};
+  return vrSyncBands(p);
+}
+
+/* ═══════════ VR 화면 ═══════════ */
+function vrLadderTable(rows){
+  const lrow = (r)=>`<tr><td>${r.after}주</td><td>${usd(r.price)}</td><td>${num(r.qty,0)}주</td><td>${usd(r.cash)}</td><td>${usd(r.poolAfter)}</td></tr>`;
+  return `<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${rows.map(lrow).join('')}</tbody></table></div>`;
+}
 function renderVR(){
   if(!DATA) return;
-  const profiles = ((DATA.vr && DATA.vr.profiles) || []);
+  const profiles = vrProfiles();
   $('vrlist').innerHTML = profiles.map(p=>{
     const L = p.ladder;
     const vt = vrTradesOf(p);
-    const vtBlock = vt.length ? `<details class="ladder"><summary>체결 내역 (${vt.length}건) · 평단 변화</summary>
+    const vtBlock = vt.length ? `<details class="ladder"><summary>체결 내역 (${vt.length}건) · 평단 변화 — 눌러서 펼치기</summary>
       <div class="trades-list">${vt.slice().reverse().slice(0,30).map(t=>tradeRow(t, md(t.date))).join('')}</div>
       ${vt.length>30?`<p class="hint">최근 30건만 표시해요 (전체 ${vt.length}건).</p>`:''}
     </details>` : '';
-    const lrow = (r)=>`<tr><td>${r.after}주</td><td>${usd(r.price)}</td><td>${num(r.qty,0)}주</td><td>${usd(r.cash)}</td><td>${usd(r.poolAfter)}</td></tr>`;
+    const buyRows = L ? L.buy : [], sellRows = L ? L.sell : [];
+    const buyTotal = buyRows.reduce((s,r)=>s+Number(r.cash||0), 0);
+    const sellTotal = sellRows.reduce((s,r)=>s+Number(r.cash||0), 0);
     const days = (p.daysLeft==null) ? '' : (p.daysLeft>=0 ? ' · 종료까지 '+p.daysLeft+'일' : ' · 사이클 지남');
+    const bandPct = Math.round((Number(p.band)||0.15)*100);
     return `<div class="card vr-card">
       <div class="vr-head">
         <span class="pill green">${esc(p.kind_ko||'적립식')}</span>
         <span class="vr-name">${esc(p.name)}</span>
-        <span class="vr-cycle">${dot(p.cycStart)} ~ ${dot(p.cycEnd)}${days}</span>
+        <span class="vr-acct">${esc(p.symbol||'')} ${esc(p.stex||'')} · ${num(p.cyc,0)}번째</span>
       </div>
+      <div class="vr-cycle" style="margin-top:4px">${dot(p.cycStart)} ~ ${dot(p.cycEnd)}${days}</div>
       <div class="vr-vlabel">V 값</div>
       <div class="vr-v">${usd(p.V)}</div>
       <div class="vr-stats">
@@ -2891,17 +3348,29 @@ function renderVR(){
         <div><span>평단가</span><b>${usd(p.A)}</b></div>
         <div><span>보유 수량</span><b>${num(p.H,0)}주</b></div>
       </div>
-      ${L ? `<details class="ladder"><summary>사다리 · 예약 조건 (매수 ${L.buy.length}건 · 매도 ${L.sell.length}건)</summary>
+      <div class="vr-pool">
+        <div><span>사용한도 남음</span><b>${usd(p.budget)}</b></div>
+        <div><span>밴드 ±${bandPct}%</span><b>${usd(p.mn)} ~ ${usd(p.mx)}</b></div>
+        <div><span>예약주문</span><b>매수 ${buyRows.length} · 매도 ${sellRows.length}</b></div>
+      </div>
+      ${L ? `<details class="ladder"><summary>사다리 · 예약 조건 펼치기 (매수 ${buyRows.length}건 · 매도 ${sellRows.length}건)</summary>
         <div class="small muted" style="margin-top:8px">밴드 ${usd(p.mn)} ~ ${usd(p.mx)} · 사용한도 ${usd(p.budget)} 남음 · ${num(p.cyc,0)}번째 사이클</div>
-        <div class="small" style="margin-top:10px;font-weight:700">매수</div>
-        ${L.buy.length?`<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${L.buy.map(lrow).join('')}</tbody></table></div>`:`<div class="small muted" style="margin-top:4px">${esc(L.buy_note||'없음')}</div>`}
-        <div class="small" style="margin-top:12px;font-weight:700">매도</div>
-        ${L.sell.length?`<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${L.sell.map(lrow).join('')}</tbody></table></div>`:`<div class="small muted" style="margin-top:4px">${esc(L.sell_note||'없음')}</div>`}
+        <div class="small" style="margin-top:10px;font-weight:700">매수 ${buyRows.length}건 · 합계 ${usd(buyTotal)}</div>
+        ${buyRows.length ? vrLadderTable(buyRows) : `<div class="small muted" style="margin-top:4px">${esc(L.buy_note||'없음')}</div>`}
+        <div class="small" style="margin-top:12px;font-weight:700">매도 ${sellRows.length}건 · 합계 ${usd(sellTotal)}</div>
+        ${sellRows.length ? vrLadderTable(sellRows) : `<div class="small muted" style="margin-top:4px">${esc(L.sell_note||'없음')}</div>`}
       </details>`
       : `<p class="hint">${NO_PLAN?'사다리는 저장소의 web/index.html 스냅샷이 갱신되면 표시됩니다.':'사다리 데이터가 없습니다.'}</p>`}
       ${vtBlock}
+      <div class="vr-acts">
+        <button class="btn primary" data-vr-act="order" data-pid="${esc(p.id)}" type="button">🚀 예약주문</button>
+        <button class="btn line" data-vr-act="book" data-pid="${esc(p.id)}" type="button">📝 장부</button>
+        <button class="btn line" data-vr-act="cycle" data-pid="${esc(p.id)}" type="button">🔄 사이클</button>
+        <button class="btn line" data-vr-act="fill" data-pid="${esc(p.id)}" type="button">🧾 체결</button>
+        <button class="btn line" data-vr-act="more" data-pid="${esc(p.id)}" type="button">⋯ 더보기</button>
+      </div>
     </div>`;
-  }).join('') || '<div class="empty">VR 프로필이 없습니다.</div>';
+  }).join('') || '<div class="empty">VR 프로필이 없습니다.<br>위 <b>＋ VR 추가</b>로 새 VR을 만들 수 있어요.</div>';
 
   $('vrhow').innerHTML = `
     <div class="row"><span class="l">방식</span><span>키움 <b>기간예약(잔량주문)</b></span></div>
@@ -2909,7 +3378,424 @@ function renderVR(){
     <div class="row"><span class="l">매매구분</span><span>지정가(00) · LOC는 30</span></div>
     <div class="row"><span class="l">확인</span><span>예약 내역으로 중복 확인</span></div>
     <p class="hint">키움은 App Key에 등록한 <b>허용 IP</b>에서만 토큰이 나옵니다. GitHub Actions 러너는 IP가 매번 달라 거부될 수 있어, 기본 경로는 고정 IP의 피클 미니앱 백엔드가 실주문을 맡습니다.</p>`;
+  renderVrCfg();
+  renderVrKiwoom();
+  renderVrQuick();
 }
+function renderVrCfg(){
+  const el = $('vrcfg');
+  if(!el) return;
+  const cfg = vrConfig();
+  const live = (MODE==='live' && !!TOKEN);
+  el.innerHTML = `
+    <label>수수료율 (%)<input id="vrcfgFee" inputmode="decimal" value="${(Number(cfg.fee)*100).toFixed(3)}" ${live?'':'disabled'}></label>
+    <label>1회 주문 단위 (주)<input id="vrcfgUnit" inputmode="numeric" value="${num(cfg.unit,0)}" ${live?'':'disabled'}></label>
+    <label>기본 매매구분<select id="vrcfgTrde" ${live?'':'disabled'}>
+      <option value="00"${cfg.trde!=='30'?' selected':''}>지정가 00</option>
+      <option value="30"${cfg.trde==='30'?' selected':''}>LOC 30</option>
+    </select></label>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:24px;font-size:11.5px">
+      <input type="checkbox" id="vrcfgAddPool" style="width:18px;height:18px;margin:0"${cfg.addPool?' checked':''} ${live?'':'disabled'}>
+      적립금을 Pool에 함께 넣기</label>`;
+  const btn = $('vrCfgSave');
+  if(btn) btn.disabled = !live;
+}
+function renderVrKiwoom(){
+  const el = $('vrkiwoom');
+  if(!el) return;
+  const st = VRSTATE || {};
+  const cfg = vrConfig();
+  el.innerHTML = `
+    <div class="row"><span class="l">주문 경로</span><span>GitHub Actions <b>${esc(WF_VR)}</b></span></div>
+    <div class="row"><span class="l">키움 키</span><span>저장소 Secrets · <b>KIWOOM_APP_KEY</b></span></div>
+    <div class="row"><span class="l">허용 IP</span><span>App Key에 등록한 IP에서만 토큰 발급</span></div>
+    <div class="row"><span class="l">현재 매매구분</span><span>${cfg.trde==='30'?'LOC 30':'지정가 00'} · 단위 ${num(cfg.unit,0)}주</span></div>
+    <div class="row"><span class="l">state.json 기준</span><span>${st.updated_at ? esc(stamp(st.updated_at)) : '—'}${st.updated_by ? ' · ' + esc(st.updated_by) : ''}</span></div>
+    <p class="hint">Actions 러너는 IP가 매번 달라 키움에서 <b>8050(허용되지 않은 IP)</b>으로 거부될 수 있어요. 실행이 실패하면 <b>실행 로그</b>에서 그 러너의 IP를 확인해 키움 포털 &gt; 계좌 APP KEY 관리에 등록하거나, 고정 IP 피클 미니앱 백엔드로 보내야 합니다.</p>`;
+}
+function renderVrQuick(){
+  const live = (MODE==='live' && !!TOKEN);
+  const sample = (MODE==='sample');
+  ['vrOrderBtn','vrRefreshBtn','vrPlanBtn','vrReservBtn','vrAddBtn'].forEach(id=>{
+    const b = $(id);
+    if(b) b.disabled = sample || !live;
+  });
+  const pill = $('vrQuickPill');
+  if(pill){
+    pill.className = 'pill' + (live ? ' green' : '');
+    pill.textContent = sample ? '미리보기' : (live ? '실행 가능' : '연결 필요');
+  }
+  const note = $('vrQuickNote');
+  if(note){
+    const n = vrProfiles().reduce((s,p)=>s + ((p.ladder&&((p.ladder.buy||[]).length+(p.ladder.sell||[]).length))||0), 0);
+    note.innerHTML = sample
+      ? '미리보기(샘플) 모드예요. 실제 예약주문은 <b>설정</b> 탭에서 토큰으로 연결한 뒤에 넣을 수 있어요.'
+      : (!live ? '<b>설정</b> 탭에서 토큰으로 연결하면 예약주문 버튼이 켜져요.'
+               : '지금 장부 기준 예약주문 <b>' + n + '건</b>이 준비돼 있어요. 실행 전 확인 창에서 대상 VR과 건수를 꼭 확인하세요.');
+  }
+  renderRunLine(RUNNERS.vr);
+}
+/* ── 예약주문 넣기: 대상 VR 고르기 → 확인·동의 → (생체 확인) → 실행 ── */
+function openVrOrder(pid){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 실제 주문을 넣을 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  const profs = vrProfiles();
+  if(!profs.length){ toast('VR 프로필이 없어요.'); return; }
+  let sel = (pid && profs.some(p=>p.id === pid)) ? pid : '';
+  let trde = '';
+  const rowsOf = (p)=>((p.ladder && p.ladder.buy) || []).concat((p.ladder && p.ladder.sell) || []);
+  const sumOf = (arr)=>arr.reduce((s,r)=>s+Number(r.cash||0), 0);
+  const draw = ()=>{
+    const card = $('modalCard');
+    const targets = sel ? profs.filter(p=>p.id === sel) : profs;
+    const total = targets.reduce((s,p)=>s+rowsOf(p).length, 0);
+    const buySum = targets.reduce((s,p)=>s+sumOf((p.ladder && p.ladder.buy) || []), 0);
+    const sellSum = targets.reduce((s,p)=>s+sumOf((p.ladder && p.ladder.sell) || []), 0);
+    const cfg = vrConfig();
+    const trdeNow = trde || cfg.trde || '00';
+    card.innerHTML = `
+      <h3>VR 예약주문을 넣을까요?</h3>
+      <p>키움 <b>기간예약(잔량주문)</b>으로 아래 주문이 <b>실계좌</b>에 전송됩니다. 기간은 각 VR의 이번 사이클이고, 이미 있는 예약은 건너뜁니다.</p>
+      <div class="vr-sel" id="vrSel">
+        <button type="button" data-sel="" class="${sel===''?'on':''}">전체 (${profs.length})</button>
+        ${profs.map(p=>`<button type="button" data-sel="${esc(p.id)}" class="${sel===p.id?'on':''}">${esc(p.name)}</button>`).join('')}
+      </div>
+      <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>VR</th><th>기간</th><th>매수</th><th>매도</th><th>매수 합계</th></tr></thead><tbody>
+        ${targets.map(p=>`<tr><td>${esc(p.name)}</td><td>${md(p.cycStart)}~${md(p.cycEnd)}</td>
+          <td>${((p.ladder&&p.ladder.buy)||[]).length}건</td><td>${((p.ladder&&p.ladder.sell)||[]).length}건</td>
+          <td>${usd(sumOf((p.ladder&&p.ladder.buy)||[]))}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="kv" style="margin-top:8px"><span>보낼 주문</span><b>${total}건 · 매수 ${usd(buySum)} · 매도 ${usd(sellSum)}</b></div>
+      <div class="kv"><span>매매구분</span><b>${trdeNow==='30'?'LOC 30':'지정가 00'}${trde?'':' · state.json 설정'}</b></div>
+      <label style="display:block;margin-top:10px;font-size:11.5px;font-weight:700;color:#4b5160">매매구분 바꾸기
+        <select id="vrTrde" style="width:100%;border:1px solid #d9dde6;border-radius:10px;padding:9px;font-size:13px;margin-top:5px;background:#fff">
+          <option value="">state.json 설정 (${cfg.trde==='30'?'LOC 30':'지정가 00'})</option>
+          <option value="00"${trde==='00'?' selected':''}>지정가 00</option>
+          <option value="30"${trde==='30'?' selected':''}>LOC 30</option>
+        </select></label>
+      ${total ? '' : '<p class="hint" style="color:#a92c2c">이번 사이클에 예약할 주문이 0건이에요. 장부·사이클을 먼저 확인해 주세요.</p>'}
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="vrChk">
+        <span>위 예약주문 내용을 확인했고, 실제 키움 계좌로 전송되는 것에 동의합니다.</span></label>
+      ${bioOn() ? '<p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
+      <div class="btns">
+        <button class="btn line" id="vrCancelBtn">취소</button>
+        <button class="btn dark" id="vrGoBtn" disabled>${total ? total+'건 예약주문 보내기' : '보낼 주문 없음'}</button>
+      </div>`;
+    $('modal').hidden = false;
+    $('vrCancelBtn').onclick = closeModal;
+    $('vrSel').onclick = (e)=>{
+      const b = e.target && e.target.closest ? e.target.closest('[data-sel]') : null;
+      if(!b) return;
+      if($('vrTrde')) trde = $('vrTrde').value || '';
+      sel = b.getAttribute('data-sel') || '';
+      draw();
+    };
+    $('vrTrde').onchange = (e)=>{ trde = e.target.value || ''; draw(); };
+    $('vrChk').onchange = (e)=>{ $('vrGoBtn').disabled = !e.target.checked || !total; };
+    $('vrGoBtn').onclick = async ()=>{
+      if(!$('vrChk').checked || !total) return;
+      closeModal();
+      if(bioOn() && !(await bioGuard())) return;
+      const inputs = vrReserveInputs(sel, trde);
+      const nm = sel ? ((vrById(sel)||{}).name || sel) : '전체';
+      runDispatch(RUNNERS.vr, inputs, 'VR 예약주문 · ' + nm);
+    };
+  };
+  draw();
+}
+/* ── 장부 수정 ── */
+function openVrBook(pid){
+  const p = vrById(pid);
+  if(!p || !vrCanWrite()) return;
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>장부 수정 · ${esc(p.name)}</h3>
+    <p>V·Pool·보유 수량·평단을 직접 고칩니다. 저장하면 <b>지금 값이 새 기준</b>이 되어 사다리와 주문표가 다시 계산돼요. 실제 주문은 나가지 않습니다.</p>
+    <div class="vr-cfg">
+      <label>V값 ($)<input id="vbV" inputmode="decimal" value="${p.V ? num(p.V,2) : ''}"></label>
+      <label>Pool ($, 음수 허용)<input id="vbPool" inputmode="decimal" value="${p.pool ? num(p.pool,2) : ''}"></label>
+      <label>보유 수량 H<input id="vbH" inputmode="numeric" value="${num(p.H,0)}"></label>
+      <label>평단 A ($)<input id="vbA" inputmode="decimal" value="${p.A ? num(p.A,4) : ''}"></label>
+      <label style="grid-column:1/-1">현재가 / 종가 ($)<input id="vbPrice" inputmode="decimal" value="${p.price ? num(p.price,2) : ''}"></label>
+    </div>
+    <div class="vr-sum">
+      <div>지금 밴드 <b>${usd(p.mn)} ~ ${usd(p.mx)}</b> · 보유 평가 <b>${usd(p.H*p.A)}</b></div>
+    </div>
+    <div class="btns">
+      <button class="btn line" id="vbCancel">취소</button>
+      <button class="btn dark" id="vbSave">저장</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vbCancel').onclick = closeModal;
+  $('vbSave').onclick = async ()=>{
+    const vals = {V:Number($('vbV').value)||0, pool:Number($('vbPool').value)||0,
+                  H:Math.max(0, Number($('vbH').value)||0), A:Math.max(0, Number($('vbA').value)||0),
+                  price:Number($('vbPrice').value)||0};
+    closeModal();
+    if(bioOn() && !(await bioGuard())) return;
+    try{
+      await vrSaveProfile(pid, (raw)=>vrBookEdit(raw, vals), 'vr: 장부 수정 — ' + pid + ' (FireGate PWA)');
+      toast('장부를 저장했어요 — V ' + usd(vals.V) + ' · 보유 ' + num(vals.H,0) + '주');
+    }catch(err){ vrWriteErr(err); }
+  };
+}
+/* ── 체결 입력 ── */
+function openVrFill(pid){
+  const p = vrById(pid);
+  if(!p || !vrCanWrite()) return;
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>체결 입력 · ${esc(p.name)}</h3>
+    <p>이미 체결된 매수·매도를 <b>거래 원장</b>에 적고 장부와 주문표를 다시 계산합니다. 주문을 보내는 버튼이 아니에요.</p>
+    <div class="vr-cfg">
+      <label>구분<select id="vfSide"><option value="buy">매수 체결</option><option value="sell">매도 체결</option></select></label>
+      <label>수량 (주)<input id="vfQty" inputmode="numeric"></label>
+      <label>체결가 ($)<input id="vfPrice" inputmode="decimal"></label>
+      <label>수수료 ($, 비우면 자동)<input id="vfFee" inputmode="decimal"></label>
+      <label style="grid-column:1/-1">체결일<input id="vfDate" type="date" value="${vrToday()}"></label>
+    </div>
+    <div class="btns">
+      <button class="btn line" id="vfCancel">취소</button>
+      <button class="btn dark" id="vfSave">체결 반영</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vfCancel').onclick = closeModal;
+  $('vfSave').onclick = async ()=>{
+    const n = Math.floor(Number($('vfQty').value));
+    const price = Number($('vfPrice').value);
+    if(!(n > 0) || !(price > 0)){ toast('수량과 체결가를 넣어 주세요.'); return; }
+    const side = $('vfSide').value === 'sell' ? 'sell' : 'buy';
+    const feeIn = Number($('vfFee').value);
+    const fee = (isFinite(feeIn) && feeIn > 0) ? feeIn : vrFeeOf(n, price);
+    const day = $('vfDate').value || vrToday();
+    closeModal();
+    if(bioOn() && !(await bioGuard())) return;
+    const t = {id:'t' + Date.now().toString(36), date:day, at:new Date().toISOString(),
+               side:side, qty:n, price:price, fee:vrRound(fee,4), note:''};
+    try{
+      await vrSaveProfile(pid, (raw)=>vrFillApply(raw, t), 'vr: 체결 기록 — ' + pid + ' (FireGate PWA)');
+      const np = vrById(pid) || {};
+      toast('체결을 반영했어요 — 남은 예산 ' + usd(np.budget || 0));
+    }catch(err){ vrWriteErr(err); }
+  };
+}
+/* ── 사이클 갱신 ── */
+function openVrCycle(pid){
+  const p = vrById(pid);
+  if(!p || !vrCanWrite()) return;
+  const cfg = vrConfig();
+  const card = $('modalCard');
+  const sumHtml = (v)=>{
+    const pv = vrCyclePreview(p, v, cfg);
+    return `<div>현재 V <b>${usd(p.V)}</b> → 새 V <b>${usd(pv.V2)}</b></div>
+      <div>새 밴드 <b>${usd(pv.mn)} ~ ${usd(pv.mx)}</b></div>
+      <div>${pv.dep>=0?'적립금':'인출금'} <b>${usd(Math.abs(pv.dep))}</b> · 보유 평가 <b>${usd(pv.E)}</b></div>
+      <div>사이클 <b>${num(p.cyc,0)}</b> → <b>${num((Number(p.cyc)||0)+1,0)}</b>번째 · ${pv.from?md(pv.from)+' ~ '+md(pv.to):'—'}</div>`;
+  };
+  card.innerHTML = `
+    <h3>사이클 갱신 · ${esc(p.name)}</h3>
+    <p>2주 사이클이 끝났을 때, 넣은 <b>종가</b>와 적립·인출금을 반영해 다음 사이클의 V값과 밴드를 계산해 저장합니다.</p>
+    <div class="vr-cfg">
+      <label style="grid-column:1/-1">갱신 종가 ($)<input id="vcPrice" inputmode="decimal" value="${p.price ? num(p.price,2) : ''}"></label>
+    </div>
+    <div class="vr-sum" id="vcSum">${sumHtml(Number(p.price)||0)}</div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="vcChk">
+      <span>종가가 맞는지 확인했고, 이 내용으로 사이클을 갱신합니다.</span></label>
+    <div class="btns">
+      <button class="btn line" id="vcCancel">취소</button>
+      <button class="btn dark" id="vcGo" disabled>사이클 갱신</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vcPrice').oninput = ()=>{ $('vcSum').innerHTML = sumHtml(Number($('vcPrice').value)||0); };
+  $('vcChk').onchange = (e)=>{ $('vcGo').disabled = !e.target.checked; };
+  $('vcCancel').onclick = closeModal;
+  $('vcGo').onclick = async ()=>{
+    const price = Number($('vcPrice').value)||0;
+    if(!(price > 0)){ toast('현재가(종가)를 먼저 넣어 주세요.'); return; }
+    closeModal();
+    if(bioOn() && !(await bioGuard())) return;
+    try{
+      await vrSaveProfile(pid, (raw)=>vrCycleApply(raw, price, cfg), 'vr: 사이클 갱신 — ' + pid + ' (FireGate PWA)');
+      const np = vrById(pid) || {};
+      toast('사이클 ' + num(np.cyc,0) + '회 · 새 밴드 ' + usd(np.mn) + ' ~ ' + usd(np.mx));
+    }catch(err){ vrWriteErr(err); }
+  };
+}
+/* ── 더보기: CSV · VR 삭제 ── */
+function openVrMore(pid){
+  const p = vrById(pid);
+  if(!p) return;
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>${esc(p.name)} · 더보기</h3>
+    <div class="kv"><span>장부</span><b>V ${usd(p.V)} · ${num(p.H,0)}주 · 평단 ${usd(p.A)}</b></div>
+    <div class="kv"><span>거래·사이클 기록</span><b>${(p.trades||[]).length}건 · ${(p.snapshots||[]).length}회</b></div>
+    <div class="btns">
+      <button class="btn line" id="vmCsv">CSV 내보내기</button>
+      <button class="btn danger" id="vmDel">VR 삭제</button>
+    </div>
+    <div class="btns" style="margin-top:8px">
+      <button class="btn line" id="vmClose">닫기</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vmClose').onclick = closeModal;
+  $('vmCsv').onclick = ()=>vrExportCsv(pid);
+  $('vmDel').onclick = ()=>vrDeleteAsk(pid);
+}
+function vrExportCsv(pid){
+  const p = vrById(pid);
+  if(!p) return;
+  const ts = (p.trades||[]).slice().sort((a,b)=>(String(a.date||'')+String(a.at||'')).localeCompare(String(b.date||'')+String(b.at||'')));
+  const head = 'date,side,qty,price,fee,note';
+  const body = ts.map(t=>[t.date||'', t.side||'', Number(t.qty)||0, Number(t.price)||0,
+    Number(t.fee)||0, String(t.note||'').replace(/[,\n]/g,' ')].join(','));
+  const csv = [head].concat(body).join('\n') + '\n';
+  try{
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'vr-' + (p.id || 'trades') + '.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+    toast(ts.length + '건을 CSV로 내려받았어요.');
+  }catch(e){ toast('이 브라우저에서는 CSV를 내려받을 수 없어요.'); }
+}
+function vrDeleteAsk(pid){
+  const p = vrById(pid);
+  if(!p || !vrCanWrite()) return;
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>${esc(p.name)} VR을 삭제할까요?</h3>
+    <p><b>vr/state.json</b>에서 이 VR과 장부·거래·사이클 기록이 빠집니다. 키움 계좌의 잔고와 이미 나간 예약주문은 그대로이고, 지우기는 되돌릴 수 없어요(저장소 기록에는 남습니다).</p>
+    <div class="kv"><span>VR</span><b>${esc(p.name)} · ${esc(p.symbol||'')}</b></div>
+    <div class="kv"><span>장부</span><b>V ${usd(p.V)} · ${num(p.H,0)}주</b></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="vdChk">
+      <span>이 VR을 지우는 것에 동의합니다.</span></label>
+    <div class="btns">
+      <button class="btn line" id="vdCancel">취소</button>
+      <button class="btn danger" id="vdGo" disabled>삭제</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vdCancel').onclick = closeModal;
+  $('vdChk').onchange = (e)=>{ $('vdGo').disabled = !e.target.checked; };
+  $('vdGo').onclick = async ()=>{
+    closeModal();
+    if(bioOn() && !(await bioGuard())) return;
+    try{
+      const st = await ghWriteJson('vr/state.json', (s)=>{
+        s.profiles = (Array.isArray(s.profiles) ? s.profiles : []).filter(x=>x && x.id !== pid);
+        s.updated_at = kstIso(); s.updated_by = 'firegate-pwa';
+        return s;
+      }, 'vr: 프로필 삭제 — ' + pid + ' (FireGate PWA)');
+      VRSTATE = st; saveCache(); renderAll();
+      toast('VR을 삭제했어요.');
+    }catch(err){ vrWriteErr(err); }
+  };
+}
+/* ── 새 VR 추가 ── */
+function openVrAdd(){
+  if(!vrCanWrite()) return;
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>새 VR 추가</h3>
+    <p><b>vr/state.json</b>에 새 VR을 만들고 사다리·주문표를 계산합니다. 처음부터든 중간부터 이어하든 현재 장부 값을 그대로 넣으면 돼요.</p>
+    <div class="vr-cfg">
+      <label style="grid-column:1/-1">이름<input id="vaName" placeholder="예: 8기 TQQQ" autocomplete="off"></label>
+      <label>종목<input id="vaSymbol" value="TQQQ" autocomplete="off" style="text-transform:uppercase"></label>
+      <label>거래소<select id="vaStex"><option value="ND">ND 나스닥</option><option value="NY">NY 뉴욕</option><option value="NA">NA 아멕스</option></select></label>
+      <label>투자 방식<select id="vaKind"><option value="accum">적립식</option><option value="lump">거치식</option><option value="draw">인출식</option></select></label>
+      <label>적립·인출금 ($)<input id="vaDeposit" inputmode="decimal" value="100"></label>
+      <label>밴드 폭 (%)<input id="vaBand" inputmode="numeric" value="15"></label>
+      <label>G값<input id="vaG" inputmode="numeric" value="10"></label>
+      <label>Pool 사용 한도 (%)<input id="vaLimit" inputmode="numeric" value="100"></label>
+      <label>사이클 길이(일)<input id="vaDays" inputmode="numeric" value="14"></label>
+      <label style="grid-column:1/-1">시작일<input id="vaStart" type="date" value="${vrToday()}"></label>
+      <label>V값 ($)<input id="vaV" inputmode="decimal"></label>
+      <label>Pool ($)<input id="vaPool" inputmode="decimal" value="0"></label>
+      <label>보유 H (주)<input id="vaH" inputmode="numeric" value="0"></label>
+      <label>평단 A ($)<input id="vaA" inputmode="decimal" value="0"></label>
+    </div>
+    <div class="btns">
+      <button class="btn line" id="vaCancel">취소</button>
+      <button class="btn dark" id="vaSave">VR 만들기</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vaCancel').onclick = closeModal;
+  $('vaSave').onclick = async ()=>{
+    const o = {name:($('vaName').value||'').trim() || '새 VR', symbol:$('vaSymbol').value, stex:$('vaStex').value,
+      kind:$('vaKind').value, deposit:Number($('vaDeposit').value)||0, band:Number($('vaBand').value)||15,
+      g:Number($('vaG').value)||10, poolLimit:Number($('vaLimit').value)||100, cycleDays:Number($('vaDays').value)||14,
+      start:$('vaStart').value, V:Number($('vaV').value)||0, pool:Number($('vaPool').value)||0,
+      H:Number($('vaH').value)||0, A:Number($('vaA').value)||0};
+    if(!(o.V > 0)){ toast('V값을 0보다 크게 넣어 주세요. V가 0이면 사다리가 만들어지지 않아요.'); return; }
+    const prof = vrNewProfile(o);
+    closeModal();
+    if(bioOn() && !(await bioGuard())) return;
+    try{
+      const st = await ghWriteJson('vr/state.json', (s)=>{
+        s.profiles = (Array.isArray(s.profiles) ? s.profiles : []).concat([prof]);
+        s.updated_at = kstIso(); s.updated_by = 'firegate-pwa';
+        return s;
+      }, 'vr: VR 추가 — ' + prof.name + ' (FireGate PWA)');
+      VRSTATE = st; saveCache(); renderAll();
+      toast('VR을 만들었어요 — ' + prof.name + ' · 밴드 ' + usd(prof.mn) + ' ~ ' + usd(prof.mx));
+    }catch(err){ vrWriteErr(err); }
+  };
+}
+/* vr-manual.yml 로 보낼 입력값 — 대상 VR(비우면 전체)·매매구분(비우면 state 설정). */
+function vrReserveInputs(sel, trde){
+  const inputs = {mode:'reserve', live:'true', profile:sel || '', confirm:'LIVE'};
+  if(trde) inputs.trde = trde === '30' ? '30' : '00';
+  return inputs;
+}
+/* ── 빠른 실행 버튼 ── */
+async function vrRefreshAll(){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  toast('장부를 다시 읽고 잔고·예수금·예약 내역을 확인합니다…');
+  try{ await loadLive({keep:true}); }catch(e){}
+  runDispatch(RUNNERS.vr, {mode:'check', live:'true'}, 'VR 잔고·예수금·예약 내역');
+}
+function vrRunOnly(inputs, label){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  runDispatch(RUNNERS.vr, inputs, label);
+}
+async function saveVrCfg(){
+  if(!vrCanWrite()) return;
+  const feePct = Number($('vrcfgFee').value);
+  const unit = Math.floor(Number($('vrcfgUnit').value));
+  const trde = $('vrcfgTrde').value === '30' ? '30' : '00';
+  const addPool = !!$('vrcfgAddPool').checked;
+  if(!(feePct >= 0 && feePct < 5)){ toast('수수료율은 0~5% 사이로 넣어 주세요.'); return; }
+  if(!(unit >= 1 && unit <= 100)){ toast('1회 주문 단위는 1~100주로 넣어 주세요.'); return; }
+  if(bioOn() && !(await bioGuard())) return;
+  try{
+    const st = await ghWriteJson('vr/state.json', (s)=>{
+      s.config = Object.assign({}, s.config || {}, {fee:feePct/100, unit:unit, trde:trde, addPool:addPool});
+      s.updated_at = kstIso(); s.updated_by = 'firegate-pwa';
+      return s;
+    }, 'vr: 공통 설정 (수수료 ' + (feePct/100) + ' · 단위 ' + unit + ' · ' + trde + ') — FireGate PWA');
+    VRSTATE = st; saveCache(); renderAll();
+    toast('VR 공통 설정을 저장했어요.');
+  }catch(err){ vrWriteErr(err); }
+}
+$('vrlist').addEventListener('click', (e)=>{
+  const b = e.target && e.target.closest ? e.target.closest('[data-vr-act]') : null;
+  if(!b) return;
+  const act = b.getAttribute('data-vr-act'), pid = b.getAttribute('data-pid');
+  if(act === 'order') openVrOrder(pid);
+  else if(act === 'book') openVrBook(pid);
+  else if(act === 'cycle') openVrCycle(pid);
+  else if(act === 'fill') openVrFill(pid);
+  else if(act === 'more') openVrMore(pid);
+});
+$('vrOrderBtn').onclick = ()=>openVrOrder('');
+$('vrRefreshBtn').onclick = vrRefreshAll;
+$('vrPlanBtn').onclick = ()=>vrRunOnly({mode:'plan', live:'false'}, 'VR 예약 주문표 계산(드라이런)');
+$('vrReservBtn').onclick = ()=>vrRunOnly({mode:'reservations', live:'true'}, 'VR 예약 내역 조회');
+$('vrCfgSave').onclick = saveVrCfg;
+$('vrAddBtn').onclick = openVrAdd;
 
 /* ═══════════ 리포트 ═══════════ */
 /* 완료 사이클 한 건을 화면 공통 이름으로 — state.json의 옛 이름(start/end/profit/seed_amount)과
@@ -3154,8 +4040,8 @@ function renderSettings(){
           <i></i><b>${p.auto?'ON':'OFF'}</b></button>
       </div>`).join('')
       + `<div class="row" style="border-top:0"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
-         <div class="row"><span class="l">정기 실행</span><span>평일 21·22·23시 중 <b>개장 30분 전</b></span></div>
-         <div class="row"><span class="l">아침 정산</span><span>화~토 07:00 · 전날 체결</span></div>
+         <div class="row"><span class="l">정기 실행</span><span>평일 <b>${scheduleNow().auto_order}</b> · 개장 30분 전</span></div>
+         <div class="row"><span class="l">아침 정산</span><span>화~토 <b>${scheduleNow().morning_settle}</b> · 전날 체결</span></div>
          <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">스위치를 누르면 그 장부만 바뀝니다. 켜진 장부는 정기 실행이 한꺼번에 주문하고, 꺼진 장부는 건너뜁니다. 정산은 켜고 끄는 것과 상관없이 모든 장부가 돌아요.</p>`
     : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
   document.querySelectorAll('#setAutoBody [data-ao]').forEach(b=>{
@@ -3204,7 +4090,8 @@ function renderSettings(){
     `<div class="row"><span class="l">지금 상태</span><span class="set-badge ${on?'on':'off'}"><i></i>${on ? '앱을 열 때 확인' : (other ? '다른 주소에서 등록됨' : '잠금 없음')}</span></div>
      <div class="row"><span class="l">이 브라우저</span><span>${webauthnOk() ? '생체 인증 지원' : '지원 안 함'}</span></div>
      ${other ? `<div class="row"><span class="l">등록된 주소</span><span>${esc(BIO.rpId)}</span></div>` : ''}
-     <div class="row"><span class="l">한 번 더 확인</span><span>수동 주문 · 자동 주문 ON</span></div>`;
+     <div class="row"><span class="l">한 번 더 확인</span><span>수동 주문 · 자동 주문 ON · VR 예약주문</span></div>
+     <div class="row"><span class="l">저장할 때도</span><span>VR 장부·사이클·공통 설정 · 알림 시간</span></div>`;
   const bb = $('setBioBtn');
   bb.textContent = on ? '잠금 끄기 (등록 삭제)' : (other ? '이 주소에서 다시 등록' : '지문·얼굴 등록하고 켜기');
   bb.className = 'btn set-btn ' + (on ? 'line' : 'primary');
@@ -3235,6 +4122,74 @@ function renderSettings(){
     ? '홈 화면 앱으로 실행 중이에요.'
     : (deferredPrompt ? '설치하면 주소창 없이 전체 화면으로 열려요.'
                       : 'Chrome 메뉴 ⋮ → 앱 설치(또는 홈 화면에 추가)로 설치할 수 있어요.');
+
+  renderSchedule();
+}
+
+/* ═══════════ 알림 · 주문 시간 (v4/state.json · schedule) ═══════════
+   시각은 KST 'HH:MM'. 저장된 값을 예약 실행(scheduled-actions)이 읽어 쓴다. */
+const SCHED_DEFAULT = {rp_alert_1:'18:00', rp_alert_2:'22:00', auto_order:'23:00', morning_settle:'07:00'};
+const SCHED_FIELDS = [
+  ['rp_alert_1','외화RP 매도 확인 1차','기본 18:00 · 보유 외화RP 매도 확인 알림'],
+  ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인'],
+  ['auto_order','정기 자동 주문','기본 23:00 · 서머타임에는 22:00 (개장 30분 전)'],
+  ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
+];
+function schedValid(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||'')); }
+function scheduleNow(){
+  const src = (STATE && STATE.schedule) || ((DATA && DATA.v4 && DATA.v4.schedule) || {});
+  const out = {};
+  Object.keys(SCHED_DEFAULT).forEach(k=>{
+    out[k] = schedValid(src[k]) ? String(src[k]) : SCHED_DEFAULT[k];
+  });
+  return out;
+}
+/* state.json의 schedule만 바꾼다 — 다른 값은 건드리지 않는다. */
+function applySchedule(st, times){
+  const clean = {};
+  Object.keys(SCHED_DEFAULT).forEach(k=>{
+    clean[k] = schedValid((times||{})[k]) ? String(times[k]) : SCHED_DEFAULT[k];
+  });
+  st.schedule = Object.assign({}, (st.schedule && typeof st.schedule === 'object') ? st.schedule : {}, clean);
+  st.schedule_changed_at = kstIso();
+  st.schedule_changed_by = 'firegate-pwa';
+  return st;
+}
+function renderSchedule(){
+  const body = $('setSchedBody');
+  if(!body) return;
+  const s = scheduleNow();
+  const live = (MODE === 'live' && !!TOKEN);
+  body.innerHTML = SCHED_FIELDS.map(([k,label,note])=>`<div class="sched-row">
+      <span class="sched-l"><b>${label}</b><span class="small">${note}</span></span>
+      <input type="time" class="sched-t" id="sched_${k}" value="${s[k]}" step="60" aria-label="${label}" ${live?'':'disabled'}>
+    </div>`).join('')
+    + `<p class="hint" style="font-size:12px;margin:10px 0 0">한국 시간(KST) 기준이에요. ${(STATE && STATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(STATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</p>`;
+  const pill = $('setSchedPill');
+  if(pill){
+    pill.className = 'pill' + ((STATE && STATE.schedule) ? ' green' : '');
+    pill.textContent = (STATE && STATE.schedule) ? '저장됨' : '기본값';
+  }
+  if($('setSchedSave')) $('setSchedSave').disabled = !live;
+  if($('setSchedReset')) $('setSchedReset').disabled = !live;
+}
+async function saveSchedule(times){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  if(bioOn() && !(await bioGuard())) return;
+  try{
+    const st = await ghWriteJson('v4/state.json', (s)=>applySchedule(s, times), 'v4: 알림·주문 시간 변경 (FireGate PWA)');
+    STATE = st;
+    renderSettings();
+    toast('알림·주문 시간을 저장했어요 — 예약 실행이 다음 차례부터 새 시각을 씁니다.');
+  }catch(err){
+    const code = (err && err.message) || 'ERR';
+    toast({
+      TOKEN401:'토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
+      FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
+      NOFILE:'저장소에서 v4/state.json을 찾지 못했어요.'
+    }[code] || ('시간을 저장하지 못했어요 (' + code + ').'));
+  }
 }
 
 function disconnectApp(){
@@ -3259,6 +4214,17 @@ function openDisconnectModal(){
 }
 
 $('setAutoBtn').onclick = ()=>openAutoModal(((DATA.v4 && DATA.v4.portfolio) || {}).id);
+$('setSchedSave').onclick = ()=>{
+  const times = {};
+  SCHED_FIELDS.forEach(([k])=>{ const el = $('sched_' + k); times[k] = el ? el.value : ''; });
+  const bad = Object.keys(times).filter(k=>!schedValid(times[k]));
+  if(bad.length){ toast('시각을 HH:MM 형식으로 넣어 주세요.'); return; }
+  saveSchedule(times);
+};
+$('setSchedReset').onclick = ()=>{
+  SCHED_FIELDS.forEach(([k])=>{ const el = $('sched_' + k); if(el) el.value = SCHED_DEFAULT[k]; });
+  toast('기본값을 채웠어요. 저장을 눌러 적용하세요.');
+};
 $('setBioBtn').onclick = ()=>openBioModal();
 $('setLockNow').onclick = ()=>lockNow();
 $('setTokenBtn').onclick = ()=>openGate(null);
@@ -3310,7 +4276,7 @@ function bootData(){
   let mode = null;
   try{ mode = localStorage.getItem(LS_MODE); }catch(e){}
   const params = new URLSearchParams(location.search);
-  if(params.get('connect')==='1'){ MODE = TOKEN?'live':'none'; openGate(null); setChip('', TOKEN?'연결됨':'미연결'); restoreRun(); return; }
+  if(params.get('connect')==='1'){ MODE = TOKEN?'live':'none'; openGate(null); setChip('', TOKEN?'연결됨':'미연결'); restoreRuns(); return; }
   if(TOKEN){
     MODE='live';
     loadLive();
@@ -3321,8 +4287,9 @@ function bootData(){
   }
   const h = (location.hash||'').replace('#','');
   if(TITLES[h]) showTab(h);
-  restoreRun();
+  restoreRuns();
 }
+function restoreRuns(){ restoreRun(RUNNERS.v4); restoreRun(RUNNERS.vr); }
 if('serviceWorker' in navigator && location.protocol==='https:'){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
 }
