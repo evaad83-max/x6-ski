@@ -298,6 +298,11 @@
     .hdr-brand{display:none}
     .hdr{justify-content:flex-end}
   }
+  @media (max-width:380px){
+    .auto-banner{flex-wrap:wrap;row-gap:10px}
+    .auto-banner > span:nth-child(2){flex:1 1 auto;min-width:0}
+    .auto-banner .sw{margin-left:auto}
+  }
   @media (max-width:420px){
     main{padding:12px 10px 88px}
     .card{padding:15px 13px;border-radius:16px}
@@ -804,11 +809,17 @@ $('sampleBtn').onclick = () => {
 /* ───────── 탭 ───────── */
 const TITLES = {v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트'};
 function showTab(t){
+  if(!TITLES[t]) t = 'v4';
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.id==='tab-'+t));
   document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   $('title').textContent = TITLES[t] || '';
+  try{ history.replaceState(null, '', '#' + t); }catch(e){}
   window.scrollTo({top:0, behavior:'smooth'});
 }
+window.addEventListener('hashchange', ()=>{
+  const h = (location.hash||'').replace('#','');
+  if(TITLES[h]) showTab(h);
+});
 document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 /* ───────── 데이터 기준 안내 ───────── */
@@ -822,7 +833,7 @@ function renderMeta(){
   $('updatedSide').textContent = gen ? stamp(gen) : (STATE && STATE.updated_at ? stamp(STATE.updated_at) : '—');
   $('stampLine1').textContent = gen ? ('계획 기준 ' + stamp(gen)) : (STATE && STATE.updated_at ? ('장부 기준 ' + stamp(STATE.updated_at)) : '—');
   $('stampLine2').textContent = rate() ? ('USD/KRW ' + num(rate(),0) + ' 참고') : '';
-  $('footnote').textContent = '데이터: v4/state.json · vr/state.json · web/data.json — ' + (gen || (STATE && STATE.updated_at) || '—');
+  $('footnote').textContent = '데이터: v4/state.json · vr/state.json · web/index.html 스냅샷 — ' + (gen || (STATE && STATE.updated_at) || '—');
 
   const notes = [];
   if(MODE==='sample') notes.push('🧪 <b>미리보기(샘플 데이터)</b>입니다. 실제 장부가 아닙니다. ⚙에서 연결하세요.');
@@ -846,8 +857,8 @@ function renderV4(){
   banner.className = 'auto-banner ' + (autoOn ? 'on' : 'off');
   $('autoTitle').textContent = autoOn ? '자동 주문 ON — 정기 실행이 오늘 주문을 냅니다'
                                       : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다';
-  $('autoSub').textContent = (autoOn ? '평일 21·22·23시(KST) 중 뉴욕 개장 30분 전에만 주문해요.'
-                                     : '수동 --force 주문과 정산은 그대로 동작해요.')
+  $('autoSub').textContent = (autoOn ? '평일 21·22·23시 중 개장 30분 전에만 주문해요.'
+                                     : '수동 주문·정산은 그대로 동작해요.')
     + ' · 눌러서 ' + (autoOn?'끄기':'켜기')
     + (v.auto_order_changed_at ? ' · 마지막 변경 ' + stamp(v.auto_order_changed_at)
         + (v.auto_order_changed_by ? ' (' + v.auto_order_changed_by + ')' : '') : '');
@@ -1293,6 +1304,8 @@ function boot(){
   }else{
     MODE='none'; openGate(null); setChip('','미연결');
   }
+  const h = (location.hash||'').replace('#','');
+  if(TITLES[h]) showTab(h);
 }
 if('serviceWorker' in navigator && location.protocol==='https:'){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
