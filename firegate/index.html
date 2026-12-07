@@ -1759,8 +1759,23 @@ function money(v,d=2){
   return usd(v,d);
 }
 function pct(v,d=2){const n=Number(v||0);return (n>0?'+':'')+n.toFixed(d)+'%';}
-function md(s){return s? String(s).slice(5,7)+'.'+String(s).slice(8,10) : '—';}
-function dot(s){return s? String(s).replaceAll('-','.') : '—';}
+function normYmd(s){
+  const m = String(s||'').replace(/\D/g,'');
+  return m.length >= 8 ? m.slice(0,4)+'-'+m.slice(4,6)+'-'+m.slice(6,8) : String(s||'');
+}
+function kstNextDay(s){
+  const ymd = normYmd(s);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if(!m) return ymd;
+  const d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3]) + 86400000);
+  return d.toISOString().slice(0,10);
+}
+function md(s){
+  const m = String(s||'').replace(/\D/g,'');
+  if(m.length >= 8) return m.slice(4,6)+'.'+m.slice(6,8);
+  return s ? String(s).slice(5,7)+'.'+String(s).slice(8,10) : '—';
+}
+function dot(s){const y = normYmd(s); return y? y.replaceAll('-','.') : '—';}
 function stamp(s){return s? String(s).replace('T',' ').slice(0,16) : '—';}
 
 /* ───────── 토스트 ───────── */
@@ -2631,10 +2646,12 @@ function v4TradeRows(){
     // 다른 포트폴리오의 정산(pf)과, 백필한 구간(이미 위에 있는 날짜)은 건너뛴다
     if(e.pf && cur && e.pf !== cur) return;
     if(!e.pf && otherPf) return;
-    if(lastD && String(e.date||'') <= lastD) return;
-    e.trades.slice().reverse().forEach(t=>rows.push(Object.assign({date:e.date, session:e.date}, t)));
+    const sess = normYmd(e.date);
+    if(lastD && sess <= lastD) return;
+    const kstDate = e.kst_date ? normYmd(e.kst_date) : kstNextDay(sess);
+    e.trades.slice().reverse().forEach(t=>rows.push(Object.assign({date:kstDate, session:sess}, t)));
   });
-  rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  rows.sort((a,b)=>normYmd(b.date).localeCompare(normYmd(a.date)));
   return rows;
 }
 
