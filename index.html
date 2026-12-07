@@ -2556,6 +2556,7 @@
     if (key === recBasisKey) return;
     recBasisKey = key;
     Object.keys(weekendHoursCache).forEach(k => { delete weekendHoursCache[k]; });
+    Object.keys(weekHoursCache).forEach(k => { delete weekHoursCache[k]; });
     const btn = document.getElementById('refreshBtn');
     if (btn) { try { btn.click(); } catch (_) {} }
     renderRecommendations();
@@ -3447,6 +3448,9 @@
     try {
       const json = await loadAllWeather(true);
       lastWeatherData = (json && json.resorts) || {};
+      /* 월~일 비교표도 새 예보로 다시 받는다 */
+      Object.keys(weekHoursCache).forEach(k => { delete weekHoursCache[k]; });
+      if (document.getElementById('cmpView').classList.contains('active')) loadCompareWeather();
       renderWeatherPanel();
     } catch {}
     finally { btn.disabled = false; btn.textContent = '🔄'; }
