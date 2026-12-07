@@ -2286,7 +2286,9 @@
 
   function recWeekendStats(rk, days) {
     const st = recSlopeStats(rk);
-    let score = st.openCount * 2 + st.openLevels.length * 2 + (REC_ALT_BONUS[rk] || 0);
+    /* 오픈 면수·난이도 폭이 기본 점수 — 예보(아래 날씨 가감)가 아무리 좋아도 1~2면짜리 리조트가
+       여러 면이 열린 곳을 앞서지 않도록 구조 점수에 무게를 크게 둔다. */
+    let score = st.openCount * 3.5 + st.openLevels.length * 2.5 + (REC_ALT_BONUS[rk] || 0);
     let maxHigh = null, minLow = null, liquid = 0, snowDays = 0, dryDays = 0, windMax = 0, warm = 0, has = false;
     (days || []).forEach(d => {
       if (!d) return;
