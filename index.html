@@ -2257,7 +2257,8 @@
   function recRangeLabelLong(days) {
     if (!days || days.length < 3) return '';
     const a = days[0], b = days[2];
-    return `${a.mm}/${a.dd}(금)~${b.dd}(일)`;
+    const endTxt = a.mm === b.mm ? `${b.dd}(일)` : `${b.mm}/${b.dd}(일)`;
+    return `${a.mm}/${a.dd}(금)~${endTxt}`;
   }
 
   function recCondKind(cond) {
