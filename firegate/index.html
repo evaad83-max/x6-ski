@@ -367,6 +367,21 @@
   .set-badge i{width:8px;height:8px;border-radius:50%;background:#c3c7d0;display:inline-block;flex:none}
   .set-badge.on i{background:var(--green);box-shadow:0 0 0 3px rgba(23,138,91,.14)}
   .set-badge.off i{background:#d99b28}
+  /* 장부별 자동 주문 스위치 */
+  .ao-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed #eceef3}
+  .ao-row:first-of-type{border-top:0}
+  .ao-l{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px}
+  .ao-l b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ao-l .small{font-size:11.5px;color:var(--muted)}
+  .ao-sw{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#f4f6f9;
+    border-radius:999px;padding:5px 12px 5px 6px;font:inherit;font-size:12px;font-weight:900;letter-spacing:.06em;
+    color:#8a5a00;cursor:pointer;font-variant-numeric:tabular-nums}
+  .ao-sw i{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #e2e5ec;display:inline-block;position:relative;
+    box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  .ao-sw i::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#d99b28}
+  .ao-sw.on{background:var(--green-soft);border-color:#bfe3cf;color:var(--green)}
+  .ao-sw.on i::after{background:var(--green)}
+  .ao-sw:disabled{opacity:.55;cursor:default}
   .set-btn{margin-top:14px}
   .set-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .set-btn-row .btn{padding:12px 8px;font-size:13px;line-height:1.35}
@@ -789,6 +804,11 @@ const LS_CACHE = 'fg_cache_v1';
 const LS_MODE  = 'fg_mode_v1';
 
 const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":232,"A":39.249451,"R":24800.0,"T":9.0,"rev":false,"recent":[37.76,38.12,38.33,38.66,39.18],"P":39.18,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.68548800000001,"limit_price":47.42832,"per":1666.67,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":9105.87,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.43,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9955.92},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.69,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2986.99},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.68,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":555.08},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.52,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":632.6},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1439.23,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"firegate-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0},"settle_history":[{"date":"2026-11-24","kind":"general","close":43.1,"round_closed":null,"before":{"H":200.0,"A":39.09},"after":{"H":120.0,"A":39.09},"trades":[{"side":"sell","qty":80,"price":43.1,"fee":1.52,"role":"limit_sell","h_before":200.0,"h_after":120.0,"avg_before":39.09,"avg_after":39.09}],"pf":"soxl30"},{"date":"2026-12-05","kind":"general","close":40.2,"round_closed":null,"before":{"H":120.0,"A":39.09},"after":{"H":280.0,"A":39.5236},"trades":[{"side":"buy","qty":80,"price":39.5,"fee":1.39,"role":"star_buy","h_before":120.0,"h_after":200.0,"avg_before":39.09,"avg_after":39.254},{"side":"buy","qty":80,"price":40.2,"fee":1.41,"role":"avg_buy","h_before":200.0,"h_after":280.0,"avg_before":39.254,"avg_after":39.5236}],"pf":"soxl30"}],"trade_log":{"symbol":"SOXL","currency":"USD","source":"샘플(합성 데이터)","prices":"샘플(합성 데이터)","count":15,"range":["2026-10-01","2026-11-11"],"note":"미리보기용 합성 체결·종가입니다. 실제 장부가 아닙니다.","book_end":{"H":232,"A":39.25},"trades":[{"d":"2026-10-01","s":"2026-10-01","side":"buy","qty":14,"price":38.27,"avg_before":0.0,"avg_after":38.27,"h_before":0,"h_after":14},{"d":"2026-10-05","s":"2026-10-05","side":"buy","qty":18,"price":39.84,"avg_before":38.27,"avg_after":39.15,"h_before":14,"h_after":32},{"d":"2026-10-07","s":"2026-10-07","side":"buy","qty":20,"price":39.65,"avg_before":39.15,"avg_after":39.34,"h_before":32,"h_after":52},{"d":"2026-10-09","s":"2026-10-09","side":"buy","qty":22,"price":39.03,"avg_before":39.34,"avg_after":39.25,"h_before":52,"h_after":74},{"d":"2026-10-13","s":"2026-10-13","side":"buy","qty":24,"price":39.54,"avg_before":39.25,"avg_after":39.32,"h_before":74,"h_after":98},{"d":"2026-10-15","s":"2026-10-15","side":"buy","qty":26,"price":39.11,"avg_before":39.32,"avg_after":39.28,"h_before":98,"h_after":124},{"d":"2026-10-19","s":"2026-10-19","side":"buy","qty":28,"price":38.05,"avg_before":39.28,"avg_after":39.05,"h_before":124,"h_after":152},{"d":"2026-10-21","s":"2026-10-21","side":"buy","qty":30,"price":39.62,"avg_before":39.05,"avg_after":39.14,"h_before":152,"h_after":182},{"d":"2026-10-26","s":"2026-10-26","side":"buy","qty":32,"price":40.8,"avg_before":39.14,"avg_after":39.39,"h_before":182,"h_after":214},{"d":"2026-10-28","s":"2026-10-28","side":"sell","qty":30,"price":40.74,"avg_before":39.39,"avg_after":39.39,"h_before":214,"h_after":184},{"d":"2026-10-29","s":"2026-10-29","side":"buy","qty":34,"price":40.7,"avg_before":39.39,"avg_after":39.6,"h_before":184,"h_after":218},{"d":"2026-11-02","s":"2026-11-02","side":"sell","qty":30,"price":39.76,"avg_before":39.6,"avg_after":39.6,"h_before":218,"h_after":188},{"d":"2026-11-03","s":"2026-11-03","side":"buy","qty":36,"price":39.01,"avg_before":39.6,"avg_after":39.5,"h_before":188,"h_after":224},{"d":"2026-11-05","s":"2026-11-05","side":"buy","qty":38,"price":37.76,"avg_before":39.5,"avg_after":39.25,"h_before":224,"h_after":262},{"d":"2026-11-09","s":"2026-11-09","side":"sell","qty":30,"price":38.33,"avg_before":39.25,"avg_after":39.25,"h_before":262,"h_after":232}],"series":[{"d":"2026-10-01","c":38.27,"a":38.27,"h":14},{"d":"2026-10-02","c":38.71,"a":38.27,"h":14},{"d":"2026-10-05","c":39.84,"a":39.15,"h":32},{"d":"2026-10-06","c":39.68,"a":39.15,"h":32},{"d":"2026-10-07","c":39.65,"a":39.34,"h":52},{"d":"2026-10-08","c":39.8,"a":39.34,"h":52},{"d":"2026-10-09","c":39.03,"a":39.25,"h":74},{"d":"2026-10-12","c":39.17,"a":39.25,"h":74},{"d":"2026-10-13","c":39.54,"a":39.32,"h":98},{"d":"2026-10-14","c":40.17,"a":39.32,"h":98},{"d":"2026-10-15","c":39.11,"a":39.28,"h":124},{"d":"2026-10-16","c":38.77,"a":39.28,"h":124},{"d":"2026-10-19","c":38.05,"a":39.05,"h":152},{"d":"2026-10-20","c":39.09,"a":39.05,"h":152},{"d":"2026-10-21","c":39.62,"a":39.14,"h":182},{"d":"2026-10-22","c":38.58,"a":39.14,"h":182},{"d":"2026-10-23","c":39.87,"a":39.14,"h":182},{"d":"2026-10-26","c":40.8,"a":39.39,"h":214},{"d":"2026-10-27","c":40.81,"a":39.39,"h":214},{"d":"2026-10-28","c":40.74,"a":39.39,"h":184},{"d":"2026-10-29","c":40.7,"a":39.6,"h":218},{"d":"2026-10-30","c":41.13,"a":39.6,"h":218},{"d":"2026-11-02","c":39.76,"a":39.6,"h":188},{"d":"2026-11-03","c":39.01,"a":39.5,"h":224},{"d":"2026-11-04","c":38.56,"a":39.5,"h":224},{"d":"2026-11-05","c":37.76,"a":39.25,"h":262},{"d":"2026-11-06","c":38.12,"a":39.25,"h":262},{"d":"2026-11-09","c":38.33,"a":39.25,"h":232},{"d":"2026-11-10","c":38.66,"a":39.25,"h":232},{"d":"2026-11-11","c":39.18,"a":39.25,"h":232}],"pid":"soxl30"},"portfolios":[{"id":"soxl30","name":"SOXL","symbol":"SOXL","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"H":232,"A":39.25,"R":24800.0,"T":9.0,"rev":false,"P":39.18,"created_at":"2026-10-01T22:00:00+09:00","active":true},{"id":"tqqq20","name":"TQQQ 20분할","symbol":"TQQQ","tag":"#tqqq20","version":"4.0","S":20,"tau":0.15,"fee":0.00044,"capital":20000.0,"H":12.0,"A":61.2,"R":11600.0,"T":3.0,"rev":false,"P":58.4,"created_at":"2026-11-10T22:00:00+09:00","active":false}]},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":51.5,"invest":1648.0,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4,"trades":[{"id":"s1","date":"2026-11-18","at":"2026-11-18T22:10:00+09:00","side":"buy","qty":5,"price":48.0,"fee":0.11,"note":""},{"id":"s2","date":"2026-11-27","at":"2026-11-27T22:05:00+09:00","side":"buy","qty":7,"price":44.0,"fee":0.14,"note":""}],"base":{"kind":"manual","day":"2026-11-10","V":1720.0,"pool":120.0,"H":20.0,"A":55.0,"fb":0.0}},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.67,"invest":925.05,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8,"trades":[{"id":"s3","date":"2026-12-01","at":"2026-12-01T22:02:00+09:00","side":"buy","qty":5,"price":57.0,"fee":0.13,"note":""}],"base":{"kind":"manual","day":"2026-11-20","V":790.0,"pool":60.0,"H":10.0,"A":64.0,"fb":0.0}}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
+/* 미리보기: 장부별 자동 주문 스위치가 다른 모습을 보여 준다 */
+if(SAMPLE.v4 && Array.isArray(SAMPLE.v4.portfolios)){
+  SAMPLE.v4.portfolios.forEach((p,i)=>{ if(typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = (i === 1); });
+  SAMPLE.v4.auto_order_enabled = !!((SAMPLE.v4.portfolio||{}).auto_order_enabled);
+}
 
 let TOKEN = '';
 let DATA = null;          // 화면 데이터 (data.json 스냅샷 + state.json 보정)
@@ -1002,9 +1022,6 @@ function buildFallback(state, vr){
 function mergeState(){
   if(!DATA || !STATE) return;
   DATA.v4 = DATA.v4 || {};
-  DATA.v4.auto_order_enabled = !!STATE.auto_order_enabled;
-  DATA.v4.auto_order_changed_at = STATE.auto_order_changed_at || null;
-  DATA.v4.auto_order_changed_by = STATE.auto_order_changed_by || null;
   DATA.v4.last_order = (STATE.orders||{}).last_order_date || null;
   DATA.v4.last_settle = (STATE.settle||{}).last_settle_date || null;
   if((STATE.report||{}).usdkrw) DATA.usdkrw = STATE.report.usdkrw;
@@ -1015,13 +1032,32 @@ function mergeState(){
     // 장부는 state.json이 정본 — 전환·생성 직후에도 화면이 바로 새 장부를 보여 준다.
     const prevId = (DATA.v4.portfolio || {}).id;
     if(prevId && prevId !== STATE.portfolio.id){
-      DATA.v4.plan = null;      // 다른 포트폴리오의 주문표를 그대로 보여 주면 안 된다
-      DATA.v4.dash = null;
-      DATA.v4.trade_log = null;        // 거래 내역·그래프도 그 장부의 것이라 같이 비운다
+      const e = dataPfEntry(STATE.portfolio.id);
+      DATA.v4.plan = (e && e.plan) || null;      // 다른 포트폴리오의 주문표를 그대로 보여 주면 안 된다
+      DATA.v4.dash = (e && e.dash) || null;
+      DATA.v4.trade_log = (e && e.trade_log) || null;   // 거래 내역·그래프도 그 장부의 것
       DATA.v4.settle_history = [];
+      DATA.v4.planPending = !(e && e.plan);
     }
     DATA.v4.portfolio = STATE.portfolio;
   }else if(!DATA.v4.portfolio && STATE.portfolio) DATA.v4.portfolio = STATE.portfolio;
+  /* 자동 주문 배너 = 지금 선택된 포트폴리오의 스위치(장부별). 최상위 값은 옛 호환용 합계. */
+  DATA.v4.auto_order_enabled = !!(DATA.v4.portfolio || {}).auto_order_enabled;
+  DATA.v4.auto_order_any = !!(STATE.auto_order_enabled);
+  DATA.v4.auto_order_changed_at = STATE.auto_order_changed_at || null;
+  DATA.v4.auto_order_changed_by = STATE.auto_order_changed_by || null;
+}
+
+/* data.json(빌드 스냅샷)의 장부별 항목 — dash·plan·trade_log가 장부마다 들어 있다 */
+function dataPfEntry(id){
+  const list = (DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios)) ? DATA.v4.portfolios : [];
+  return list.find(p=>p && p.id === id) || null;
+}
+function statePfList(){
+  return (STATE && Array.isArray(STATE.portfolios)) ? STATE.portfolios.filter(p=>p && p.id) : [];
+}
+function statePf(id){
+  return statePfList().find(p=>p && p.id === id) || null;
 }
 
 /* ───────── 연결 화면 ───────── */
@@ -1148,20 +1184,24 @@ function localDash(pf){
           used_pct:cap ? Math.max(0, cap - R)/cap*100 : 0};
 }
 
-/* 지금 쓸 수 있는 포트폴리오 목록 — state.json의 portfolios가 정본, 없으면 스냅샷 */
+/* 지금 쓸 수 있는 포트폴리오 목록 — state.json의 portfolios가 정본, 없으면 스냅샷.
+   auto(자동 주문)는 장부별 값, dash·plan·trade_log는 data.json 스냅샷에서 가져온다. */
 function pfList(){
   if(STATE && Array.isArray(STATE.portfolios) && STATE.portfolios.length){
     const cur = ((STATE.portfolio || {}).id) || '';
     return STATE.portfolios.filter(p=>p && p.id).map(p=>{
       const b = p.book || {};
+      const e = dataPfEntry(p.id) || {};
       return {id:p.id, name:p.name || p.alias || p.symbol || p.id, symbol:p.symbol, tag:p.tag,
               S:p.S, capital:p.capital, H:b.H, A:b.A, R:b.R, T:b.T, rev:b.rev, P:b.P,
+              auto: !!p.auto_order_enabled,
+              dash: e.dash || null, plan: e.plan || null, trade_log: e.trade_log || null,
               active:p.id === cur};
     });
   }
   const fromData = (DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios)) ? DATA.v4.portfolios : [];
   const cur2 = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id;
-  return fromData.map(p=>Object.assign({}, p, {active: p.active || p.id === cur2}));
+  return fromData.map(p=>Object.assign({}, p, {auto: !!p.auto_order_enabled, active: p.active || p.id === cur2}));
 }
 
 function renderPfChips(){
@@ -1218,11 +1258,14 @@ async function pfDoSwitch(id){
 function applyPortfolio(pf){
   if(!DATA) DATA = {};
   DATA.v4 = DATA.v4 || {};
+  const e = dataPfEntry(pf.id) || {};
   DATA.v4.portfolio = pf;
-  DATA.v4.dash = localDash(pf);
-  DATA.v4.plan = null;
-  DATA.v4.planPending = true;      // 새 장부의 주문표는 다음 실행에서 만들어진다
-  DATA.v4.current_round = {start:null, buy_amount:0, sell_amount:0};
+  DATA.v4.dash = (e && e.dash) || localDash(pf);
+  DATA.v4.plan = (e && e.plan) || null;
+  DATA.v4.planPending = !(e && e.plan);   // 스냅샷에도 주문표가 없으면 다음 실행에서 만들어진다
+  DATA.v4.trade_log = (e && e.trade_log) || null;
+  DATA.v4.auto_order_enabled = !!pf.auto_order_enabled;
+  DATA.v4.current_round = pf.current_round || {start:null, buy_amount:0, sell_amount:0};
   if(Array.isArray(DATA.v4.portfolios)) DATA.v4.portfolios.forEach(p=>{ if(p) p.active = (p.id === pf.id); });
   tradeLimit = TRADE_PAGE;
   renderV4();
@@ -1252,9 +1295,15 @@ async function pfSave(newPf, message){
       const i = cat.findIndex(p=>p && p.id === cur.id);
       if(i >= 0) cat[i] = cur; else cat.push(cur);
     }
+    if(!('auto_order_enabled' in newPf)) newPf.auto_order_enabled = false;
     if(!cat.some(p=>p && p.id === newPf.id)) cat.push(newPf);
     st.portfolios = cat;
     st.portfolio = newPf;
+    /* 장부별 스위치: 활성 장부 값을 목록에도 맞추고, 최상위는 "하나라도 켜짐" 합계로 둔다 */
+    const act = cat.find(p=>p && p.id === newPf.id);
+    if(act) act.auto_order_enabled = !!newPf.auto_order_enabled;
+    cat.forEach(p=>{ if(p && p.id && typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
+    st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);
     st.updated_at = kstIso();
     st.updated_by = 'firegate-pwa';
     return st;
@@ -1286,12 +1335,14 @@ function renderV4(){
   const book = pf.book || {};
   const d = v.dash || localDash(pf);
   const autoOn = !!v.auto_order_enabled;
+  const pfName = (pf.name || pf.symbol || pf.id || '이 장부');
+  const pfLabel = pfName + (pf.id ? ' (#' + pf.id + ')' : '');
   const banner = $('autoBanner');
   banner.className = 'auto-banner ' + (autoOn ? 'on' : 'off');
-  $('autoTitle').textContent = autoOn ? '자동 주문 ON — 정기 실행이 오늘 주문을 냅니다'
-                                      : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다';
-  $('autoSub').textContent = (autoOn ? '평일 21·22·23시 중 개장 30분 전에만 주문해요.'
-                                     : '수동 주문·정산은 그대로 동작해요.')
+  $('autoTitle').textContent = autoOn ? ('자동 주문 ON — ' + pfLabel + ' 정기 실행이 주문합니다')
+                                      : ('자동 주문 OFF — ' + pfLabel + ' 주문을 내지 않습니다');
+  $('autoSub').textContent = (autoOn ? '이 장부만 켜집니다 · 개장 30분 전에만 주문해요.'
+                                     : '이 장부만 꺼집니다 · 수동 주문·정산은 그대로 동작해요.')
     + ' · 눌러서 ' + (autoOn?'끄기':'켜기');
   $('autoSw').textContent = autoOn ? 'ON' : 'OFF';
 
@@ -1382,12 +1433,13 @@ function renderV4(){
       + orders.map(o=>`<tr><td>${o.side==='buy'?'<span style="color:var(--red);font-weight:700">매수</span>':'<span style="color:#2f74dd;font-weight:700">매도</span>'}</td>
         <td>${esc(o.role_ko||o.role)}</td><td>${o.price==null?'MOC':usd(o.price)}</td><td>${num(o.qty,0)}주</td><td>${usd(o.cash)}</td></tr>`).join('')
       + '</tbody></table></div>'
-      + `<p class="hint">매수 합계 ${usd(v.cash_required)} · 주문구분 LOC=34, 지정가=00, MOC=33</p>`;
+      + `<p class="hint">${ladders.length ? '매수 합계 (최대 주문 증거금) ' + usd(v.cash_required) : '매수 합계 ' + usd(v.cash_required)}${ladders.length ? ' — 폭락 대비 사다리 ' + ladders.length + '건 포함' : ''} · 주문구분 LOC=34, 지정가=00, MOC=33</p>`;
   }
   $('v4plan').innerHTML = planHtml;
 
   $('v4auto').innerHTML = `
-    <div class="row"><span class="l">자동 주문 스위치</span><span>${autoOn?'<b style="color:var(--green)">ON</b> — 정기 실행이 주문함':'<b style="color:#8a5a00">OFF</b> — 정기 실행 중지'}</span></div>
+    <div class="row"><span class="l">이 장부(${esc(pfLabel)})</span><span>${autoOn?'<b style="color:var(--green)">ON</b> — 정기 실행이 주문함':'<b style="color:#8a5a00">OFF</b> — 정기 실행 중지'}</span></div>
+    <div class="row"><span class="l">전체 장부</span><span>${pfList().filter(p=>p.auto).length} / ${pfList().length}개 ON — 켜진 장부를 함께 주문합니다</span></div>
     <div class="row"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at?esc(stamp(v.auto_order_changed_at)):'—'}${v.auto_order_changed_by?' ('+esc(v.auto_order_changed_by)+')':''}</span></div>
     <div class="row"><span class="l">정기 실행 시간</span><span>평일 21·22·23시(KST) 중 <b>뉴욕 개장 30분 전</b>에만</span></div>
     <div class="row"><span class="l">아침 정산</span><span>화~토 07:00(KST) · 전날 체결로 장부 갱신</span></div>
@@ -1907,6 +1959,7 @@ function wizBuild(){
   const tag = rawTag ? (rawTag.charAt(0) === '#' ? rawTag : '#' + rawTag) : wizDefTag();
   return {id:id, name:name, alias:name, symbol:symbol, exchange:'AMEX', tag:tag, version:'4.0',
           S:S, tau:tauR, fee:feeR, capital:seed,
+          auto_order_enabled:false,      // 새 장부는 자동 주문 OFF로 시작한다
           book:{H:H, A:A, R:R, T:T, rev:false, recent:[], P:P, rounds:0, cap:seed, cap_total:seed},
           baseline:{H:0, A:0, R:seed, T:0, rev:false, recent:[], P:null, d:kstIso().slice(0, 10)},
           created_at:kstIso()};
@@ -1922,10 +1975,10 @@ async function wizCreate(){
 
   if(MODE === 'sample'){
     DATA.v4 = DATA.v4 || {};
-    DATA.v4.portfolios = (DATA.v4.portfolios || []).concat([{
+      DATA.v4.portfolios = (DATA.v4.portfolios || []).concat([{
       id:pf.id, name:pf.name, symbol:pf.symbol, tag:pf.tag, S:pf.S, tau:pf.tau, fee:pf.fee,
       capital:pf.capital, H:pf.book.H, A:pf.book.A, R:pf.book.R, T:pf.book.T, rev:pf.book.rev,
-      P:pf.book.P, created_at:pf.created_at, active:true}]);
+      P:pf.book.P, auto_order_enabled:false, created_at:pf.created_at, active:true}]);
     applyPortfolio(pf);
     wizClose();
     toast('미리보기 모드 — 이 화면에서만 만들었어요(저장 안 됨).');
@@ -1981,7 +2034,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'firegate-shell-v5';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'firegate-shell-v6';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const WF_FILE = 'v4-manual.yml';
 const DISPATCH_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + WF_FILE + '/dispatches';
@@ -2312,9 +2365,10 @@ function openManualOrder(){
   card.innerHTML = `
     <h3>지금 수동 주문을 넣을까요?</h3>
     <p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. 내용을 확인해 주세요.</p>
+    <div class="kv"><span>장부</span><b>${esc((pf.name || pf.symbol || '—') + (pf.id ? ' (#' + pf.id + ')' : ''))}</b></div>
     <div class="kv"><span>종목</span><b>${esc(pf.symbol || '—')} · ${esc(kindKo)}</b></div>
     <div class="kv"><span>기준가</span><b>${usd((plan && plan.close_ref) || (pf.book && pf.book.P))}</b></div>
-    <div class="kv"><span>매수 합계</span><b>${usd(buyTotal)}</b>${ladders.length ? ' <span class="muted small">(사다리 '+ladders.length+'건 포함)</span>' : ''}</div>
+    <div class="kv"><span>매수 합계${ladders.length ? ' (최대 주문 증거금)' : ''}</span><b>${usd(buyTotal)}</b>${ladders.length ? ' <span class="muted small">(사다리 '+ladders.length+'건 포함)</span>' : ''}</div>
     <div class="kv"><span>매도 합계</span><b>${usd(sellTotal)}</b></div>
     <div class="kv"><span>주문 건수</span><b>매수 ${buys.length+ladders.length} · 매도 ${sells.length}</b></div>
     <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th><th>가격</th><th>수량</th><th>금액</th></tr></thead>
@@ -2333,14 +2387,16 @@ function openManualOrder(){
     if(!$('moChk').checked) return;
     closeModal();
     if(bioOn() && !(await bioGuard())) return;
-    runDispatch({mode:'order', live:'true'}, '수동 주문');
+    /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문). */
+    runDispatch({mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
   };
 }
 
 function dispatchBalance(){
   if(MODE === 'sample'){ toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
-  runDispatch({mode:'balance', live:'true'}, '잔고·주문표 새로고침');
+  const pf = ((DATA && DATA.v4 && DATA.v4.portfolio) || {});
+  runDispatch({mode:'balance', live:'true'}, '잔고·주문표 새로고침 · ' + (pf.symbol || ''));
 }
 
 async function runDispatch(inputs, label){
@@ -2436,23 +2492,28 @@ async function pollRun(){
 $('manualOrderBtn').onclick = openManualOrder;
 $('refreshAccountBtn').onclick = dispatchBalance;
 
-/* ═══════════ 자동 주문 스위치 ═══════════ */
-$('autoBanner').onclick = () => openAutoModal();
+/* ═══════════ 자동 주문 스위치 — 포트폴리오별 ═══════════ */
+$('autoBanner').onclick = () => openAutoModal(((DATA.v4 && DATA.v4.portfolio) || {}).id);
 
-function openAutoModal(){
+function openAutoModal(pid){
+  const p = pfList().find(x => x.id === pid) || null;
+  if(!p) return;
   if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
   if(MODE!=='live' || !TOKEN){ openGate(null); return; }
-  if(!DATA || !DATA.v4) return;
-  const on = !!DATA.v4.auto_order_enabled;
+  const on = !!p.auto;
   const want = !on;
+  const label = (p.name || p.symbol || p.id) + ' (#' + p.id + ')';
+  const otherOn = pfList().filter(x=>x.auto && x.id !== p.id).length;
   const card = $('modalCard');
   card.innerHTML = `
-    <h3>자동 주문을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
-    <p>${want
-      ? 'ON이면 <b>평일 정기 실행</b>이 뉴욕 개장 30분 전에 실제 주문을 냅니다. 지금 바로 주문이 나가지는 않지만, 다음 정기 실행부터 적용됩니다.'
-      : 'OFF면 정기 실행은 주문을 내지 않습니다. 수동 실행(<b>--force</b>)과 정산은 그대로 동작합니다.'}</p>
+    <h3>${esc(label)} 자동 주문을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
+    <p>자동 주문은 <b>장부마다 따로</b> 켜고 꺼요. ${want
+      ? 'ON이면 <b>평일 정기 실행</b>이 뉴욕 개장 30분 전에 이 장부의 주문을 냅니다. 지금 바로 주문이 나가지는 않지만, 다음 정기 실행부터 적용됩니다.'
+      : 'OFF면 정기 실행은 이 장부의 주문을 내지 않습니다. 수동 실행(<b>--force</b>)과 정산은 그대로 동작합니다.'}</p>
+    <div class="kv"><span>장부</span><b>${esc(label)} · ${esc(p.symbol || '—')}</b></div>
     <div class="kv"><span>지금 상태</span><b>${on?'ON':'OFF'}</b></div>
     <div class="kv"><span>바꿀 상태</span><b>${want?'ON':'OFF'}</b></div>
+    <div class="kv"><span>다른 장부</span><b>${otherOn}개 ON — 그대로 둡니다</b></div>
     <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
     ${want && bioOn() ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 바뀝니다.</p>' : ''}
     <div class="btns">
@@ -2463,15 +2524,44 @@ function openAutoModal(){
   $('mCancel').onclick = closeModal;
   $('mOk').onclick = async () => {
     if(want && bioOn() && !(await bioGuard())) return;
-    closeModal(); setAutoOrder(want);
+    closeModal(); setAutoOrder(p.id, want);
   };
 }
 
 function closeModal(){ $('modal').hidden = true; $('modalCard').className = 'modal-card'; }
 $('modal').addEventListener('click', (e)=>{ if(e.target === $('modal')) closeModal(); });
 
-async function setAutoOrder(want){
+/* state.json에 그 장부의 스위치만 바꾼다 — 다른 장부 값은 건드리지 않는다.
+   st를 고쳐 돌려주는 순수 함수(setAutoOrder가 쓰고, 검사도 이 함수를 부른다). */
+function applyAutoFlag(st, pid, want){
+  const cat = Array.isArray(st.portfolios) ? st.portfolios.slice() : [];
+  const isActive = !!(st.portfolio && st.portfolio.id === pid);
+  let rec = cat.find(p=>p && p.id === pid) || null;
+  if(!isActive && !rec) throw new Error('NOPF');
+  if(isActive){
+    st.portfolio.auto_order_enabled = !!want;
+    if(!rec){ rec = JSON.parse(JSON.stringify(st.portfolio)); cat.push(rec); }
+  }
+  if(rec) rec.auto_order_enabled = !!want;
+  cat.forEach(p=>{ if(p && p.id && typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
+  st.portfolios = cat;
+  st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);   // 옛 화면 호환 합계
+  st.auto_order_changed_at = kstIso();
+  st.auto_order_changed_by = 'firegate-pwa';
+  return st;
+}
+
+/* state.json에 그 장부의 스위치만 바꿔 쓴다 — 다른 장부 값은 건드리지 않는다. */
+async function setAutoOrder(pid, want){
   toast('저장 중…');
+  const edit = (st)=>applyAutoFlag(st, pid, want);
+  const msg = 'v4: 자동 주문 ' + (want?'ON':'OFF') + ' — ' + pid + ' (FireGate PWA)';
+  const put = (st, sha)=> fetch(API + 'v4/state.json', {
+    method:'PUT',
+    headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
+    body: JSON.stringify({message:msg, branch:BRANCH, sha:sha,
+                          content:b64enc(JSON.stringify(st, null, 2) + '\n')})
+  });
   try{
     const meta = await ghMeta('v4/state.json');
     if(!meta) throw new Error('NOSTATE');
@@ -2480,62 +2570,40 @@ async function setAutoOrder(want){
       text = b64dec(meta.content);
     }else{
       const r = await fetch(API + 'v4/state.json?ref=' + BRANCH, {headers:Object.assign(ghHeaders(),{Accept:'application/vnd.github.raw'}), cache:'no-store'});
-      text = await r.text(); sha = meta.sha;
+      text = await r.text();
     }
-    const st = JSON.parse(text);
-    st.auto_order_enabled = want;
-    st.auto_order_changed_at = kstIso();
-    st.auto_order_changed_by = 'firegate-pwa';
-    const body = {
-      message: 'v4: 자동 주문 ' + (want?'ON':'OFF') + ' (FireGate PWA)',
-      branch: BRANCH,
-      sha: sha,
-      content: b64enc(JSON.stringify(st, null, 2) + '\n')
-    };
-    let r = await fetch(API + 'v4/state.json', {
-      method:'PUT',
-      headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
-      body: JSON.stringify(body)
-    });
+    let st = edit(JSON.parse(text));
+    let r = await put(st, sha);
     if(r.status===409 || r.status===422){
-      // sha 충돌: 최신 sha로 한 번 더
+      // sha 충돌: 최신 파일을 다시 읽어 같은 장부만 바꾼다.
       const m2 = await ghMeta('v4/state.json');
       if(!m2) throw new Error('NOSTATE');
-      const st2 = JSON.parse(b64dec(m2.content));
-      st2.auto_order_enabled = want;
-      st2.auto_order_changed_at = kstIso();
-      st2.auto_order_changed_by = 'firegate-pwa';
-      body.sha = m2.sha;
-      body.content = b64enc(JSON.stringify(st2, null, 2) + '\n');
-      r = await fetch(API + 'v4/state.json', {
-        method:'PUT',
-        headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
-        body: JSON.stringify(body)
-      });
+      st = edit(JSON.parse(b64dec(m2.content)));
+      r = await put(st, m2.sha);
     }
     if(!r.ok){
       if(r.status===401) throw new Error('TOKEN401');
       if(r.status===403) throw new Error('FORBIDDEN');
       throw new Error('HTTP'+r.status);
     }
-    // 실제 반영 확인: 방금 저장한 값으로 화면 갱신
-    if(STATE){
-      STATE.auto_order_enabled = want;
-      STATE.auto_order_changed_at = st.auto_order_changed_at;
-      STATE.auto_order_changed_by = 'firegate-pwa';
+    STATE = st;
+    if(Array.isArray(DATA.v4 && DATA.v4.portfolios)){
+      DATA.v4.portfolios.forEach(p=>{ if(p && p.id === pid) p.auto_order_enabled = !!want; });
     }
     mergeState();
     saveCache();
     renderV4(); renderSettings();
-    toast(want ? '자동 주문 ON — 다음 정기 실행부터 실제 주문이 나갑니다.' : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다.');
+    toast(want ? ('자동 주문 ON — ' + pid + ' 다음 정기 실행부터 이 장부 주문이 나갑니다.')
+                : ('자동 주문 OFF — ' + pid + ' 정기 실행이 주문을 내지 않습니다.'));
   }catch(err){
     const code = (err && err.message) || 'ERR';
-    const msg = {
+    const text = {
       TOKEN401:'토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
       FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
-      NOSTATE:'저장소에서 v4/state.json을 찾지 못했어요.'
+      NOSTATE:'저장소에서 v4/state.json을 찾지 못했어요.',
+      NOPF:'이 장부를 state.json에서 찾지 못했어요. 새로고침한 뒤 다시 시도해 주세요.'
     }[code] || ('저장하지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.');
-    toast(msg);
+    toast(text);
   }
 }
 
@@ -2709,23 +2777,39 @@ function renderSettings(){
   if(!$('tab-settings')) return;
   const live = (MODE==='live' && !!TOKEN);
   const v = (DATA && DATA.v4) || {};
-  const autoOn = !!v.auto_order_enabled;
   const stateText = MODE==='live' ? (TOKEN ? '연결됨' : '오프라인 데이터')
                                  : (MODE==='sample' ? '미리보기' : '미연결');
 
-  /* 자동 주문 */
+  /* 자동 주문 — 장부별 스위치 */
+  const list = pfList();
+  const onCount = list.filter(p=>p.auto).length;
+  const curId = ((v.portfolio || {}).id) || '';
+  const curName = (v.portfolio || {}).name || (v.portfolio || {}).symbol || curId;
   const ap = $('setAutoPill');
-  ap.className = 'pill' + (MODE==='live' && autoOn ? ' green' : '');
-  ap.textContent = MODE==='live' ? (autoOn ? 'ON' : 'OFF') : (MODE==='sample' ? '샘플' : '—');
-  $('setAutoBody').innerHTML =
-    `<div class="row"><span class="l">지금 상태</span><span class="set-badge ${MODE==='live'&&autoOn?'on':'off'}"><i></i>${MODE==='live' ? (autoOn?'켜짐 — 정기 실행이 주문':'꺼짐 — 정기 실행 중지') : '장부를 먼저 연결해 주세요'}</span></div>
-     <div class="row"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
-     <div class="row"><span class="l">정기 실행</span><span>평일 21·22·23시 중 <b>개장 30분 전</b></span></div>
-     <div class="row"><span class="l">아침 정산</span><span>화~토 07:00 · 전날 체결</span></div>`;
+  ap.className = 'pill' + (MODE==='live' && onCount ? ' green' : '');
+  ap.textContent = MODE==='live' ? (list.length ? onCount + '/' + list.length + ' ON' : '—')
+                                 : (MODE==='sample' ? '샘플' : '—');
+  $('setAutoBody').innerHTML = list.length
+    ? list.map(p=>`<div class="ao-row">
+        <span class="ao-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">선택</span>' : ''}</b>
+          <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · ${num(p.H,0)}주</span></span>
+        <button type="button" class="ao-sw ${p.auto?'on':'off'}" data-ao="${esc(p.id)}" role="switch"
+          aria-checked="${p.auto?'true':'false'}" aria-label="${esc((p.name||p.id) + ' 자동 주문')}" ${live?'':'disabled'}>
+          <i></i><b>${p.auto?'ON':'OFF'}</b></button>
+      </div>`).join('')
+      + `<div class="row" style="border-top:0"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
+         <div class="row"><span class="l">정기 실행</span><span>평일 21·22·23시 중 <b>개장 30분 전</b></span></div>
+         <div class="row"><span class="l">아침 정산</span><span>화~토 07:00 · 전날 체결</span></div>
+         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">스위치를 누르면 그 장부만 바뀝니다. 켜진 장부는 정기 실행이 한꺼번에 주문하고, 꺼진 장부는 건너뜁니다. 정산은 켜고 끄는 것과 상관없이 모든 장부가 돌아요.</p>`
+    : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
+  document.querySelectorAll('#setAutoBody [data-ao]').forEach(b=>{
+    b.onclick = ()=>openAutoModal(b.dataset.ao);
+  });
   const ab = $('setAutoBtn');
-  ab.textContent = autoOn ? '자동 주문 끄기' : '자동 주문 켜기';
-  ab.className = 'btn set-btn ' + (autoOn ? 'line' : 'primary');
-  ab.disabled = !live;
+  const curAuto = !!(list.find(p=>p.id === curId) || {}).auto;
+  ab.textContent = curAuto ? ('지금 장부(' + curName + ') 자동 주문 끄기') : ('지금 장부(' + curName + ') 자동 주문 켜기');
+  ab.className = 'btn set-btn ' + (curAuto ? 'line' : 'primary');
+  ab.disabled = !live || !curId;
 
   /* 보안 · 생체 인증 */
   const on = bioOn(), other = bioElsewhere();
@@ -2790,7 +2874,7 @@ function openDisconnectModal(){
   $('dOk').onclick = ()=>{ closeModal(); disconnectApp(); };
 }
 
-$('setAutoBtn').onclick = ()=>openAutoModal();
+$('setAutoBtn').onclick = ()=>openAutoModal(((DATA.v4 && DATA.v4.portfolio) || {}).id);
 $('setBioBtn').onclick = ()=>openBioModal();
 $('setLockNow').onclick = ()=>lockNow();
 $('setTokenBtn').onclick = ()=>openGate(null);
