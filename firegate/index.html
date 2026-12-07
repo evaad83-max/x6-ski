@@ -244,6 +244,7 @@
   .legend span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#4a505c;font-weight:700}
   .legend i{width:15px;height:3px;border-radius:2px;display:inline-block;flex:none}
   .legend i.dash{height:0;border-top:2px dashed #98a0af;background:none}
+  .legend i.tgt{height:0;border-top:2px dashed #10b981;background:none}
   .chwrap{position:relative;margin-top:10px}
   .chwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
   .chwrap svg text{font-family:inherit;font-variant-numeric:tabular-nums}
@@ -252,7 +253,7 @@
     transition:opacity .12s;box-shadow:0 8px 20px rgba(0,0,0,.24);z-index:3;left:0;top:0}
   .chtip.on{opacity:1}
   .chtip .dt{font-weight:800;margin-bottom:2px}
-  .chtip .c{color:#ffc46b} .chtip .a{color:#8fb6ff}
+  .chtip .c{color:#ffc46b} .chtip .a{color:#8fb6ff} .chtip .tg{color:#6ee7b7}
   .ch-empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);
     border-radius:14px;line-height:1.6}
   .ch-hint{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0}
@@ -1832,10 +1833,16 @@ function renderV4Chart(){
   const avgs = ser.filter(p=>p.a!=null).map(p=>p.a);
   const tau = Number(pf.tau || 0);
   const revLine = (bk.rev && Number(bk.A)) ? Number(bk.A) * (1 - tau) : null;
+  /* 목표 수익률선 — 그날 평단 × (1 + 목표%) */
+  const tgtVals = tau > 0 ? ser.filter(p=>p.a!=null).map(p=>p.a * (1 + tau)) : [];
+  const tgtOn = tgtVals.length > 0;
+  const tgtPct = Math.round(tau * 100);
 
   let lo = Math.min.apply(null, closes.concat(avgs));
   let hi = Math.max.apply(null, closes.concat(avgs));
   if(revLine){ lo = Math.min(lo, revLine); hi = Math.max(hi, revLine); }
+  /* 목표선이 위로 잘리지 않게 Y축 범위에 넣는다 */
+  if(tgtOn){ lo = Math.min.apply(null, [lo].concat(tgtVals)); hi = Math.max.apply(null, [hi].concat(tgtVals)); }
   const padV = (hi - lo) * 0.08 || Math.max(1, hi * 0.05);
   lo = Math.max(0, lo - padV); hi = hi + padV;
 
@@ -1873,29 +1880,39 @@ function renderV4Chart(){
   const revSvg = revLine
     ? `<line x1="${P.l}" y1="${iy(revLine).toFixed(1)}" x2="${W-P.r}" y2="${iy(revLine).toFixed(1)}" stroke="#9aa2b1" stroke-width="1.3" stroke-dasharray="5 4"/>`
     : '';
+  let tgtSvg = '';
+  if(tgtOn){
+    let d = '', started = false;
+    ser.forEach((p, i)=>{ if(p.a == null) return;
+      d += (started ? 'L' : 'M') + ix(i).toFixed(1) + ' ' + iy(p.a * (1 + tau)).toFixed(1) + ' '; started = true; });
+    if(d) tgtSvg = `<path d="${d.trim()}" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
 
   const last = ser[ser.length-1];
   const curAvg = Number(bk.A) || (last.a || 0);
   const lastClose = Number(bk.P) || last.c;
   const gap = curAvg ? (lastClose - curAvg) / curAvg * 100 : 0;
+  const tgtNow = (tgtOn && curAvg) ? curAvg * (1 + tau) : null;
   const legend = `<div class="legend">
-      <span><i style="background:#f59e0b"></i>SOXL 종가</span>
+      <span><i style="background:#f59e0b"></i>${v4ChartSymbol()} 종가</span>
       <span><i style="background:#2563eb"></i>내 평단</span>
+      ${tgtOn ? `<span><i class="tgt"></i>목표 (+${tgtPct}%)</span>` : ''}
       ${revLine ? `<span><i class="dash"></i>리버스 복귀선 ${usd(revLine)}</span>` : ''}
     </div>`;
-  const pills = `<div class="ch-pills">
+  const pills = `<div class="ch-pills"${tgtNow ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}>
       <div class="p"><span>최신 평단</span><b>${curAvg ? usd(curAvg) : '—'}</b></div>
       <div class="p"><span>최근 종가</span><b>${usd(lastClose)}</b></div>
       <div class="p"><span>평단 대비</span><b style="color:${gap<0?'#2f74dd':'var(--red)'}">${gap>0?'+':''}${gap.toFixed(1)}%</b></div>
+      ${tgtNow ? `<div class="p"><span>목표가 (+${tgtPct}%)</span><b style="color:#0f9166">${usd(tgtNow)}</b></div>` : ''}
     </div>`;
 
   box.innerHTML = legend + `<div class="chwrap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img"
-      aria-label="내 평단과 SOXL 종가 변화 그래프">
+      aria-label="내 평단과 SOXL 종가, 목표 수익률선 변화 그래프">
       <defs><linearGradient id="chGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.13"/>
         <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
       </linearGradient></defs>
-      ${grid}${area}${revSvg}${line('c','#e8890b',2.2)}${line('a','#2563eb',2.4)}
+      ${grid}${area}${revSvg}${tgtSvg}${line('c','#e8890b',2.2)}${line('a','#2563eb',2.4)}
       <line id="chCross" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="#c3c8d4" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
       <circle id="chDotC" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.5" opacity="0"/>
       <circle id="chDotA" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.5" opacity="0"/>
@@ -1921,7 +1938,8 @@ function renderV4Chart(){
     else dotA.setAttribute('opacity','0');
     tip.innerHTML = `<div class="dt">${dot(p.d)}${p.h!=null?' · '+num(p.h,0)+'주':''}</div>`
       + `<div class="c">종가 ${usd(p.c)}</div>`
-      + (p.a != null ? `<div class="a">평단 ${usd(p.a)}</div>` : '');
+      + (p.a != null ? `<div class="a">평단 ${usd(p.a)}</div>` : '')
+      + (p.a != null && tau > 0 ? `<div class="tg">목표 ${usd(p.a * (1 + tau))}</div>` : '');
     tip.classList.add('on');
     if(r.width){
       const k = r.width / W, tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -2265,7 +2283,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'firegate-shell-v7';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'firegate-shell-v8';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const WF_FILE = 'v4-manual.yml';
 const DISPATCH_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/actions/workflows/' + WF_FILE + '/dispatches';
