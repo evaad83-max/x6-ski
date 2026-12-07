@@ -1179,6 +1179,43 @@
   html.force-mobile.fm-narrow .rec-grid { grid-template-columns: 1fr; }
   html.force-mobile.fm-narrow .day-row { grid-template-columns: 88px 26px minmax(0, 1fr) auto; gap: 6px; padding: 10px 10px; }
   html.force-mobile.fm-narrow .day-row .d-cond { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+
+  /* ---------- 재생 불가 카메라: 검은 화면 대신 공식 웹캠 안내 ---------- */
+  .stage-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 18px 64px;
+    text-align: center;
+    background: linear-gradient(150deg, #1e293b 0%, #0f172a 60%, #111827 100%);
+    background-size: cover;
+    background-position: center;
+  }
+  .stage-fallback.sf-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 20, 0.55);
+  }
+  .stage-fallback .sf-inner { position: relative; z-index: 1; max-width: 420px; }
+  .stage-fallback .sf-cam { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,0.72); letter-spacing: 0.02em; }
+  .stage-fallback .sf-title { margin-top: 4px; font-size: 19px; font-weight: 800; color: #fff; }
+  .stage-fallback .sf-desc { margin: 8px 0 12px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.86); }
+  .stage-fallback .sf-btn {
+    display: inline-block;
+    margin: 0 3px 6px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .stage-fallback .sf-btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.5); }
 </style>
 </head>
 <body>
@@ -1262,7 +1299,7 @@
           </div>
           <div class="slope-bar"><strong>오픈 (12/7):</strong> 알파(초급) · 주간 09:00~17:00 (야간 12/19~ · 눈썰매장 휴장)</div>
           <div class="action-links">
-            <a class="link-btn primary" href="https://www.youtube.com/watch?v=hU6FtSnVEyw">▶️ 유튜브 라이브</a>
+            <a class="link-btn primary" href="https://www.youtube.com/watch?v=kE62d_yM-t8">▶️ 유튜브 라이브</a>
             <a class="link-btn" href="https://www.alpensia.com/ski/slope-map.do">🗺️ 슬로프 맵</a>
             <a class="link-btn" href="https://www.alpensia.com/guide/web-cam.do">📹 공식 웹캠</a>
             <a class="link-btn" href="https://m.alpensia.com/ski/slope-now.do?lang=ko">슬로프 현황</a>
@@ -1610,7 +1647,8 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script src="hls.min.js"></script>
+<script>if(!window.Hls){document.write('<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/hls.js@1"><\/scr' + 'ipt>');}</script>
 <script>
   const RESORT_CAMS = {
     yongpyong: [
@@ -1637,11 +1675,11 @@
       { idx: 5, name: '밸리 베이스', lvl: '초·상급', cls: 'lvl-high', rank: 4 }
     ],
     wellihilli: [
-      { idx: 0, name: '알파', lvl: '초급', cls: 'lvl-beg', rank: 1 },
-      { idx: 4, name: '패밀리', lvl: '초·중급', cls: 'lvl-begmid', rank: 2 },
-      { idx: 3, name: '정상 광장', lvl: '중·상급', cls: 'lvl-high', rank: 4 },
-      { idx: 1, name: '베이스', lvl: '베이스', cls: 'lvl-etc', rank: 9 },
-      { idx: 2, name: '슬로프 광장 / 전경', lvl: '전경', cls: 'lvl-etc', rank: 9 },
+      { idx: 0, name: 'D1', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 4, name: 'D+', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 2, name: 'B2', lvl: '중급', cls: 'lvl-mid', rank: 3 },
+      { idx: 3, name: '정상 광장', lvl: '정상', cls: 'lvl-etc', rank: 4 },
+      { idx: 1, name: '베이스 광장', lvl: '베이스', cls: 'lvl-etc', rank: 9 },
       { idx: 5, name: '워터플래닛', lvl: '광장', cls: 'lvl-etc', rank: 10 }
     ],
     elysian: [
@@ -2307,11 +2345,28 @@
     'cam08', 'cam11', 'cam01', 'cam02', 'cam05', 'cam03', 'cam04', 'cam06', 'cam07', 'cam10'
   ].map(cam => `https://live.yongpyong.co.kr/${cam}/index.m3u8`);
   const WELLIHILLI_URLS = [
-    'cam02', 'cam03', 'cam04', 'cam05', 'cam06', 'cam01'
+    'cam02', 'cam03', 'cam04', 'cam05', 'cam06', 'cam07'
   ].map(cam => `https://live.wellihillipark.com/wellihillipark/_definst_/${cam}.stream/playlist.m3u8`);
+  const JISAN_URLS = [
+    'jisan1', 'jisan2', 'jisan3', 'jisan4', 'jisan5'
+  ].map(cam => `https://ant.livecity.co.kr:5443/jisancam/streams/${cam}.m3u8`);
   const ELYSIAN_CHANNELS = ['01', '06', '02', '03', '04', '05'];
   const ELYSIAN_REGISTRY = 'https://raw.githubusercontent.com/powder-nomad/open-ski-data/main/registry/kr/gangwon/elysian-gangchon/webcams.json';
-  const ALPENSIA_YOUTUBE = 'https://www.youtube.com/embed/hU6FtSnVEyw?autoplay=1&mute=1&playsinline=1';
+  const ELYSIAN_FALLBACK = {
+    '01': 'https://webcam01.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '02': 'https://webcam02.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '03': 'https://webcam03.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '04': 'https://webcam04.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '05': 'https://webcam05.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '06': 'https://webcam06.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'
+  };
+  /* 알펜시아: 유튜브 실시간은 임베드가 막혀(오류 153) 사이트에서는 썸네일+유튜브 이동 버튼으로 보여 준다 */
+  const ALPENSIA_YT_ID = 'kE62d_yM-t8';
+  const ALPENSIA_WATCH = `https://www.youtube.com/watch?v=${ALPENSIA_YT_ID}`;
+  const ALPENSIA_OFFICIAL = 'https://www.alpensia.com/guide/web-cam.do';
+  const ALPENSIA_THUMB = `https://i.ytimg.com/vi/${ALPENSIA_YT_ID}/maxresdefault_live.jpg`;
+  /* 하이원: http 1935 포트만 제공해 웹(https)에서 재생 불가 → 공식 팝업 채널로 연결 */
+  const HIGH1_CH = { 0: 3, 1: 5, 2: 7, 3: 4, 4: 14, 5: 18 };
   const CAM_ERROR_TEXT = '현재 송출 중이 아니거나 연결 지연 — 공식 웹캠 버튼 이용';
 
   let liveOn = true;
@@ -2326,7 +2381,7 @@
           return res.json();
         })
         .then(json => {
-          const map = {};
+          const map = Object.assign({}, ELYSIAN_FALLBACK);
           (json.webcams || []).forEach(item => {
             const u = item.url || '';
             ELYSIAN_CHANNELS.forEach(ch => {
@@ -2337,7 +2392,7 @@
         })
         .catch(() => {
           elysianMapPromise = null;
-          return {};
+          return Object.assign({}, ELYSIAN_FALLBACK);
         });
     }
     return elysianMapPromise;
@@ -2346,6 +2401,7 @@
   function liveCamUrl(rk, idx) {
     if (rk === 'yongpyong') return Promise.resolve(YONGPYONG_URLS[idx] || YONGPYONG_URLS[0]);
     if (rk === 'wellihilli') return Promise.resolve(WELLIHILLI_URLS[idx] || WELLIHILLI_URLS[0]);
+    if (rk === 'jisan') return Promise.resolve(JISAN_URLS[idx] || JISAN_URLS[0]);
     if (rk === 'elysian') {
       return elysianUrlMap().then(map => map[ELYSIAN_CHANNELS[idx]] || map[ELYSIAN_CHANNELS[0]] || null);
     }
@@ -2377,15 +2433,52 @@
     }
   }
 
+  function officialCamUrl(rk, idx) {
+    if (rk === 'high1') return `https://www.high1.com/webcam/pop_webcam.do?ch=${HIGH1_CH[idx] || 3}`;
+    if (rk === 'jisan') return `https://ant.livecity.co.kr:5443/jisancam/play.html?id=jisan${(idx || 0) + 1}&playOrder=hls`;
+    if (rk === 'alpensia') return ALPENSIA_WATCH;
+    return '';
+  }
+
+  function clearFallback(rk) {
+    const el = document.getElementById(`fallback-${rk}`);
+    if (el) el.remove();
+    const box = document.getElementById(`video-${rk}`);
+    if (box) box.style.display = '';
+  }
+
+  function showCamFallback(rk, idx, reason) {
+    const stage = document.querySelector(`.resort-panel[data-panel="${rk}"] .stage`);
+    if (!stage) return;
+    const isAlpensia = rk === 'alpensia';
+    const cam = findCam(rk, idx) || { name: RESORT_NAMES[rk] };
+    const url = officialCamUrl(rk, idx);
+    const box = document.getElementById(`live-${rk}`) || document.getElementById(`video-${rk}`);
+    if (box) box.style.display = 'none';
+    clearFallback(rk);
+    if (box) box.style.display = 'none';
+    const desc = isAlpensia
+      ? '알펜시아 웹캠은 유튜브 「알펜시아 실시간」으로만 송출돼요. 유튜브 임베드 제한(오류 153) 때문에 사이트 안에서는 재생되지 않아요.'
+      : `이 스키장 웹캠은 공식 페이지에서만 재생돼요${reason ? ' (' + reason + ')' : ''}. 새 창에서 열립니다.`;
+    const el = document.createElement('div');
+    el.className = 'stage-fallback' + (isAlpensia ? ' sf-photo' : '');
+    if (isAlpensia) el.style.backgroundImage = `url("${ALPENSIA_THUMB}")`;
+    el.id = `fallback-${rk}`;
+    el.innerHTML = `
+      <div class="sf-inner">
+        <div class="sf-cam">${RESORT_NAMES[rk]} · ${cam.name}</div>
+        <div class="sf-title">${isAlpensia ? '유튜브 실시간 라이브' : '공식 웹캠'}</div>
+        <p class="sf-desc">${desc}</p>
+        <a class="sf-btn" href="${url}" target="_blank" rel="noopener">${isAlpensia ? '▶️ 유튜브에서 보기' : '📹 공식 웹캠 열기'}</a>
+        ${isAlpensia ? `<a class="sf-btn ghost" href="${ALPENSIA_OFFICIAL}" target="_blank" rel="noopener">공식 웹캠 페이지</a>` : ''}
+      </div>`;
+    stage.appendChild(el);
+    setStatus(rk, null);
+  }
+
   async function playLiveCam(rk) {
     if (rk === 'alpensia') {
-      const box = document.getElementById('live-alpensia');
-      if (!box) return;
-      if (box.dataset.src !== ALPENSIA_YOUTUBE) {
-        box.dataset.src = ALPENSIA_YOUTUBE;
-        box.innerHTML = `<iframe src="${ALPENSIA_YOUTUBE}" title="알펜시아 유튜브 실시간 라이브" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-      }
-      setStatus(rk, null);
+      showCamFallback('alpensia', 0, '');
       return;
     }
     const video = document.getElementById(`video-${rk}`);
@@ -2398,20 +2491,29 @@
       url = null;
     }
     if (!url) {
-      setStatus(rk, rk === 'elysian' ? '엘리시안 웹캠 주소를 불러오지 못했어요 — 새로고침하거나 공식 웹캠 버튼 이용' : CAM_ERROR_TEXT);
+      showCamFallback(rk, idx, '');
       return;
     }
+    clearFallback(rk);
     const cur = livePlayers[rk];
     if (cur && cur.url === url && !video.paused) return;
     stopLive(rk);
     setStatus(rk, '실시간 영상 연결 중...');
+    /* 크롬·엣지는 canPlayType('application/vnd.apple.mpegurl') 에 'maybe' 를 돌려주지만
+       실제로는 재생하지 못한다. HLS.js 가 있으면 항상 HLS.js 를 먼저 쓴다. */
     const nativeHls = !!video.canPlayType('application/vnd.apple.mpegurl');
     const player = { el: video, url, hls: null };
     livePlayers[rk] = player;
+    let failed = false;
     const fail = () => {
-      if (livePlayers[rk] === player) setStatus(rk, CAM_ERROR_TEXT);
+      if (failed) return;
+      failed = true;
+      if (livePlayers[rk] === player) {
+        stopLive(rk);
+        showCamFallback(rk, idx, '연결 실패');
+      }
     };
-    if (window.Hls && window.Hls.isSupported() && !nativeHls) {
+    if (window.Hls && window.Hls.isSupported()) {
       const hls = new window.Hls({ maxBufferLength: 12, backBufferLength: 30 });
       player.hls = hls;
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
@@ -2435,13 +2537,15 @@
       });
       hls.loadSource(url);
       hls.attachMedia(video);
-    } else {
+    } else if (nativeHls) {
       video.src = url;
       video.addEventListener('loadedmetadata', () => {
         if (livePlayers[rk] === player) setStatus(rk, null);
         video.play().catch(() => {});
       }, { once: true });
       video.addEventListener('error', fail, { once: true });
+    } else {
+      fail();
     }
   }
 
