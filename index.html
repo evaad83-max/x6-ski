@@ -1120,6 +1120,46 @@
     background: rgba(245, 158, 11, 0.16);
     color: #d97706;
   }
+  /* 소식 항목: 실제 공식 페이지로 가는 링크 (은은한 화살표 + 눌림/hover 피드백) */
+  a.news-item {
+    color: var(--text);
+    text-decoration: none;
+    -webkit-tap-highlight-color: rgba(59, 130, 246, 0.12);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+  }
+  a.news-item > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  a.news-item .news-go {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1;
+    opacity: 0.7;
+    transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+  }
+  @media (hover: hover) {
+    a.news-item:hover {
+      border-color: rgba(59, 130, 246, 0.55);
+      background: rgba(59, 130, 246, 0.06);
+    }
+    a.news-item:hover .news-go {
+      color: var(--blue);
+      opacity: 1;
+      transform: translate(1px, -1px);
+    }
+  }
+  a.news-item:active {
+    border-color: rgba(59, 130, 246, 0.55);
+    background: rgba(59, 130, 246, 0.1);
+    transform: scale(0.995);
+  }
+  a.news-item:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
 
   footer {
     margin-top: 20px;
@@ -1437,9 +1477,9 @@
           <div class="slopes-box">
             <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/7 기준 · 누르면 채널 이동</small></div>
             <div class="news-feed">
-              <div class="news-item"><span class="news-date warn">12/7</span><div><strong>오늘 비 내리는 중</strong> · 주간 4면(옐로우·핑크·뉴레드·레드)만 08:30~16:30 운영, 야간 휴장</div></div>
-              <div class="news-item"><span class="news-date warn">12/4 공지</span><div><strong>야간 운영 일시 중단 안내 (12/6~12/10)</strong> · 기상 및 정비 사유로 일~목 야간 운영 임시 중단</div></div>
-              <div class="news-item"><span class="news-date">11/22</span><div>26/27 시즌 개장 · 옐로우·핑크·뉴레드·레드 4면 주간 운영 중</div></div>
+              <a class="news-item" href="https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7</span><div><strong>오늘 비 내리는 중</strong> · 주간 4면(옐로우·핑크·뉴레드·레드)만 08:30~16:30 운영, 야간 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1720" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/4 공지</span><div><strong>야간 운영 일시 중단 안내 (12/6~12/10)</strong> · 기상 및 정비 사유로 일~목 야간 운영 임시 중단</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1701" target="_blank" rel="noopener noreferrer"><span class="news-date">11/22</span><div>26/27 시즌 개장 · 옐로우·핑크·뉴레드·레드 4면 주간 운영 중</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/yongpyongresort_official/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@yongpyongresort_official</small></a>
@@ -1453,9 +1493,9 @@
           <div class="slopes-box">
             <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/7 기준 · 누르면 채널 이동</small></div>
             <div class="news-feed">
-              <div class="news-item"><span class="news-date warn">12/7</span><div><strong>오늘 비 · 알파(초급) 1면만 운영</strong> · 주간 09:00~17:00, 눈썰매장(슬라이딩파크)도 휴장</div></div>
-              <div class="news-item"><span class="news-date">11/27 공지</span><div><strong>26/27 동계시즌 스키장 운영 일정</strong> · 11/28 개장~2027/3/7, 야간(18:30~21:30)은 12/19부터</div></div>
-              <div class="news-item"><span class="news-date">11/10 공지</span><div>스키스쿨 유소년 전문 프로그램 안내</div></div>
+              <a class="news-item" href="https://www.alpensia.com/ski/slope-now.do" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7</span><div><strong>오늘 비 · 알파(초급) 1면만 운영</strong> · 주간 09:00~17:00, 눈썰매장(슬라이딩파크)도 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.alpensia.com/customer/notice/selectBoardArticle.do?bbsId=BBSMSTR_000000000072&nttId=10734" target="_blank" rel="noopener noreferrer"><span class="news-date">11/27 공지</span><div><strong>26/27 동계시즌 스키장 운영 일정</strong> · 11/28 개장~2027/3/7, 야간(18:30~21:30)은 12/19부터</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.alpensia.com/customer/notice/selectBoardArticle.do?bbsId=BBSMSTR_000000000072&nttId=10713" target="_blank" rel="noopener noreferrer"><span class="news-date">11/10 공지</span><div>스키스쿨 유소년 전문 프로그램 안내</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/alpensia_official/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@alpensia_official</small></a>
@@ -1468,9 +1508,9 @@
           <div class="slopes-box">
             <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/7 기준 · 누르면 채널 이동</small></div>
             <div class="news-feed">
-              <div class="news-item"><span class="news-date warn">12/7</span><div><strong>오늘 비(기온 8℃) · 주간 3면만 운영</strong> · 제우스Ⅲ-1·아테나Ⅲ·아폴로Ⅵ 09:00~16:00, 야간 전면 휴장</div></div>
-              <div class="news-item"><span class="news-date">11/26 공지</span><div><strong>26/27 슬로프 오픈 안내</strong> · 12월 2주차 제우스3(초급)·아테나2(중급) 예정, 야간 시작일 미정</div></div>
-              <div class="news-item"><span class="news-date">11/24 공지</span><div>하이원 스키학교 강습 예약 안내 · 26/27 시즌 스키·보드 강습</div></div>
+              <a class="news-item" href="https://www.high1.com/ski/slopeView.do?key=748&mode=p" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7</span><div><strong>오늘 비(기온 8℃) · 주간 3면만 운영</strong> · 제우스Ⅲ-1·아테나Ⅲ·아폴로Ⅵ 09:00~16:00, 야간 전면 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.high1.com/www/selectBbsNttView.do?key=611&bbsNo=85&nttNo=163273" target="_blank" rel="noopener noreferrer"><span class="news-date">11/26 공지</span><div><strong>26/27 슬로프 오픈 안내</strong> · 12월 2주차 제우스3(초급)·아테나2(중급) 예정, 야간 시작일 미정</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.high1.com/www/selectBbsNttView.do?key=611&bbsNo=85&nttNo=163242" target="_blank" rel="noopener noreferrer"><span class="news-date">11/24 공지</span><div>하이원 스키학교 강습 예약 안내 · 26/27 시즌 스키·보드 강습</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/high1_resort/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@high1_resort</small></a>
@@ -1484,9 +1524,9 @@
           <div class="slopes-box">
             <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/7 기준 · 누르면 채널 이동</small></div>
             <div class="news-feed">
-              <div class="news-item"><span class="news-date warn">12/7</span><div><strong>기상 악화로 B2·D+ 운영 중단</strong> · D1(초급)만 주간 09:00~16:30, 야간 휴장 · 눈썰매장 10:00~15:00</div></div>
-              <div class="news-item"><span class="news-date">12/3 공지</span><div>겨울시즌 눈썰매장 운영 안내 · 주간 10:00~15:00</div></div>
-              <div class="news-item"><span class="news-date">11/26 공지</span><div><strong>26/27 스노우파크 오픈</strong> · 12/4 개장(B2·D1 → 12/5 D+ 추가), 야간 운영은 12/4~5만</div></div>
+              <a class="news-item" href="https://www.wellihillipark.com/snowpark/schedule/open-slope" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7</span><div><strong>기상 악화로 B2·D+ 운영 중단</strong> · D1(초급)만 주간 09:00~16:30, 야간 휴장 · 눈썰매장 10:00~15:00</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.wellihillipark.com/customer/notice" target="_blank" rel="noopener noreferrer"><span class="news-date">12/3 공지</span><div>겨울시즌 눈썰매장 운영 안내 · 주간 10:00~15:00</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.wellihillipark.com/customer/notice" target="_blank" rel="noopener noreferrer"><span class="news-date">11/26 공지</span><div><strong>26/27 스노우파크 오픈</strong> · 12/4 개장(B2·D1 → 12/5 D+ 추가), 야간 운영은 12/4~5만</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/wellihillipark/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@wellihillipark</small></a>
@@ -1500,9 +1540,9 @@
           <div class="slopes-box">
             <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/7 기준 · 누르면 채널 이동</small></div>
             <div class="news-feed">
-              <div class="news-item"><span class="news-date warn">12/7</span><div><strong>오늘 비 · 팬더·래빗 2면만 주간 운영</strong> · 09:00~17:00, 드래곤·제브라·호스 등 나머지는 휴장</div></div>
-              <div class="news-item"><span class="news-date">12/4 공지</span><div>수도권 스키버스 운영 안내</div></div>
-              <div class="news-item"><span class="news-date">11/25 공지</span><div><strong>26/27 동계시즌 스키장 오픈 안내</strong> · 11/28 개장, 팬더·래빗·제브라 하단 09:00~17:00</div></div>
+              <a class="news-item" href="https://www.elysian.co.kr/about-gangchon/ski" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7</span><div><strong>오늘 비 · 팬더·래빗 2면만 주간 운영</strong> · 09:00~17:00, 드래곤·제브라·호스 등 나머지는 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.elysian.co.kr/customer-notice-details/12866" target="_blank" rel="noopener noreferrer"><span class="news-date">12/4 공지</span><div>수도권 스키버스 운영 안내</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.elysian.co.kr/customer-notice-details/12846" target="_blank" rel="noopener noreferrer"><span class="news-date">11/25 공지</span><div><strong>26/27 동계시즌 스키장 오픈 안내</strong> · 11/28 개장, 팬더·래빗·제브라 하단 09:00~17:00</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/elysianresort/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@elysianresort</small></a>
@@ -1516,9 +1556,9 @@
           <div class="slopes-box">
             <div class="slopes-head"><span>📢 최근 공식 소식 · SNS</span><small style="color:var(--muted);">12/7 기준 · 누르면 채널 이동</small></div>
             <div class="news-feed">
-              <div class="news-item"><span class="news-date warn">12/7</span><div><strong>26/27 시즌 미개장</strong> · 공식 개장일 미정 — 12/13까지 영상 예보로 제설 난항</div></div>
-              <div class="news-item"><span class="news-date">11/16 공지</span><div>26/27 시즌 개인보관함(락카) 판매 안내</div></div>
-              <div class="news-item"><span class="news-date">11/10 공지</span><div>26/27 스키시즌권 온라인판매 안내</div></div>
+              <a class="news-item" href="https://www.jisanresort.co.kr/w/ski/slopes/info.asp" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7</span><div><strong>26/27 시즌 미개장</strong> · 공식 개장일 미정 — 12/13까지 영상 예보로 제설 난항</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=566" target="_blank" rel="noopener noreferrer"><span class="news-date">11/16 공지</span><div>26/27 시즌 개인보관함(락카) 판매 안내</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" href="https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=565" target="_blank" rel="noopener noreferrer"><span class="news-date">11/10 공지</span><div>26/27 스키시즌권 온라인판매 안내</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/jisanresort/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@jisanresort</small></a>
