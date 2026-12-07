@@ -751,8 +751,9 @@
     background:color-mix(in srgb, var(--ok) 12%, transparent)}
   #tab-vr .row.done.filled .box:after{left:5px; top:1.5px; width:4px; height:9px; background:transparent;
     border:solid var(--ok); border-width:0 2px 2px 0; transform:rotate(42deg)}
-  #tab-vr .row .stt{display:inline-block; margin-top:3px; padding:1px 6px; border-radius:5px;
-    font-family:var(--label); font-size:10px; letter-spacing:.04em; white-space:nowrap; line-height:1.5}
+  #tab-vr .row .stt{display:inline-block; margin-top:2px; padding:0 4px; border-radius:5px;
+    font-family:var(--label); font-size:9.5px; letter-spacing:0; white-space:nowrap; line-height:1.7;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis}
   #tab-vr .row .stt.filled{background:var(--leaf-bg); color:var(--ok);
     border:1px solid color-mix(in srgb, var(--ok) 30%, transparent)}
   #tab-vr .row .stt.reserved{background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent);
@@ -7067,9 +7068,7 @@ setTimeout(function(){
     DATA = JSON.parse(JSON.stringify(SAMPLE));
     VRSTATE = window.__VR;
     MODE = 'sample';
-    closeGate();
-    renderAll();
-    showTab('vr');
+    closeGate(); renderAll(); showTab('vr');
     var card = document.querySelector('#vrCards .vrcard[data-id="vr6"]');
     if(card) card.click();
     var q = new URLSearchParams(location.search);
