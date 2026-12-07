@@ -1288,6 +1288,8 @@ function boot(){
   try{ TOKEN = localStorage.getItem(LS_TOKEN) || ''; }catch(e){ TOKEN=''; }
   let mode = null;
   try{ mode = localStorage.getItem(LS_MODE); }catch(e){}
+  const params = new URLSearchParams(location.search);
+  if(params.get('connect')==='1'){ MODE = TOKEN?'live':'none'; openGate(null); setChip('', TOKEN?'연결됨':'미연결'); return; }
   if(TOKEN){
     MODE='live';
     loadLive();
