@@ -962,6 +962,23 @@
   }
   .cmp-rain { color: var(--blue); font-weight: 700; font-size: 12.5px; }
   .cmp-rain-hi { color: #3b82f6; font-weight: 800; font-size: 12.5px; }
+  /* 월~일 7일 비교표: 56칸이 들어가도 글자가 뭉개지지 않게 열을 좁고 또렷하게 */
+  .cmp-head .h-day-tabs { flex-wrap: wrap; justify-content: flex-end; }
+  .cmp-week { font-size: 12px; }
+  .cmp-week th, .cmp-week td { padding: 6px 4px; }
+  .cmp-week th:first-child, .cmp-week td:first-child { min-width: 88px; padding: 6px 8px; }
+  .cmp-week .cmp-day { font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .cmp-week .cmp-day-d { font-size: 10.5px; font-weight: 600; opacity: 0.7; }
+  .cmp-week .cmp-day-we { color: #f59e0b; }
+  .cmp-week .cmp-day-today { color: #ef4444; }
+  .cmp-week .cmp-hour { font-size: 10.5px; font-weight: 600; padding: 4px 3px; }
+  .cmp-week .cmp-td { min-width: 50px; padding: 5px 3px; line-height: 1.3; }
+  .cmp-week .cmp-today { background: rgba(239, 68, 68, 0.04); }
+  .cmp-week .cmp-dayfirst { border-left: 2px solid var(--border); }
+  .cmp-week .cmp-now { border-left: 2px solid #ef4444; border-right: 2px solid #ef4444; background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+  .cmp-week .cmp-em { font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .cmp-week .cmp-w { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .cmp-week .cmp-rbtn { font-size: 13px; }
   .dash-view.hidden { display: none; }
 
   /* Modal */
@@ -1630,7 +1647,7 @@
   <!-- Compare Weather View -->
   <section class="panel cmp-view" id="cmpView">
     <div class="cmp-head">
-      <h2 id="cmpTitle">🌦️ 6개 스키장 금·토·일 3시간 날씨 비교</h2>
+      <h2 id="cmpTitle">🌦️ 6개 스키장 월~일 3시간 날씨 비교</h2>
       <div class="h-day-tabs" id="cmpDayTabs">
         <button type="button" class="h-day-tab active" data-cday="all">전체</button>
         <button type="button" class="h-day-tab" data-cday="0">금</button>
@@ -1811,7 +1828,7 @@
       hourly: 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
       timezone: 'Asia/Seoul',
-      past_days: '1',
+      past_days: '6',   // 이번 주 월요일이 과거라도 월~일 7일이 다 들어오게
       forecast_days: '7',
       wind_speed_unit: 'kmh'
     });
@@ -1992,7 +2009,7 @@
   }
 
   async function localWeatherWeekend(rk, datesParam) {
-    const dates = String(datesParam || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
+    const dates = String(datesParam || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 7);
     const om = await fetchOpenMeteo(rk);
     return { resort: RESORT_NAMES[rk], days: dates.map(d => ({ date: d, hours: omDayHours(om, d) })) };
   }
@@ -3187,91 +3204,120 @@
   const CMP_ORDER = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
   const CMP_SHORT = { yongpyong: '모나 용평', alpensia: '알펜시아', high1: '하이원', wellihilli: '웰리힐리', elysian: '엘리시안 강촌', jisan: '지산' };
 
+  /* 이번 주 월~일 7일 (KST). 월요일 00:00이 지나면 새 주가 된다. */
+  function weekDates() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const map = {};
+    parts.forEach(p => { map[p.type] = p.value; });
+    const base = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day));
+    const dow = new Date(base).getUTCDay();          // 0=일 … 6=토
+    const monday = base + ((dow === 0 ? -6 : 1 - dow) * 86400000);
+    const WDS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return WDS.map((wk, i) => {
+      const dt = new Date(monday + i * 86400000);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return { date: `${y}-${m}-${d}`, weekday: wk };
+    });
+  }
+
+  const CMP_SLOTS = ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'];
+  const weekHoursCache = {};
+  let cmpWeekKey = '';
+
   async function loadCompareWeather() {
     const statusEl = document.getElementById('cmpStatus');
-    const baseDays = ((lastWeatherData.yongpyong || {}).days) || [];
-    const dates = baseDays.map(d => d.date).filter(Boolean).join(',');
-    if (!dates) {
-      renderCompareTable();
-      return;
+    const week = weekDates();
+    const dates = week.map(d => d.date).join(',');
+    if (dates !== cmpWeekKey) {                       // 주가 바뀌면 지난주 캐시는 버린다
+      cmpWeekKey = dates;
+      Object.keys(weekHoursCache).forEach(k => { delete weekHoursCache[k]; });
     }
-    const fetchKeys = ['yongpyong', 'high1', 'wellihilli', 'elysian', 'jisan'].filter(rk => !weekendHoursCache[rk]);
+    const fetchKeys = ['yongpyong', 'high1', 'wellihilli', 'elysian', 'jisan'].filter(rk => !weekHoursCache[rk]);
     if (fetchKeys.length) {
-      if (statusEl) statusEl.textContent = '6개 스키장 금·토·일 예보를 불러오는 중...';
+      if (statusEl) statusEl.textContent = '6개 스키장 월~일 7일 예보를 불러오는 중...';
       await Promise.all(fetchKeys.map(async rk => {
         try {
           const data = await localWeatherWeekend(rk, dates);
-          if (data && Array.isArray(data.days) && data.days.length) {
-            weekendHoursCache[rk] = data.days;
-            if (rk === 'yongpyong') weekendHoursCache.alpensia = data.days;
-          }
+          if (data && Array.isArray(data.days) && data.days.length) weekHoursCache[rk] = data.days;
         } catch (_) {}
       }));
-      if (statusEl) statusEl.textContent = '스키장 이름을 누르면 해당 웹캠으로 이동해요 · 가로로 넘겨 비교하세요';
     }
-    if (weekendHoursCache.yongpyong && !weekendHoursCache.alpensia) {
-      weekendHoursCache.alpensia = weekendHoursCache.yongpyong;
-    }
+    if (weekHoursCache.yongpyong && !weekHoursCache.alpensia) weekHoursCache.alpensia = weekHoursCache.yongpyong;
+    if (statusEl) statusEl.textContent = '오늘 칸은 빨간 테두리 · 스키장 이름을 누르면 그 웹캠으로 이동해요 · 가로로 넘겨 보세요';
     renderCompareTable();
   }
 
   function renderCompareTable() {
     const wrap = document.getElementById('cmpTableWrap');
     if (!wrap) return;
-    const baseDays = ((lastWeatherData.yongpyong || {}).days) || [];
-    const sample = weekendHoursCache.yongpyong || weekendHoursCache.high1 || weekendHoursCache.elysian;
+    const week = weekDates();
+    const sample = weekHoursCache.yongpyong || weekHoursCache.high1 || weekHoursCache.elysian || weekHoursCache.wellihilli || weekHoursCache.jisan;
     if (!sample || !sample.length) {
       wrap.innerHTML = '<div style="padding:14px;font-size:13.5px;color:var(--muted);">날씨 데이터를 불러오는 중이에요...</div>';
       return;
     }
-    const dayLabels = baseDays.map(d => WEEKDAY_KO[d.weekday] || d.weekday || '').filter(Boolean);
+    const mmdd = ds => (ds || '').slice(5).replace('-', '/');
     const titleEl = document.getElementById('cmpTitle');
-    if (titleEl && dayLabels.length) {
-      titleEl.textContent = `🌦️ 6개 스키장 ${dayLabels.join('·')} 3시간 날씨 비교`;
+    if (titleEl) {
+      titleEl.textContent = `🌦️ 6개 스키장 월~일 3시간 날씨 비교 (${mmdd(week[0].date)}~${mmdd(week[6].date)})`;
     }
     const tabsEl = document.getElementById('cmpDayTabs');
-    if (tabsEl && baseDays.length) {
+    if (tabsEl) {
       tabsEl.innerHTML = `<button type="button" class="h-day-tab ${activeCmpDay === 'all' ? 'active' : ''}" data-cday="all">전체</button>` +
-        baseDays.map((d, idx) => {
-          const wk = WEEKDAY_KO[d.weekday] || d.weekday || (d.date || '').slice(5);
-          return `<button type="button" class="h-day-tab ${activeCmpDay === String(idx) ? 'active' : ''}" data-cday="${idx}">${wk}</button>`;
-        }).join('');
+        week.map((d, idx) => `<button type="button" class="h-day-tab ${activeCmpDay === String(idx) ? 'active' : ''}" data-cday="${idx}">${WEEKDAY_KO[d.weekday] || d.weekday}</button>`).join('');
     }
-    const cols = [];
     const nowSlot = getNowSeoulSlot();
-    sample.forEach((dObj, i) => {
-      if (activeCmpDay !== 'all' && activeCmpDay !== String(i)) return;
-      const dayMeta = baseDays[i] || {};
-      const wk = WEEKDAY_KO[dayMeta.weekday] || dayMeta.weekday || (dObj.date || '').slice(5);
-      (dObj.hours || []).forEach(h => {
-        const hr = parseInt((h.time || '').slice(0, 2), 10);
-        if (!Number.isNaN(hr) && hr % 3 === 0) {
-          cols.push({ dayIdx: i, date: dObj.date, wk, time: h.time, isNow: dObj.date === nowSlot.date && h.time === nowSlot.time });
-        }
+    const groups = week.filter((d, i) => activeCmpDay === 'all' || activeCmpDay === String(i));
+
+    let headTop = '<tr><th class="cmp-corner" rowspan="2">스키장</th>';
+    groups.forEach(g => {
+      const isToday = g.date === nowSlot.date;
+      const isWe = g.weekday === 'Sat' || g.weekday === 'Sun';
+      const cls = isToday ? 'cmp-day cmp-day-today' : (isWe ? 'cmp-day cmp-day-we' : 'cmp-day');
+      headTop += `<th class="${cls}" colspan="${CMP_SLOTS.length}">${WEEKDAY_KO[g.weekday] || g.weekday} <span class="cmp-day-d">${mmdd(g.date)}</span></th>`;
+    });
+    headTop += '</tr>';
+    let headHour = '<tr>';
+    groups.forEach(g => {
+      CMP_SLOTS.forEach((t, ti) => {
+        const isNow = g.date === nowSlot.date && t === nowSlot.time;
+        headHour += `<th class="cmp-hour${ti === 0 ? ' cmp-dayfirst' : ''}${isNow ? ' cmp-now' : ''}">${parseInt(t.slice(0, 2), 10)}시</th>`;
       });
     });
+    headHour += '</tr>';
 
-    const headRow = `<tr><th>스키장</th>${cols.map(c => {
-      const thStyle = c.isNow ? 'border-top:2px solid #ef4444;border-left:2px solid #ef4444;border-right:2px solid #ef4444;background:rgba(239,68,68,0.12);color:#ef4444;' : '';
-      return `<th style="${thStyle}"><div>${c.wk}</div><div>${c.time.slice(0, 2)}시</div></th>`;
-    }).join('')}</tr>`;
-    const bodyRows = CMP_ORDER.map((rk, rIdx) => {
-      const isLastRow = rIdx === CMP_ORDER.length - 1;
-      const daysArr = weekendHoursCache[rk] || [];
-      const cells = cols.map(c => {
-        const dObj = daysArr[c.dayIdx];
-        const hrObj = dObj && (dObj.hours || []).find(x => x.time === c.time);
-        const nowTdStyle = c.isNow ? `border-left:2px solid #ef4444;border-right:2px solid #ef4444;${isLastRow ? 'border-bottom:2px solid #ef4444;' : ''}background:rgba(239,68,68,0.06);` : '';
-        if (!hrObj) return `<td style="${nowTdStyle}">-</td>`;
-        const p = hrObj.precip ?? 0;
-        const rainCls = p >= 35 ? 'cmp-rain-hi' : 'cmp-rain';
-        const mmHi = hrObj.precip_mm && Number(hrObj.precip_mm) > 0;
-        return `<td style="${nowTdStyle}"><div>${weatherEmoji(hrObj.condition)} ${hrObj.temp_c ?? '-'}°</div><div class="${rainCls}">💧${p}%</div><div style="font-size:12px;color:${mmHi ? 'var(--blue)' : 'var(--muted)'};font-weight:${mmHi ? '700' : '500'};">${fmtMm(hrObj.precip_mm)}</div><div style="font-size:12px;color:var(--muted);">💨${fmtWindMs(hrObj.wind_kmh)}</div></td>`;
-      }).join('');
-      return `<tr><td><button type="button" class="cmp-rbtn" data-cmp-jump="${rk}">${CMP_SHORT[rk]}</button></td>${cells}</tr>`;
+    const bodyRows = CMP_ORDER.map(rk => {
+      const arr = weekHoursCache[rk] || [];
+      const byDate = {};
+      arr.forEach(d => { if (d && d.date) byDate[d.date] = d; });
+      let cells = '';
+      groups.forEach(g => {
+        const hrs = ((byDate[g.date] || {}).hours) || [];
+        const isToday = g.date === nowSlot.date;
+        CMP_SLOTS.forEach((t, ti) => {
+          const h = hrs.find(x => x.time === t);
+          const isNow = g.date === nowSlot.date && t === nowSlot.time;
+          const tdCls = `cmp-td${ti === 0 ? ' cmp-dayfirst' : ''}${isToday ? ' cmp-today' : ''}${isNow ? ' cmp-now' : ''}`;
+          if (!h) { cells += `<td class="${tdCls}">-</td>`; return; }
+          const p = h.precip ?? 0;
+          const rainCls = p >= 35 ? 'cmp-rain-hi' : 'cmp-rain';
+          const mmHi = h.precip_mm && Number(h.precip_mm) > 0;
+          cells += `<td class="${tdCls}">
+            <div class="cmp-em">${weatherEmoji(h.condition)} ${h.temp_c ?? '-'}°</div>
+            <div class="${rainCls}" style="font-size:11px;">💧${p}%</div>
+            <div class="cmp-w" style="${mmHi ? 'color:var(--blue);font-weight:700;' : ''}">${fmtMm(h.precip_mm)}</div>
+            <div class="cmp-w">💨${fmtWindMs(h.wind_kmh)}</div>
+          </td>`;
+        });
+      });
+      return `<tr><td class="cmp-name"><button type="button" class="cmp-rbtn" data-cmp-jump="${rk}">${CMP_SHORT[rk]}</button></td>${cells}</tr>`;
     }).join('');
 
-    wrap.innerHTML = `<table class="cmp-table"><thead>${headRow}</thead><tbody>${bodyRows}</tbody></table>`;
+    wrap.innerHTML = `<table class="cmp-table cmp-week"><thead>${headTop}${headHour}</thead><tbody>${bodyRows}</tbody></table>`;
   }
 
   document.getElementById('navDash').addEventListener('click', () => {
