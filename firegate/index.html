@@ -951,26 +951,11 @@
     border:1px solid var(--rule); border-radius:20px;
     font-family:var(--read); font-size:15.5px; line-height:1.45;
     -webkit-text-size-adjust:100%; word-break:keep-all; overflow-wrap:break-word}
-  #tab-vr .vrapp{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-  /* 좁은 화면에서 .cols 가 한 열 그리드의 최소 폭 때문에 넘치지 않게 */
-  #tab-vr .cols{display:grid; grid-template-columns:minmax(0,1fr)}
-  #tab-vr .left{min-width:0}
-  @media (min-width:920px){
-    #tab-vr .cols{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:22px; align-items:start}
-    #tab-vr .right{position:sticky; top:16px}
-  }
-  /* FireGate 하단 탭(60px) 위로 올린다 */
-  #tab-vr .wiz{z-index:70}
-  #tab-vr .scrim{z-index:80}
-  #tab-vr .scrim.cf{z-index:86}
-  #tab-vr .toast{z-index:90}
-  #tab-vr .actionbar{z-index:45}
+  #tab-vr .vrapp{padding-bottom:0}
   @media (max-width:900px){
     #tab-vr{padding:12px 10px 26px; border-radius:16px}
-    #tab-vr .actionbar{bottom:calc(62px + env(safe-area-inset-bottom))}
-    #tab-vr .toast{bottom:calc(132px + env(safe-area-inset-bottom))}
-    #tab-vr .wnext{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-    #tab-vr .modal{max-height:calc(100vh - 132px); padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    #tab-vr .actionbar{bottom:calc(50px + env(safe-area-inset-bottom))}
+    #tab-vr .toast{bottom:calc(112px + env(safe-area-inset-bottom))}
   }
 
   /* FireGate 전역 클래스가 VR 화면 안으로 새지 않게 되돌린다 */
@@ -2058,11 +2043,6 @@ function showTab(t){
   if(fab) fab.hidden = (t !== 'v4');
   if(t==='settings') renderSettings();
   if(t==='vr') renderVR();
-  /* VR 탭을 떠나면 그 탭에서 열어 둔 마법사·팝업을 닫는다(스크롤 잠금이 남지 않게) */
-  if(t!=='vr' && typeof vru_closeWizard === 'function'){
-    vru_closeWizard(); vru_closeModal(); vru_closeConfirmAction();
-    if(!$('modal').hidden) closeModal();
-  }
   try{ history.replaceState(null, '', '#' + t); }catch(e){}
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -5553,8 +5533,8 @@ function vru_syncBackendTrades(){ /* 백엔드 없음 */ }
 async function vru_writeProfiles(list, label){
   if(!list || !list.length) return;
   if(MODE !== 'live' || !TOKEN){
-    if(MODE !== 'sample') vru_toast('먼저 설정 탭에서 토큰으로 연결해 주세요.');
-    return;                                   // 미리보기에서는 저장하지 않는다(위 배너가 알려 준다)
+    vru_toast(MODE === 'sample' ? '미리보기 모드 — 이 화면에서만 바뀌고 저장되지 않아요.' : '먼저 설정 탭에서 토큰으로 연결해 주세요.');
+    return;
   }
   try{
     const obj = await ghWriteJson('vr/state.json', (st)=>{
