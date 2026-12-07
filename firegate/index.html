@@ -298,11 +298,6 @@
     .hdr-brand{display:none}
     .hdr{justify-content:flex-end}
   }
-  @media (max-width:380px){
-    .auto-banner{flex-wrap:wrap;row-gap:10px}
-    .auto-banner > span:nth-child(2){flex:1 1 auto;min-width:0}
-    .auto-banner .sw{margin-left:auto}
-  }
   @media (max-width:420px){
     main{padding:12px 10px 88px}
     .card{padding:15px 13px;border-radius:16px}
@@ -859,9 +854,7 @@ function renderV4(){
                                       : '자동 주문 OFF — 정기 실행이 주문을 내지 않습니다';
   $('autoSub').textContent = (autoOn ? '평일 21·22·23시 중 개장 30분 전에만 주문해요.'
                                      : '수동 주문·정산은 그대로 동작해요.')
-    + ' · 눌러서 ' + (autoOn?'끄기':'켜기')
-    + (v.auto_order_changed_at ? ' · 마지막 변경 ' + stamp(v.auto_order_changed_at)
-        + (v.auto_order_changed_by ? ' (' + v.auto_order_changed_by + ')' : '') : '');
+    + ' · 눌러서 ' + (autoOn?'끄기':'켜기');
   $('autoSw').textContent = autoOn ? 'ON' : 'OFF';
 
   const plan = v.plan || null;
@@ -950,6 +943,7 @@ function renderV4(){
 
   $('v4auto').innerHTML = `
     <div class="row"><span class="l">자동 주문 스위치</span><span>${autoOn?'<b style="color:var(--green)">ON</b> — 정기 실행이 주문함':'<b style="color:#8a5a00">OFF</b> — 정기 실행 중지'}</span></div>
+    <div class="row"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at?esc(stamp(v.auto_order_changed_at)):'—'}${v.auto_order_changed_by?' ('+esc(v.auto_order_changed_by)+')':''}</span></div>
     <div class="row"><span class="l">정기 실행 시간</span><span>평일 21·22·23시(KST) 중 <b>뉴욕 개장 30분 전</b>에만</span></div>
     <div class="row"><span class="l">아침 정산</span><span>화~토 07:00(KST) · 전날 체결로 장부 갱신</span></div>
     <div class="row"><span class="l">마지막 주문</span><span>${esc(v.last_order||'없음')}</span></div>
