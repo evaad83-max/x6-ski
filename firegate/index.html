@@ -728,6 +728,37 @@
   #tab-vr .sheet-foot{display:flex; justify-content:space-between; align-items:center; gap:8px;
     padding:10px 12px; font-family:var(--mono); font-size:12px; color:var(--muted);}
   #tab-vr .sheet-foot b{color:var(--ink); font-weight:600}
+  /* 사이클 고정 주문표 · 완료 안내 */
+  #tab-vr .sheetlock{display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; margin:12px 10px 0;
+    padding:8px 10px; border:1px dashed var(--rule); border-radius:8px; background:rgba(0,0,0,.015);
+    font-family:var(--mono); font-size:11px; color:var(--muted); line-height:1.5}
+  #tab-vr .sheetlock .lk{font-family:var(--label); font-size:11px; letter-spacing:.08em; color:var(--ink);
+    padding:1px 6px; border-radius:5px; background:color-mix(in srgb, var(--ink) 8%, transparent)}
+  #tab-vr .sheetlock b{color:var(--ink); font-weight:600}
+  #tab-vr .sheetdone{margin:8px 10px 0; padding:10px 12px; border:1px solid var(--ok); border-radius:8px;
+    background:var(--leaf-bg); color:var(--ok); font-size:12.5px; line-height:1.5}
+  #tab-vr .sheetdone b{color:var(--ok); font-weight:700}
+  #tab-vr .sheetdone .sub{display:block; margin-top:3px; font-family:var(--mono); font-size:11px; color:var(--leaf)}
+  #tab-vr .row.done{cursor:default; background:rgba(0,0,0,.022)}
+  #tab-vr .row.done:active{background:rgba(0,0,0,.022)}
+  #tab-vr .row.done .qty b{color:var(--muted); font-weight:500}
+  #tab-vr .row.done .price{color:var(--muted)}
+  #tab-vr .row.done .pool{opacity:.7}
+  #tab-vr .row.done .box{border-style:dashed; border-color:var(--rule); background:transparent}
+  #tab-vr .row.done .box:after{content:""; position:absolute; left:4px; top:7px; width:8px; height:2px;
+    background:var(--muted); transform:none; border:0}
+  #tab-vr .row.done.filled .box{border-style:solid; border-color:color-mix(in srgb, var(--ok) 45%, transparent);
+    background:color-mix(in srgb, var(--ok) 12%, transparent)}
+  #tab-vr .row.done.filled .box:after{left:5px; top:1.5px; width:4px; height:9px; background:transparent;
+    border:solid var(--ok); border-width:0 2px 2px 0; transform:rotate(42deg)}
+  #tab-vr .row .stt{display:inline-block; margin-top:3px; padding:1px 6px; border-radius:5px;
+    font-family:var(--label); font-size:10px; letter-spacing:.04em; white-space:nowrap; line-height:1.5}
+  #tab-vr .row .stt.filled{background:var(--leaf-bg); color:var(--ok);
+    border:1px solid color-mix(in srgb, var(--ok) 30%, transparent)}
+  #tab-vr .row .stt.reserved{background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent);
+    border:1px solid color-mix(in srgb, var(--accent) 28%, transparent)}
+  #tab-vr .row .go:disabled{opacity:.3; cursor:default}
+  #tab-vr .actionbar button:disabled{opacity:.4; cursor:default}
   #tab-vr .actionbar{position:fixed; left:0; right:0; bottom:0; z-index:20;
     padding:10px 16px calc(10px + env(safe-area-inset-bottom));
     background:color-mix(in srgb, var(--paper) 92%, transparent);
@@ -1131,7 +1162,8 @@
           <button class="b" role="tab" data-tab="buy" aria-selected="true">매수표</button>
           <button class="s" role="tab" data-tab="sell" aria-selected="false">매도표</button>
         </nav>
-        <p class="qhelp" style="margin:10px 0 0"><b>주문표</b> 한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. <b>↗</b>는 그 줄만, 아래 <b>[당일 지정가]·[기간 잔량 예약]</b>은 선택한 줄 전체를 주문합니다.</p>
+        <div id="sheetBanner"></div>
+        <p class="qhelp" style="margin:10px 0 0"><b>주문표</b> 한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. <b>↗</b>는 그 줄만, 아래 <b>[당일 지정가]·[기간 잔량 예약]</b>은 선택한 줄 전체를 주문합니다. 표는 <b>사이클 기준</b>으로 고정되고, 이미 예약·체결된 줄은 잠깁니다.</p>
         <section class="sheet">
           <div class="sheet-head">
             <h2 id="sheetTitle">매수표</h2>
@@ -4230,6 +4262,8 @@ function vru_makeProfile(o){
   p.cycleDays = Math.max(1, Number(p.cycleDays)||14);
   p.trades = Array.isArray(p.trades) ? p.trades : [];
   p.snapshots = Array.isArray(p.snapshots) ? p.snapshots : [];
+  if(p.sheet && (!p.sheet.base || !Array.isArray(p.sheet.orders))) p.sheet = null;
+  if(p.sheet) p.sheet.orders = p.sheet.orders.filter(o=> o && o.side && isFinite(Number(o.price)));
   if(!p.base || !isFinite(Number(p.base.V))){
     const legacy = p.trades.length > 0 || p.snapshots.length > 0;
     p.base = {kind: legacy ? 'manual' : 'open', day: legacy ? today : (p.createdAt || today),
@@ -4319,7 +4353,7 @@ function vru_ladderPrice(p, side, have){
 }
 function vru_buildLadder(p, side, d){
   const rows = [];
-  const unit = Math.max(1, Math.floor(Number(vru_CFG.unit)||1));
+  const unit = Math.max(1, Math.floor(Number(p.unit != null ? p.unit : vru_CFG.unit)||1));
   const H = Math.floor(Number(p.H)||0);
   const V = Number(p.V)||0;
   if(!(V > 0)) return {rows:rows, note:'V값을 먼저 입력하거나 새 VR을 만들어 주세요.'};
@@ -4363,6 +4397,71 @@ function vru_buildLadder(p, side, d){
     }
   }
   return {rows:rows, note: rows.length ? '' : '조건에 맞는 주문이 없습니다.'};
+}
+
+/* ---------- 사이클 고정 주문표 ----------
+   사이클이 바뀌기 전에는 체결로 H·Pool이 달라져도 매수·매도표를 그대로 보여 준다.
+   표를 만든 기준(base)과 줄별 주문 상태(filled 체결 / reserved 예약)를 프로필에 함께 저장하고,
+   사이클 갱신·장부 재적용·VR 생성 때만 새 기준으로 표를 새로 만든다. */
+function vru_makeSheet(p){
+  const start = p.cycStart || p.start || vru_todayStr();
+  return {
+    cycle: Number(p.cyc)||1,
+    start: start,
+    end: p.cycEnd || vru_cycleEndOf(start, p.cycleDays),
+    at: new Date().toISOString(),
+    base: {
+      H: Number(p.H)||0, pool: Number(p.pool)||0, V: Number(p.V)||0,
+      band: Math.min(0.5, Math.max(0.01, Number(p.band)||0.15)), g: Math.max(1, Number(p.g)||10),
+      csp: Number(p.csp)||0, bought: Math.max(0, Number(p.bought)||0),
+      unit: Math.max(1, Math.floor(Number(vru_CFG.unit)||1)),
+      poolLimit: vru_usageLimit(p)
+    },
+    orders: []
+  };
+}
+/* 표를 지금 장부 기준으로 다시 만들고 상태를 지운다(새 사이클·장부 재적용 때) */
+function vru_sheetFreeze(p){
+  if(!p) return null;
+  p.sheet = vru_makeSheet(p);
+  return p.sheet;
+}
+function vru_sheetOf(p){
+  if(!p) return null;
+  if(!p.sheet || !p.sheet.base || !(Number(p.sheet.base.V) > 0)) p.sheet = vru_makeSheet(p);
+  if(!Array.isArray(p.sheet.orders)) p.sheet.orders = [];
+  return p.sheet;
+}
+/* 표를 만들 때 쓰는 값 — 장부의 살아 있는 숫자 대신 사이클 기준값을 덮어쓴 사본 */
+function vru_sheetBase(p){ return Object.assign({}, p, vru_sheetOf(p).base); }
+function vru_okey(side, price){
+  return String(side) + '|' + (Math.round((Number(price)||0)*100)/100).toFixed(2);
+}
+function vru_rowState(p, side, row){
+  if(!row || !row.qty) return '';
+  const s = vru_sheetOf(p);
+  const key = vru_okey(side, row.price);
+  for(let i=0; i<s.orders.length; i++){
+    const o = s.orders[i];
+    if(o && vru_okey(o.side, o.price) === key) return (o.status === 'filled') ? 'filled' : 'reserved';
+  }
+  return '';
+}
+function vru_markOrders(side, rows, status){
+  if(!vru_P) return;
+  const s = vru_sheetOf(vru_P);
+  const at = new Date().toISOString();
+  (rows||[]).forEach(r=>{
+    if(!r || !r.qty) return;
+    const key = vru_okey(side, r.price);
+    let hit = null;
+    for(let i=0; i<s.orders.length; i++){
+      const o = s.orders[i];
+      if(o && vru_okey(o.side, o.price) === key){ hit = o; break; }
+    }
+    if(!hit){ hit = {side: side, price: Number(r.price)||0, qty: Number(r.qty)||0}; s.orders.push(hit); }
+    hit.status = status; hit.at = at;
+  });
 }
 
 /* ---------- 거래 원장 · 사이클 스냅샷 · 재계산 ---------- */
@@ -4582,7 +4681,6 @@ function vru_renderBook(){
 
 function vru_renderSheet(){
   const box = $('rows');
-  const unit = Number(vru_CFG.unit)||1;
   const data = vru_LADDER[vru_TAB] || [];
   if(!box) return;
   $('sheetTitle').textContent = vru_TAB==='buy'? '매수표' : '매도표';
@@ -4590,39 +4688,85 @@ function vru_renderSheet(){
   $('sheetMeta').textContent = (vru_P? vru_P.symbol : '') + ' · ' +
     ((vru_CFG.trde==='30'?'LOC':'지정가') + ' · 기간 잔량 · 한도 ' + lim + (vru_P? ' ('+vru_usd(vru_budgetTotal(vru_P))+')' : ''));
   if(!data.length){
-    box.innerHTML = `<div class="empty">${vru_LADDER.note || '표시할 구간이 없습니다.'}</div>`;
+    box.innerHTML = `<div class="empty">${(vru_LADDER.notes && vru_LADDER.notes[vru_TAB]) || '표시할 구간이 없습니다.'}</div>`;
   } else {
     box.innerHTML = data.map((r,i)=>{
-      const sel = (vru_SEL[vru_TAB]||[]).indexOf(i) >= 0;
+      const st = r.status || '';
+      const done = !!st;
+      const sel = !done && (vru_SEL[vru_TAB]||[]).indexOf(i) >= 0;
       const total = (r.after != null) ? r.after : r.qty;
       const ord = vru_n0(r.qty) + '주 ' + (vru_TAB==='buy' ? '매수' : '매도');
-      return `<div class="row ${vru_TAB} ${sel?'sel':''}" data-i="${i}">
+      const badge = st === 'filled' ? '<span class="stt filled">체결 완료</span>'
+        : (st === 'reserved' ? '<span class="stt reserved">예약 완료</span>' : '');
+      return `<div class="row ${vru_TAB} ${sel?'sel':''} ${done?('done '+st):''}" data-i="${i}"${done?' aria-disabled="true"':''}>
         <span class="box"></span>
-        <span class="qty"><b>${vru_n0(total)}주</b><i>${ord}</i></span>
+        <span class="qty"><b>${vru_n0(total)}주</b><i>${ord}</i>${badge}</span>
         <span class="price">${vru_usd(r.price)}<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i></span>
         <span class="pool">${vru_usdTrunc(r.poolAfter)}<i>체결 후</i></span>
-        <button class="go" data-one="${i}">↗</button>
+        <button class="go" data-one="${i}"${done?' disabled aria-label="이미 주문이 완료된 줄"':' aria-label="이 줄만 주문"'}>↗</button>
       </div>`;
     }).join('');
   }
-  const selList = (vru_SEL[vru_TAB]||[]).filter(i => data[i] && data[i].qty);
+  const selList = (vru_SEL[vru_TAB]||[]).filter(i => data[i] && data[i].qty && !data[i].status);
   vru_SEL[vru_TAB] = selList;
   let sum = 0, qsum = 0;
   selList.forEach(i=>{ const r = data[i]; sum += (vru_TAB==='buy'? (r.cash||r.qty*r.price) : r.qty*r.price); qsum += r.qty; });
-  $('footLeft').textContent = '사다리 ' + data.length + '행';
+  const doneN = data.filter(r=>!!r.status).length;
+  $('footLeft').textContent = '사다리 ' + data.length + '행' + (doneN? ' · 완료 ' + doneN : '');
   $('footRight').innerHTML = data.length
-    ? (selList.length ? `<b>${selList.length}건 · ${vru_n0(qsum)}주 · ${vru_usd(sum)}</b>` : '전체 해제됨')
+    ? (selList.length ? `<b>${selList.length}건 · ${vru_n0(qsum)}주 · ${vru_usd(sum)}</b>` : (doneN === data.length ? '남은 주문 없음' : '전체 해제됨'))
     : '주문 없음';
   $('selSum').innerHTML = selList.length
     ? `<b>${selList.length}건 선택</b><span>${vru_n0(qsum)}주 · ${vru_usd(sum)}</span>`
     : `<b>0건 선택</b><span>합계 $0.00</span>`;
   vru_syncMaster();
+  vru_renderSheetBanner();
+  vru_syncOrderButtons();
+}
+
+/* 주문표 상단 — 사이클 고정 기준과 완료 안내 */
+function vru_renderSheetBanner(){
+  const box = $('sheetBanner');
+  if(!box || !vru_P) return;
+  const sh = vru_sheetOf(vru_P);
+  const buy = vru_LADDER.buy || [], sell = vru_LADDER.sell || [];
+  const all = buy.concat(sell);
+  const filled = all.filter(r=>r.status === 'filled').length;
+  const reserved = all.filter(r=>r.status === 'reserved').length;
+  const left = vru_validRows('buy').length + vru_validRows('sell').length;
+  const day = String(sh.at || '').slice(0, 10);
+  let html = `<div class="sheetlock"><span class="lk">사이클 고정</span>`
+    + `<span><b>${vru_rangeTxt(sh.start, sh.end)}</b></span>`
+    + `<span>기준 ${dot(day)} · H <b>${vru_n0(sh.base.H)}주</b> · Pool <b>${vru_usd(sh.base.pool)}</b> · V <b>${vru_usd(sh.base.V)}</b></span>`
+    + `</div>`;
+  if((filled + reserved) > 0){                       /* 예약·체결된 줄이 하나라도 있으면 */
+    if(left === 0){
+      html += `<div class="sheetdone"><b>이번 사이클 예약·체결이 모두 완료되어 추가 주문할 내역이 없습니다.</b>`
+        + `<span class="sub">체결 ${filled}건 · 예약 ${reserved}건 · 다음 갱신일 ${dot(sh.end)}</span></div>`;
+    } else {
+      html += `<div class="sheetlock"><span>체결 <b>${filled}</b>건 · 예약 <b>${reserved}</b>건 완료 · 남은 주문 <b>${left}</b>건</span></div>`;
+    }
+  }
+  box.innerHTML = html;
+}
+
+/* 하단 주문 버튼 — 이 탭에 남은 줄이 없으면 잠근다 */
+function vru_syncOrderButtons(){
+  const left = vru_validRows(vru_TAB).length;
+  const done = left === 0;
+  const msg = done ? '이번 사이클은 이 표에 남은 주문이 없습니다' : '';
+  ['btnReserve','btnDay'].forEach(id=>{
+    const el = $(id);
+    if(!el) return;
+    el.disabled = done;
+    el.title = msg;
+  });
 }
 
 /* 전체 선택 마스터 — 기본은 전부 선택, 일부만 해제할 수 있다 */
 function vru_validRows(tab){
   const d = vru_LADDER[tab] || [];
-  return d.map((r,i)=> (r && r.qty) ? i : -1).filter(i=> i >= 0);
+  return d.map((r,i)=> (r && r.qty && !r.status) ? i : -1).filter(i=> i >= 0);
 }
 function vru_selectAllRows(tab){
   vru_SEL[tab] = vru_validRows(tab);
@@ -4689,14 +4833,19 @@ function vru_recalc(){
   if(!vru_P) return;
   vru_syncBands(vru_P);
   const d = vru_todayStr();
-  const b = vru_buildLadder(vru_P, 'buy', d);
-  const s = vru_buildLadder(vru_P, 'sell', d);
-  vru_LADDER = {buy:b.rows, sell:s.rows, note: (vru_TAB==='buy'? b.note : s.note)};
+  const sv = vru_sheetBase(vru_P);            /* 사이클 고정 기준으로 표를 만든다 */
+  const b = vru_buildLadder(sv, 'buy', d);
+  const s = vru_buildLadder(sv, 'sell', d);
+  b.rows.forEach(r=>{ r.status = vru_rowState(vru_P, 'buy', r); });
+  s.rows.forEach(r=>{ r.status = vru_rowState(vru_P, 'sell', r); });
+  vru_LADDER = {buy:b.rows, sell:s.rows, note:(vru_TAB==='buy'? b.note : s.note),
+    notes:{buy:b.note, sell:s.note}};
   ['buy','sell'].forEach(t=>{
     const rows = vru_LADDER[t] || [];
-    const sig = rows.map(r=>[r.qty, r.price, r.after, r.poolAfter].join(':')).join('|');
+    const sig = (vru_sheetOf(vru_P).at || '') + '#' +
+      rows.map(r=>[r.qty, r.price, r.after, r.poolAfter, r.status||'-'].join(':')).join('|');
     if(sig !== vru_LADDER_SIG[t]){
-      /* 표가 새로 계산되었으면 전부 선택된 상태로 시작한다 */
+      /* 표가 새로 계산되었으면 선택 가능한 줄을 전부 선택된 상태로 시작한다 */
       vru_LADDER_SIG[t] = sig;
       vru_selectAllRows(t);
     } else {
@@ -4996,6 +5145,7 @@ function vru_openBookEdit(){
     vru_P.csp = pool; vru_P.bought = 0;
     if(price > 0) vru_P.price = price;
     vru_syncBands(vru_P);
+    vru_sheetFreeze(vru_P);                /* 고친 장부가 새 기준 */
     vru_pushLog('book');
     vru_persist(); vru_fillBookInputs(); vru_recalc(); vru_closeModal();
     vru_toast('장부를 저장했습니다 — V ' + vru_usd(vru_P.V));
@@ -5045,6 +5195,7 @@ function vru_applyCycle(price){
     addPool: !!vru_CFG.addPool, cycleNo: (Number(vru_P.cyc)||0) + 1
   };
   vru_nextCycle(vru_P, price, vru_todayStr());
+  vru_sheetFreeze(vru_P);                  /* 새 사이클 — 주문표를 새 V·Pool 기준으로 다시 만든다 */
   snap.newFrom = vru_P.cycStart; snap.newTo = vru_P.cycEnd;
   snap.postV = vru_P.V; snap.postPool = vru_P.pool;
   vru_P.snapshots = (vru_P.snapshots||[]).concat([snap]);
@@ -5059,7 +5210,7 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     vru_TAB = btn.dataset.tab;
     document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b===btn)));
-    vru_LADDER.note = '';
+    vru_LADDER.note = (vru_LADDER.notes && vru_LADDER.notes[vru_TAB]) || '';
     vru_selectAllRows(vru_TAB);
     vru_recalc();
   });
@@ -5072,13 +5223,16 @@ vrg('chkAll').addEventListener('change', ev=>{
 vrg('rows').addEventListener('click', ev=>{
   const one = ev.target.closest('[data-one]');
   if(one){
+    if(one.disabled) return;
     vru_openConfirm([Number(one.dataset.one)], 'list', 'reserve');
     return;
   }
   const row = ev.target.closest('.row');
   if(!row) return;
   const i = Number(row.dataset.i);
-  if(!vru_LADDER[vru_TAB][i] || !vru_LADDER[vru_TAB][i].qty) return;
+  const r = vru_LADDER[vru_TAB][i];
+  if(!r || !r.qty) return;
+  if(r.status) return;                 /* 예약·체결된 줄은 잠김 */
   const list = vru_SEL[vru_TAB] || [];
   const at = list.indexOf(i);
   if(at >= 0) list.splice(at,1); else list.push(i);
@@ -5115,6 +5269,7 @@ function vru_doApplyManual(){
   const px = Number($('l_price').value)||0; if(px>0) vru_P.price = px;
   vru_P.base = {kind:'manual', day:vru_todayStr(), V:vru_P.V, pool:vru_P.pool, H:vru_P.H, A:vru_P.A, fb:vru_P.fb};
   vru_syncBands(vru_P);
+  vru_sheetFreeze(vru_P);                  /* 직접 고친 장부가 새 기준 — 주문표 다시 만든다 */
   vru_pushLog('book');
   vru_persist(); vru_recalc();
   vru_toast('장부를 적용했습니다 — V ' + vru_usd(vru_P.V) + ' · ' + vru_usd(vru_P.mn) + ' ~ ' + vru_usd(vru_P.mx));
@@ -5209,7 +5364,7 @@ function vru_doFill(side, n, price, day, fee){
 /* ---------- 주문 확인/전송 ---------- */
 function vru_selectedRows(){
   const data = vru_LADDER[vru_TAB] || [];
-  return (vru_SEL[vru_TAB]||[]).slice().sort((a,b)=>a-b).map(i=>data[i]).filter(r=>r && r.qty);
+  return (vru_SEL[vru_TAB]||[]).slice().sort((a,b)=>a-b).map(i=>data[i]).filter(r=> r && r.qty && !r.status);
 }
 function vru_rsrvDates(){
   const s = ($('l_start') && $('l_start').value) || vru_CFG.rsrvStart || vru_todayStr();
@@ -5509,7 +5664,7 @@ function vru_fromState(raw){
 function vru_toRaw(p){
   const keep = ['id','name','account','symbol','stex','kind','deposit','band','g','poolLimit','cycleDays',
     'start','cycStart','cycEnd','cyc','V','pool','csp','H','A','fb','bought','price',
-    'createdAt','lastRefresh','resumed','trades','snapshots','base'];
+    'createdAt','lastRefresh','resumed','trades','snapshots','base','sheet'];
   const o = {};
   keep.forEach(k=>{ if(p[k] !== undefined && p[k] !== null) o[k] = p[k]; });
   o.id = String(p.id || '');
@@ -5525,6 +5680,15 @@ function vru_toRaw(p){
   o.cyc = Math.max(1, Math.round(Number(o.cyc) || 1));
   o.trades = Array.isArray(o.trades) ? o.trades : [];
   o.snapshots = Array.isArray(o.snapshots) ? o.snapshots : [];
+  if(o.sheet && typeof o.sheet === 'object' && o.sheet.base){
+    o.sheet = Object.assign({}, o.sheet);
+    o.sheet.base = Object.assign({}, o.sheet.base);
+    o.sheet.orders = Array.isArray(o.sheet.orders)
+      ? o.sheet.orders.filter(x=> x && x.side && isFinite(Number(x.price)))
+      : [];
+  } else {
+    delete o.sheet;
+  }
   return o;
 }
 
@@ -5745,6 +5909,7 @@ function vru_submitWizard(){
     p.lastRefresh = vru_todayStr();
     p.base = {kind:'manual', day:vru_todayStr(), V:V, pool:pool, H:H, A:A, fb:Number(p.fb)||0};
     vru_syncBands(p);
+    vru_sheetFreeze(p);                    /* 지금 장부가 새 사이클 기준 — 주문표를 새로 만든다 */
     vru_register(p);
     if(vru_PID === vru_WID){ vru_P = p; vru_fillBookInputs(); }
     vru_closeWizard();
@@ -5768,6 +5933,7 @@ function vru_submitWizard(){
     base: {kind:'open', day: vru_todayStr(), V: V, pool: pool, H: H, A: A, fb: 0}
   });
   vru_register(p);
+  vru_sheetFreeze(p);                      /* 만든 때의 장부가 이번 사이클 주문표 기준 */
   vru_saveLog(p.id, []);
   vru_LOG = [{date: vru_todayStr(), act:'create', cyc: p.cyc, start: p.cycStart, V: p.V,
     mn: p.mn, mx: p.mx, csp: p.csp, bought: 0, H: p.H, A: p.A, fb: 0, pool: p.pool, orders:''}];
@@ -5919,15 +6085,21 @@ function vru_doRsrv(){
 function vru_openConfirm(idxList, source, orderKind){
   if(!vru_P){ vru_toast('VR을 먼저 선택해 주세요.'); return; }
   const data = vru_LADDER[vru_TAB] || [];
-  const picked = (idxList || []).map(i => data[i]).filter(r => r && r.qty);
+  const picked = (idxList || []).map(i => data[i]).filter(r => r && r.qty && !r.status);
   const side = vru_TAB;
   const kind = orderKind || 'reserve';
   const sideLabel = side === 'buy' ? '매수' : '매도';
   const trdeLabel = vru_CFG.trde === '30' ? 'LOC' : '지정가';
-  const whole = (vru_buildLadder(vru_P, side) || {rows:[]}).rows;
+  /* 사이클 고정 표에서 아직 주문하지 않은 줄만 보낼 수 있다 */
+  const whole = (vru_buildLadder(vru_sheetBase(vru_P), side) || {rows:[]}).rows
+    .filter(r=> r && r.qty && !vru_rowState(vru_P, side, r));
   const total = whole.reduce((s,r)=> s + (side === 'buy' ? (r.cash || r.qty*r.price) : r.qty*r.price), 0);
   const acct = vru_P.account ? ('실전 · ' + vru_maskAcct(vru_P.account)) : '실전 · 저장소 Secrets';
   const period = (vru_P.cycStart ? vru_P.cycStart.replace(/-/g,'.') : '—') + ' ~ ' + (vru_P.cycEnd ? vru_P.cycEnd.replace(/-/g,'.') : '—');
+  if(!whole.length){
+    vru_toast('이번 사이클 ' + sideLabel + '는 예약·체결이 끝나 보낼 주문이 남아 있지 않습니다.');
+    return;
+  }
 
   if(kind === 'day'){
     $('vrModal').innerHTML = `
@@ -5987,8 +6159,11 @@ async function vru_sendOrders(list, side, live, orderKind){
   vru_dispatch({mode:'reserve', live:'true', profile:vru_P.id,
     trde:(vru_CFG.trde === '30' ? '30' : '00'), confirm:'LIVE'},
     'VR 예약주문 · ' + nm + ' · ' + (side === 'buy' ? '매수' : '매도') + ' ' + list.length + '건');
+  /* 보낸 줄은 이번 사이클에서 '예약 완료'로 잠근다(같은 줄을 또 보내지 않도록) */
+  vru_markOrders(side, list, 'reserved');
   vru_pushLog(side + '_ord', {orders: list.map(r=>`${side}|limit|${vru_n2(r.price)}|${r.qty}`).join(' ; ')});
   vru_saveLog(vru_P.id, vru_LOG);
+  vru_persist(); vru_recalc();
   vru_toast('예약주문 실행을 요청했어요 — 진행 상태는 아래 실행 줄에서 확인하세요.');
 }
 

@@ -1,6 +1,6 @@
 /* FireGate PWA 서비스 워커 — /firegate/ 범위의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'firegate-shell-v11'; /* 화면 구성이 바뀌면 올린다(v11: V4 거래 내역 YYYYMMDD 날짜 파싱 및 한국 정산일(KST) 기준 통일) */
+const CACHE = 'firegate-shell-v12'; /* 화면 구성이 바뀌면 올린다(v12: VR 주문표를 사이클 기준으로 고정하고 예약·체결된 줄을 잠금) */
 const SHELL = [
   './',
   './index.html',
