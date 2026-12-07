@@ -692,7 +692,7 @@
   #tab-vr .sheet-head h2{font-family:var(--label); font-size:16px; letter-spacing:.08em; margin:0; text-transform:uppercase; white-space:nowrap}
   #tab-vr .sheet-head .meta{font-family:var(--mono); font-size:10.5px; color:var(--muted); text-align:right; min-width:0;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  #tab-vr .thead, #tab-vr .row{display:grid; grid-template-columns:24px minmax(52px,.9fr) minmax(60px,1fr) minmax(62px,1.1fr) 34px;
+  #tab-vr .thead, #tab-vr .row{display:grid; grid-template-columns:24px minmax(58px,.95fr) minmax(58px,1fr) minmax(60px,1.05fr) 34px;
     align-items:center; gap:5px; padding:0 10px;}
   #tab-vr .thead{font-family:var(--label); font-size:10.5px; letter-spacing:.06em; color:var(--muted);
     text-transform:uppercase; padding-top:6px; padding-bottom:6px; border-bottom:1px solid var(--rule);
@@ -4737,12 +4737,12 @@ function vru_renderSheetBanner(){
   const day = String(sh.at || '').slice(0, 10);
   let html = `<div class="sheetlock"><span class="lk">사이클 고정</span>`
     + `<span><b>${vru_rangeTxt(sh.start, sh.end)}</b></span>`
-    + `<span>기준 ${dot(day)} · H <b>${vru_n0(sh.base.H)}주</b> · Pool <b>${vru_usd(sh.base.pool)}</b> · V <b>${vru_usd(sh.base.V)}</b></span>`
+    + `<span>기준 ${md(day)} · H <b>${vru_n0(sh.base.H)}주</b> · Pool <b>${vru_usd(sh.base.pool)}</b> · V <b>${vru_usd(sh.base.V)}</b></span>`
     + `</div>`;
   if((filled + reserved) > 0){                       /* 예약·체결된 줄이 하나라도 있으면 */
     if(left === 0){
       html += `<div class="sheetdone"><b>이번 사이클 예약·체결이 모두 완료되어 추가 주문할 내역이 없습니다.</b>`
-        + `<span class="sub">체결 ${filled}건 · 예약 ${reserved}건 · 다음 갱신일 ${dot(sh.end)}</span></div>`;
+        + `<span class="sub">체결 ${filled}건 · 예약 ${reserved}건 · 다음 갱신 ${md(sh.end)}</span></div>`;
     } else {
       html += `<div class="sheetlock"><span>체결 <b>${filled}</b>건 · 예약 <b>${reserved}</b>건 완료 · 남은 주문 <b>${left}</b>건</span></div>`;
     }
