@@ -1231,7 +1231,7 @@
   </div>
   <div class="sync-bar">
     <span>● 캠·날씨 실시간 (<span id="syncTime">--:--</span> 확인)</span>
-    <span>오픈 슬로프 <strong>12/7(월) 08:30</strong> · 주말 추천 12/5(토) 기준</span>
+    <span>오픈 슬로프 <strong>12/7(월) 08:30</strong> · <span id="recBasisShort">주말 추천 12/11~13 기준</span></span>
   </div>
 </header>
 
@@ -1567,7 +1567,7 @@
     <section class="panel rec-panel" id="recPanel">
       <div class="rec-head">
         <h2>🏆 주말 스키장 추천 순위</h2>
-        <span>12/5(토)~6(일) 날씨·설질·오픈 기준 (거리 제외) · 다음 주말(12/11~13)은 🌦️ 날씨 비교 탭 참고</span>
+        <span id="recBasisLine">12/11(금)~13(일) 날씨·설질·오픈 기준 (거리 제외) · 다음 주말(12/18~20)은 🌦️ 날씨 비교 탭 참고</span>
       </div>
       <div id="recContent"></div>
     </section>
@@ -1977,17 +1977,21 @@
 
   function condKo(cond) {
     const c = (cond || '').toLowerCase();
+    if (c.includes('heavy rain')) return '강한 비';
     if (c.includes('freezing rain')) return '어는 비';
     if (c.includes('freezing drizzle')) return '어는 이슬비';
-    if (c.includes('thunder')) return '뇌우';
-    if (c.includes('fog')) return '안개';
-    if (c.includes('heavy snow') || c.includes('blizzard')) return '많은 눈';
-    if (c.includes('snow shower')) return '소나기 눈';
-    if (c.includes('overcast')) return '흐림';
-    if (c.includes('heavy rain')) return '강한 비';
     if (c.includes('rain')) return '비';
     if (c.includes('drizzle')) return '이슬비';
+    if (c.includes('thunder')) return '뇌우';
+    if (c.includes('heavy snow') || c.includes('blizzard')) return '많은 눈';
+    if (c.includes('snow shower')) return '눈 소나기';
+    if (c.includes('flurr')) return '눈발';
     if (c.includes('snow')) return '눈';
+    if (c.includes('sleet') || c.includes('wintry') || c.includes('mix')) return '진눈깨비';
+    if (c.includes('shower')) return '소나기';
+    if (c.includes('haze')) return '연무';
+    if (c.includes('fog') || c.includes('mist')) return '안개';
+    if (c.includes('overcast')) return '흐림';
     if (c.includes('mostly clear') || c === 'clear') return '맑음';
     if (c.includes('partly cloudy')) return '구름 조금';
     if (c.includes('mostly cloudy')) return '구름 많음';
@@ -2103,7 +2107,7 @@
         { n: '래빗', m: '342m', open: true, avg: '10.0%', lift: 'A', access: '챌린지하우스 앞 A 리프트(4인승)로 래빗 상단에 올라 진입해요. 상단은 드래곤과 이어져 중급자가 빠르게 내려오고, 드래곤에서 이어 타면 약 1.5km가 돼요.', note: '챌린지하우스 쪽에서 반복 연습하기 좋은 초급 코스예요.' }
       ] },
       { lvl: '중급', cls: 'lvl-mid', items: [
-        { n: '제브라', m: '342m', avg: '27.8%', lift: 'B · C', access: 'B·C 리프트로 알프하우스 정상에 올라 호스를 타고 중단 분기에서 제브라로 들어가 스키하우스로 내려와요. 하단만 열릴 때는 A1 리프트로 팬더 상단에 올라 제브라 하단으로 바로 들어가요.', note: '상급으로 가기 전 속도감을 익히기 좋아요. (12/5 미개장)' },
+        { n: '제브라', m: '342m', avg: '27.8%', lift: 'B · C', access: 'B·C 리프트로 알프하우스 정상에 올라 호스를 타고 중단 분기에서 제브라로 들어가 스키하우스로 내려와요. 하단만 열릴 때는 A1 리프트로 팬더 상단에 올라 제브라 하단으로 바로 들어가요.', note: '상급으로 가기 전 속도감을 익히기 좋아요. (12/7 미개장)' },
         { n: '드래곤', m: '608m', avg: '22.0%', lift: 'B · C', access: '챌린지하우스 앞 B 리프트(4인승)로 알프하우스 정상에 올라 진입해요. 굽이쳐 내려와 래빗과 합류한 뒤 챌린지하우스로 돌아와요.', note: '알프하우스 정상에서 내려오는 대표 중급 코스예요(래빗 연결 시 1,500m).' },
         { n: '호스', m: '493m', avg: '16.1%', lift: 'B · C · D', access: 'B·C·D 리프트로 알프하우스 정상에 올라 진입해요. 중단에서 제브라와 페가수스로 갈라져요.', note: '중급 코스 중 평균 경사가 완만해 첫 중급 도전에 알맞아요.' },
         { n: '페가수스', m: '343m', avg: '28.4%', lift: 'B · C · D', access: 'C 또는 D 리프트로 정상에 올라 호스를 타고 중단 분기에서 페가수스로 들어가 중앙 하단으로 내려와요.', note: '스키하우스 방면으로 내려오는 경사감 있는 중급 코스예요.' },
@@ -2172,44 +2176,289 @@
     ]
   };
 
-  const WEEKEND_REC = [
+  /* @@REC-AUTO-START@@ 주말 추천 순위 — 매주 월요일 00:00(KST)에 다음 금·토·일 기준으로 자동 갱신 @@
+     기준 주말 = 이번 주 금·토·일. 일요일이 끝나 월요일 00:00이 되면 다가오는 금·토·일로 넘어가고
+     순위·라벨·추천 이유도 새 예보로 다시 계산한다.
+       · 날씨·설질 : lastWeatherData[rk].days (금·토·일 예보의 상태·강수확률·기온)
+       · 오픈 면수 : RESORT_SLOPES 의 open 표시
+     예보를 아직 받지 못했으면 아래 REC_BASELINE(12/11~13 정적 문구)을 그대로 쓴다. */
+  const REC_KEYS = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
+  const REC_SHORT = { yongpyong: '용평', alpensia: '알펜시아', high1: '하이원', wellihilli: '웰리힐리', elysian: '엘리시안', jisan: '지산' };
+  const REC_ALT_BONUS = { yongpyong: 1.5, alpensia: 1.5, high1: 3, wellihilli: 1, elysian: 0.5, jisan: 0 };
+  const REC_LEVEL_SHORT = { '초급': '초', '초중급': '초중', '중급': '중', '중상급': '중상', '상급': '상', '최상급': '최상' };
+  const REC_BASELINE_DATES = ['2026-12-11', '2026-12-12', '2026-12-13'];
+
+  /* 예보를 받기 전에 보여 줄 정적 문구 — 2026-12-11(금)~13(일) 기준, 12/7 오전 예보·오픈 현황으로 계산한 값 */
+  const REC_BASELINE = [
     {
-      cat: '추천 (날씨·설질·오픈 기준 상위)',
+      cat: '추천 (12/11~13 날씨·설질·오픈 상위)',
       cls: 'cat-good',
       items: [
-        { rk: 'yongpyong', rank: 1, name: '모나 용평', tag: '추천', meta: '오픈 4면(초·중·상·최상) · 토 12시 전 맑음 · 2~9°C', reason: '가장 먼저 개장해 난이도별 4면이 모두 열려 있고, 토요일 오후 1시 비 오기 전까지 오전 설질과 코스 선택지가 가장 좋아요.' },
-        { rk: 'high1', rank: 2, name: '하이원 리조트', tag: '추천', meta: '정상 1,340m · 오픈 2면(초급) · 일 낮 흐림/소강', reason: '거리를 빼면 해발 고도가 가장 높아 영상 기온에서도 설질 방어력이 제일 좋고, 일요일 낮엔 비가 잦아들어 타기 무난해요.' }
+        { rk: 'yongpyong', rank: 1, name: '모나 용평', tag: '추천', meta: '오픈 4면(초·초중·상·최상) · 토 눈발 60% · 낮 -2~4°C', reason: '난이도별 4면이 모두 열려 코스 선택지가 가장 넓어요. 금 이슬비 74% 뒤 토 눈발 60%로 눈이 쌓이고, 낮 최고 4°C라 오후엔 조금 풀려요.' },
+        { rk: 'high1', rank: 2, name: '하이원 리조트', tag: '추천', meta: '오픈 3면(초·상) · 토 눈발 49% · 낮 -1~5°C', reason: '초·상 3면이 열려 기본 코스는 갖춰졌어요. 금 이슬비 65% 뒤 토 눈발 49%·일 눈발 30%로 눈이 쌓이고, 낮 최고 5°C라 오후엔 조금 풀려요. 해발 1,340m 고도 덕에 기온이 더 낮게 유지돼요.' }
       ]
     },
     {
       cat: '보통 · 조건부',
       cls: 'cat-mid',
       items: [
-        { rk: 'wellihilli', rank: 3, name: '웰리힐리파크', tag: '조건부', meta: '오픈 2~3면(초·중급) · 일 낮 비 그침 · 2~10°C', reason: '일요일 낮엔 비가 그치지만, 토요일 오후 강한 비가 예보돼 있고 개장 초기라 오픈 슬로프 수가 아직 적어요.' },
-        { rk: 'alpensia', rank: 4, name: '알펜시아 리조트', tag: '조건부', meta: '오픈 1면(초급 알파) · 주말 이슬비 · 2~9°C', reason: '대관령 고원이라 기온은 낮은 편이지만, 초급 알파 1면만 운영 중이라 코스 다양성이 아쉬워요.' }
+        { rk: 'wellihilli', rank: 3, name: '웰리힐리파크', tag: '조건부', meta: '오픈 3면(초·중) · 토 구름 많음 · 낮 -1~5°C', reason: '초·중 3면이 열려 기본 코스는 갖춰졌어요. 금 이슬비 69% 예보가 있고, 낮 최고 5°C라 오후엔 조금 풀려요.' },
+        { rk: 'alpensia', rank: 4, name: '알펜시아 리조트', tag: '조건부', meta: '오픈 1면(초) · 토 눈발 60% · 낮 -2~4°C', reason: '초 1면만 운영 중이라 선택지가 거의 없어요. 금 이슬비 74% 뒤 토 눈발 60%로 눈이 쌓이고, 낮 최고 4°C라 오후엔 조금 풀려요.' }
       ]
     },
     {
-      cat: '비추천 (12/5~6 기준)',
+      cat: '비추천 (12/11~13 기준)',
       cls: 'cat-bad',
       items: [
-        { rk: 'elysian', rank: 5, name: '엘리시안 강촌', tag: '비추천', meta: '낮 최고 12°C · 습설/슬러시 우려 · 하단 3면 오픈', reason: '거리를 제외하면 낮 기온이 9~12°C로 가장 높고 토요일 밤까지 비가 내려 눈이 무거운 슬러시가 될 가능성이 커요.' },
-        { rk: 'jisan', rank: 6, name: '지산 포레스트', tag: '비추천', meta: '26/27 시즌 미개장', reason: '아직 시즌 개장 전이라 이번 주말엔 이용할 수 없어요. 다음 주 이후 개장 공지를 기다리는 게 좋아요.' }
+        { rk: 'elysian', rank: 5, name: '엘리시안 강촌', tag: '비추천', meta: '오픈 2면(초) · 토 구름 많음 · 낮 -1~8°C', reason: '초 2면만 열려 코스 선택지가 좁아요. 금 이슬비 70% 예보가 있고, 낮 기온이 8°C까지 올라 슬러시 위험이 커요.' },
+        { rk: 'jisan', rank: 6, name: '지산 포레스트', tag: '비추천', meta: '26/27 시즌 미개장', reason: '아직 26/27 시즌 개장 전이라 이번 주말엔 이용할 수 없어요. 개장 공지가 나오면 다시 확인해 드릴게요.' }
       ]
     }
   ];
 
-  function renderRecommendations() {
-    const q = document.getElementById('recQuickBar');
-    if (q) {
-      const chips = WEEKEND_REC.flatMap(cat =>
-        cat.items.map(it => `<button type="button" class="rec-qbtn ${cat.cls} ${activeResort === it.rk ? 'active' : ''}" data-rec-jump="${it.rk}">${it.rank}.${it.name.split(' ')[0] === '모나' ? '용평' : it.name.split(' ')[0]} (${it.tag})</button>`)
-      ).join('');
-      q.innerHTML = `<span class="rec-quick-title">🏆 주말순</span>${chips}`;
+  function recSeoulToday() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const m = {};
+    parts.forEach(p => { m[p.type] = p.value; });
+    return { y: parseInt(m.year, 10), mo: parseInt(m.month, 10), d: parseInt(m.day, 10) };
+  }
+
+  /* 이번 주 금·토·일. 월~목은 다가오는 금요일, 토·일은 진행 중인 주말.
+     일요일이 끝나 월요일 00:00이 되면 자동으로 다음 주 금·토·일이 된다. */
+  function recWeekendDates(weekOffset) {
+    const now = recSeoulToday();
+    const base = new Date(Date.UTC(now.y, now.mo - 1, now.d));
+    const wd = base.getUTCDay(); // 0=일 … 6=토
+    let delta;
+    if (wd >= 1 && wd <= 4) delta = 5 - wd;
+    else if (wd === 5) delta = 0;
+    else if (wd === 6) delta = -1;
+    else delta = -2;
+    const fri = new Date(base.getTime() + (delta + 7 * (weekOffset || 0)) * 86400000);
+    return [0, 1, 2].map(i => {
+      const d = new Date(fri.getTime() + i * 86400000);
+      return {
+        date: d.toISOString().slice(0, 10),
+        weekday: ['Fri', 'Sat', 'Sun'][i],
+        mm: d.getUTCMonth() + 1,
+        dd: d.getUTCDate()
+      };
+    });
+  }
+
+  function recRangeLabel(days) {
+    if (!days || days.length < 3) return '';
+    const a = days[0], b = days[2];
+    return a.mm === b.mm ? `${a.mm}/${a.dd}~${b.dd}` : `${a.mm}/${a.dd}~${b.mm}/${b.dd}`;
+  }
+
+  function recRangeLabelLong(days) {
+    if (!days || days.length < 3) return '';
+    const a = days[0], b = days[2];
+    return `${a.mm}/${a.dd}(금)~${b.dd}(일)`;
+  }
+
+  function recCondKind(cond) {
+    const c = String(cond || '').toLowerCase();
+    if (c.includes('thunder')) return 'storm';
+    if (c.includes('freezing rain')) return 'ice';
+    if (c.includes('sleet') || c.includes('wintry') || c.includes('mix')) return 'mix';
+    if (c.includes('snow') || c.includes('flurr')) return 'snow';
+    if (c.includes('rain') || c.includes('drizzle') || c.includes('shower')) return 'wet';
+    return 'dry';
+  }
+
+  function recSlopeStats(rk) {
+    const groups = RESORT_SLOPES[rk] || [];
+    const openLevels = [];
+    let openCount = 0;
+    groups.forEach(g => {
+      const opened = g.items.filter(s => s.open);
+      if (opened.length) {
+        openLevels.push(g.lvl);
+        openCount += opened.length;
+      }
+    });
+    return { openCount, openLevels };
+  }
+
+  function recWeekendStats(rk, days) {
+    const st = recSlopeStats(rk);
+    let score = st.openCount * 2 + st.openLevels.length * 2 + (REC_ALT_BONUS[rk] || 0);
+    let maxHigh = null, minLow = null, liquid = 0, snowDays = 0, dryDays = 0, windMax = 0, warm = 0, has = false;
+    (days || []).forEach(d => {
+      if (!d) return;
+      const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
+      const high = num(d.high_c);
+      const low = num(d.low_c);
+      const pIn = num(d.precip);
+      if (high === null && pIn === null) return;
+      has = true;
+      const p = (pIn || 0) / 100;
+      const h = high === null ? 0 : high;
+      const kind = recCondKind(d.condition || (d.daytime || {}).condition);
+      if (maxHigh === null || h > maxHigh) maxHigh = h;
+      if (low !== null && (minLow === null || low < minLow)) minLow = low;
+      warm += Math.max(0, h - 1) * 0.85;
+      if (kind === 'snow' || kind === 'mix') {
+        snowDays++;
+        score += h <= 2 ? 1.2 : 0.4;
+        score -= p * 0.6;
+      } else if (kind === 'wet' || kind === 'ice' || kind === 'storm') {
+        if (p > liquid) liquid = p;
+        score -= h >= 2 ? p * 3.2 : p * 1.6;
+      } else {
+        if (p < 0.2) dryDays++;
+        score -= h >= 2 ? p * 1.8 : p * 0.4;
+      }
+      const w = Number((d.daytime || {}).wind_kmh || d.wind_kmh || 0);
+      if (w > windMax) windMax = w;
+    });
+    if (has) score -= warm;
+    if (windMax >= 25) score -= 1.5;
+    if (st.openCount === 0) score = -100;
+    return Object.assign({ score, hasWeather: has, maxHigh, minLow, liquid, snowDays, dryDays, windMax }, st);
+  }
+
+  /* 카드 상단 한 줄: 오픈 면수 · 가장 눈에 띄는 날 · 낮 기온 범위 */
+  function recKeyDay(days) {
+    let snowBest = null, snowP = -1, wetBest = null, wetP = -1;
+    (days || []).forEach(d => {
+      if (!d) return;
+      const p = Number(d.precip || 0);
+      const kind = recCondKind(d.condition || (d.daytime || {}).condition);
+      if (kind === 'snow' || kind === 'mix') { if (p > snowP) { snowP = p; snowBest = d; } }
+      else if (kind === 'wet' || kind === 'ice' || kind === 'storm') { if (p > wetP) { wetP = p; wetBest = d; } }
+    });
+    const sat = (days || [])[1];
+    const best = snowBest || ((sat && Number(sat.precip || 0) <= 20) ? sat : wetBest) || sat;
+    if (!best) return '';
+    const p = Math.round(Number(best.precip || 0));
+    const label = `${WEEKDAY_KO[best.weekday] || ''} ${condKo(best.condition)}`;
+    return p >= 10 ? `${label} ${p}%` : label;
+  }
+
+  function recMetaText(rk, s, days) {
+    if (!s.openCount) return '26/27 시즌 미개장';
+    const levels = s.openLevels.map(l => REC_LEVEL_SHORT[l] || l).join('·');
+    const bits = [`오픈 ${s.openCount}면(${levels})`];
+    if (s.hasWeather) {
+      const key = recKeyDay(days);
+      if (key) bits.push(key);
+      if (s.minLow !== null && s.maxHigh !== null) bits.push(`낮 ${s.minLow}~${s.maxHigh}°C`);
+      else if (s.maxHigh !== null) bits.push(`낮 최고 ${s.maxHigh}°C`);
     }
+    return bits.join(' · ');
+  }
+
+  function recReasonText(rk, s, days) {
+    if (!s.openCount) {
+      return '아직 26/27 시즌 개장 전이라 이번 주말엔 이용할 수 없어요. 개장 공지가 나오면 다시 확인해 드릴게요.';
+    }
+    const n = s.openCount;
+    const lv = s.openLevels.map(l => REC_LEVEL_SHORT[l] || l).join('·');
+    let openTxt;
+    if (n >= 4 && s.openLevels.length >= 4) openTxt = `난이도별 ${n}면이 모두 열려 코스 선택지가 가장 넓어요.`;
+    else if (n >= 3) openTxt = `${lv} ${n}면이 열려 기본 코스는 갖춰졌어요.`;
+    else if (n === 2) openTxt = `${lv} 2면만 열려 코스 선택지가 좁아요.`;
+    else openTxt = `${lv} 1면만 운영 중이라 선택지가 거의 없어요.`;
+    if (!s.hasWeather) return openTxt;
+
+    const wet = [], snow = [];
+    (days || []).forEach(d => {
+      if (!d) return;
+      const kind = recCondKind(d.condition || (d.daytime || {}).condition);
+      const p = Math.round(Number(d.precip || 0));
+      const wx = d.condition || (d.daytime || {}).condition;
+      const item = p >= 10
+        ? `${WEEKDAY_KO[d.weekday] || ''} ${condKo(wx)} ${p}%`
+        : `${WEEKDAY_KO[d.weekday] || ''} ${condKo(wx)}`;
+      if (kind === 'snow' || kind === 'mix') snow.push(item);
+      else if (kind === 'wet' || kind === 'ice' || kind === 'storm') wet.push(item);
+    });
+    let wxTxt;
+    if (snow.length && wet.length) wxTxt = `${wet.join('·')} 뒤 ${snow.join('·')}로 눈이 쌓이고`;
+    else if (snow.length) wxTxt = `${snow.join('·')} 예보로 눈이 쌓이고`;
+    else if (wet.length) wxTxt = `${wet.join('·')} 예보가 있고`;
+    else wxTxt = '토·일은 비 소식이 없고';
+    const hi = s.maxHigh === null ? 0 : s.maxHigh;
+    const tempTxt = hi <= 2
+      ? `낮에도 ${hi}°C 안팎이라 설질이 잘 버텨요`
+      : (hi <= 5 ? `낮 최고 ${hi}°C라 오후엔 조금 풀려요` : `낮 기온이 ${hi}°C까지 올라 슬러시 위험이 커요`);
+    const altTxt = rk === 'high1' ? ' 해발 1,340m 고도 덕에 기온이 더 낮게 유지돼요.' : '';
+    return `${openTxt} ${wxTxt}, ${tempTxt}.${altTxt}`;
+  }
+
+  function recWeekendPlan() {
+    const days = recWeekendDates();
+    const want = days.map(d => d.date);
+    const entries = REC_KEYS.map(rk => {
+      const wd = ((lastWeatherData[rk] || {}).days) || [];
+      /* 이번 주말 날짜의 예보만 쓴다 (지난 주말 예보가 남아 있으면 무시) */
+      const match = wd.length >= 3 && wd.slice(0, 3).every((d, i) => d && d.date === want[i]);
+      const useDays = match ? wd.slice(0, 3) : null;
+      return { rk, days: useDays, s: recWeekendStats(rk, useDays) };
+    });
+    const ready = entries.every(e => e.s.openCount === 0 || e.s.hasWeather);
+    if (!ready) return { days, cats: null };
+    const ranked = entries.slice().sort((a, b) =>
+      (b.s.score - a.s.score) ||
+      (b.s.openCount - a.s.openCount) ||
+      ((REC_ALT_BONUS[b.rk] || 0) - (REC_ALT_BONUS[a.rk] || 0)) ||
+      (REC_KEYS.indexOf(a.rk) - REC_KEYS.indexOf(b.rk))
+    );
+    const items = ranked.map((e, i) => ({
+      rk: e.rk,
+      rank: i + 1,
+      name: RESORT_NAMES[e.rk] || e.rk,
+      tag: i < 2 ? '추천' : (i < 4 ? '조건부' : '비추천'),
+      meta: recMetaText(e.rk, e.s, e.days),
+      reason: recReasonText(e.rk, e.s, e.days)
+    }));
+    return {
+      days,
+      cats: [
+        { cat: `추천 (${recRangeLabel(days)} 날씨·설질·오픈 상위)`, cls: 'cat-good', items: items.slice(0, 2) },
+        { cat: '보통 · 조건부', cls: 'cat-mid', items: items.slice(2, 4) },
+        { cat: `비추천 (${recRangeLabel(days)} 기준)`, cls: 'cat-bad', items: items.slice(4, 6) }
+      ]
+    };
+  }
+
+  function recBaselineMatches(days) {
+    return days.length === 3 && days.every((d, i) => d.date === REC_BASELINE_DATES[i]);
+  }
+
+  function recUpdateBasisLabels(days) {
+    const short = document.getElementById('recBasisShort');
+    if (short) short.textContent = `주말 추천 ${recRangeLabel(days)} 기준`;
+    const line = document.getElementById('recBasisLine');
+    if (line) {
+      const next = recWeekendDates(1);
+      line.textContent = `${recRangeLabelLong(days)} 날씨·설질·오픈 기준 (거리 제외) · 다음 주말(${recRangeLabel(next)})은 🌦️ 날씨 비교 탭 참고`;
+    }
+  }
+
+  let recLastHtml = '';
+  function renderRecommendations() {
+    const plan = recWeekendPlan();
+    recUpdateBasisLabels(plan.days);
+    const cats = plan.cats || (recBaselineMatches(plan.days) ? REC_BASELINE : null);
+    const q = document.getElementById('recQuickBar');
     const el = document.getElementById('recContent');
     if (!el) return;
-    el.innerHTML = WEEKEND_REC.map(cat => `
+    if (!cats) {
+      const html = `<div style="padding:14px;font-size:13.5px;color:var(--muted);">이번 주말(${recRangeLabel(plan.days)}) 예보를 불러오는 중이에요. 잠시 뒤 다시 열어 주세요.</div>`;
+      if (q) q.innerHTML = '';
+      if (html !== recLastHtml) { recLastHtml = html; el.innerHTML = html; }
+      return;
+    }
+    const chips = cats.flatMap(cat =>
+      cat.items.map(it => `<button type="button" class="rec-qbtn ${cat.cls} ${activeResort === it.rk ? 'active' : ''}" data-rec-jump="${it.rk}">${it.rank}.${REC_SHORT[it.rk] || it.name} (${it.tag})</button>`)
+    ).join('');
+    const html = cats.map(cat => `
       <div class="rec-cat">
         <div class="rec-cat-title"><span class="lvl-badge ${cat.cls}">${cat.cat}</span></div>
         <div class="rec-grid">
@@ -2226,7 +2475,26 @@
         </div>
       </div>
     `).join('');
+    if (q) q.innerHTML = `<span class="rec-quick-title">🏆 주말순</span>${chips}`;
+    if (html !== recLastHtml) {
+      recLastHtml = html;
+      el.innerHTML = html;
+    }
   }
+
+  /* 일요일 자정(월요일 00:00 KST)이 지나면 기준 주말이 바뀐다 → 새 예보로 다시 계산 */
+  let recBasisKey = recWeekendDates().map(d => d.date).join(',');
+  function recCheckRollover() {
+    const key = recWeekendDates().map(d => d.date).join(',');
+    if (key === recBasisKey) return;
+    recBasisKey = key;
+    Object.keys(weekendHoursCache).forEach(k => { delete weekendHoursCache[k]; });
+    const btn = document.getElementById('refreshBtn');
+    if (btn) { try { btn.click(); } catch (_) {} }
+    renderRecommendations();
+  }
+  setInterval(recCheckRollover, 60 * 1000);
+  /* @@REC-AUTO-END@@ */
 
   function renderLifts() {
     Object.keys(RESORT_LIFTS).forEach(rk => {
@@ -2691,6 +2959,7 @@
     const box = document.getElementById('weatherContent');
     if (!info || info.error) {
       box.innerHTML = '<div class="now-card"><span style="color:var(--muted);font-size:13.5px;">날씨를 불러오지 못했어요</span></div>';
+      renderRecommendations();
       return;
     }
     const now = info.now || {};
@@ -2786,6 +3055,8 @@
     `;
 
     box.innerHTML = nowHtml + hourlyHtml + daysHtml;
+    /* 예보가 도착하면 주말 추천 순위도 이번 주 금·토·일 기준으로 다시 계산한다 */
+    renderRecommendations();
   }
 
   // Modal for day detail
