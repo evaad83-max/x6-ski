@@ -569,6 +569,416 @@
   @media (prefers-color-scheme:dark){
     /* 앱 안은 밝은 종이 화면을 유지한다(장부 가독성). 상단 바만 어둡다. */
   }
+/* ═══════════ VR 탭 — 키움 VR 예약 주문표 미니앱과 같은 화면 (scoped) ═══════════ */
+  #tab-vr{--paper:#F7F3EA; --paper2:#FFFDF8; --ink:#1A1B1E; --muted:#6E6A60;
+    --rule:#DED6C6; --rule-soft:#EBE4D6; --buy:#B23A2C; --sell:#1F5991;
+    --accent:#8B6A14; --stamp:#B23A2C; --ok:#2C6E4A; --leaf:#2F6B4F; --leaf-bg:#E8F1EA;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 24px -18px rgba(0,0,0,.5);
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --read:"Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    --label:"Barlow Condensed", "Pretendard", sans-serif;}
+  #tab-vr *{box-sizing:border-box}
+  #tab-vr .vrapp{background:var(--paper); color:var(--ink); font-family:var(--read);
+    font-size:15.5px; line-height:1.45; -webkit-text-size-adjust:100%;
+    word-break:keep-all; overflow-wrap:break-word;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  #tab-vr .wrap{max-width:560px; margin:0 auto; padding:0 16px}
+  @media (min-width:920px){
+    #tab-vr .wrap{max-width:980px}
+  }
+  #tab-vr [hidden]{display:none !important}
+  #tab-vr header.top{display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+    padding:18px 0 10px;}
+  #tab-vr .kicker{font-family:var(--label); letter-spacing:.16em; font-size:12px; color:var(--muted); text-transform:uppercase}
+  #tab-vr h1{font-family:var(--label); font-weight:700; font-size:31px; letter-spacing:-.01em; margin:2px 0 0; line-height:1}
+  #tab-vr .mode-chip{font-family:var(--mono); font-size:11px; padding:6px 10px; border-radius:999px;
+    border:1px solid var(--rule); color:var(--muted); white-space:nowrap; background:var(--paper2);}
+  #tab-vr .mode-chip.live{border-color:var(--buy); color:var(--buy)}
+  #tab-vr .mode-chip.on{border-color:var(--ok); color:var(--ok)}
+  #tab-vr .notice{font-size:13.5px; color:var(--muted); margin:12px 0 14px; padding-left:12px;
+    border-left:2px solid var(--rule);}
+  #tab-vr .listmeta{display:flex; justify-content:space-between; gap:10px; align-items:baseline;
+    font-family:var(--label); font-size:12px; letter-spacing:.12em; color:var(--muted);
+    text-transform:uppercase; margin:0 0 10px;}
+  #tab-vr .vrcards{display:flex; flex-direction:column; gap:12px}
+  #tab-vr .vrcard{background:var(--paper2); border:1px solid var(--rule); border-radius:14px;
+    padding:14px 14px 12px; box-shadow:var(--shadow); cursor:pointer;}
+  #tab-vr .vrcard:active{transform:scale(.995)}
+  #tab-vr .vrcard.sel{border:2px solid var(--ink); padding:13px 13px 11px}
+  #tab-vr .vc-top{display:flex; align-items:center; gap:8px; min-width:0}
+  #tab-vr .badge{font-family:var(--label); font-size:12px; letter-spacing:.04em; padding:4px 9px;
+    border-radius:7px; background:var(--leaf-bg); color:var(--leaf); white-space:nowrap;}
+  #tab-vr .badge.lump{background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent)}
+  #tab-vr .badge.draw{background:color-mix(in srgb, var(--buy) 12%, transparent); color:var(--buy)}
+  #tab-vr .vc-name{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .vc-date{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
+  #tab-vr .vc-v{margin:14px 0 6px}
+  #tab-vr .vc-v .lbl{display:block; font-family:var(--label); font-size:12px; letter-spacing:.1em; color:var(--muted)}
+  #tab-vr .vc-v b{font-family:var(--label); font-size:30px; letter-spacing:-.02em; line-height:1.1}
+  #tab-vr .vc-stats{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; border-top:1px dashed var(--rule-soft); padding-top:9px}
+  #tab-vr .vc-stats div{min-width:0}
+  #tab-vr .vc-stats span{display:block; font-size:11.5px; color:var(--muted)}
+  #tab-vr .vc-stats b{font-family:var(--mono); font-size:14.5px; font-weight:600; letter-spacing:-.02em; white-space:nowrap}
+  #tab-vr .vc-empty{padding:30px 16px; text-align:center; color:var(--muted); font-size:14px;
+    border:1px dashed var(--rule); border-radius:14px; background:var(--paper2)}
+  #tab-vr .addvr{width:100%; margin-top:14px; padding:15px; border-radius:14px; cursor:pointer;
+    border:1px dashed var(--rule); background:var(--paper2); color:var(--ink);
+    font-size:15.5px; font-weight:700;}
+  #tab-vr .addvr:active{background:color-mix(in srgb, var(--ink) 5%, transparent)}
+  #tab-vr .dbar{display:flex; align-items:center; gap:10px; padding:16px 0 12px}
+  #tab-vr .back, #tab-vr .dots{width:42px; height:42px; border:1px solid var(--rule); border-radius:12px; background:var(--paper2);
+    color:var(--ink); font-size:19px; line-height:1; cursor:pointer; flex:0 0 auto;}
+  #tab-vr .dtitle{min-width:0; flex:1}
+  #tab-vr .dtitle b{display:block; font-size:21px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .dtitle span{display:block; font-family:var(--mono); font-size:11.5px; color:var(--muted)}
+  #tab-vr .dmenu{position:absolute; right:16px; top:62px; z-index:30; width:196px; padding:6px;
+    background:var(--paper2); border:1px solid var(--rule); border-radius:12px; box-shadow:var(--shadow);}
+  #tab-vr .dmenu button{display:block; width:100%; text-align:left; padding:11px 12px; border:0; background:transparent;
+    color:var(--ink); font-size:14.5px; border-radius:8px; cursor:pointer}
+  #tab-vr .dmenu button:active{background:color-mix(in srgb, var(--ink) 6%, transparent)}
+  #tab-vr .dmenu button.danger{color:var(--buy)}
+  #tab-vr .dwrap{position:relative}
+  #tab-vr .sumcard{background:var(--paper2); border:1px solid var(--rule); border-radius:16px;
+    padding:14px; box-shadow:var(--shadow); margin-bottom:12px;}
+  #tab-vr .sumtop{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+  #tab-vr .sumtop .lbl{font-family:var(--label); font-size:12px; letter-spacing:.1em; color:var(--muted)}
+  #tab-vr .sumtop .rng{font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+  #tab-vr .vrow{margin:8px 0 12px}
+  #tab-vr .vrow .lbl{display:block; font-family:var(--label); font-size:12px; letter-spacing:.1em; color:var(--muted)}
+  #tab-vr .vrow b{font-family:var(--label); font-size:38px; line-height:1.05; letter-spacing:-.02em}
+  #tab-vr .darks{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  #tab-vr .dk{background:var(--ink); color:var(--paper); border-radius:12px; padding:12px 12px 10px}
+  #tab-vr .dk>span{display:block; font-size:12px; opacity:.72; margin-bottom:8px}
+  #tab-vr .dk i{display:block; font-style:normal; font-size:11px; opacity:.6; margin-top:6px}
+  #tab-vr .dk b{display:block; font-family:var(--mono); font-size:16px; font-weight:600; letter-spacing:-.02em}
+  #tab-vr .dk .small{font-size:14px}
+  #tab-vr .poolcard{background:var(--paper2); border:1px solid var(--rule); border-radius:16px;
+    padding:14px; box-shadow:var(--shadow); margin-bottom:12px;}
+  #tab-vr .phead{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px}
+  #tab-vr .phead .t{font-family:var(--label); font-size:13px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase}
+  #tab-vr .pencil{width:34px; height:34px; border:1px solid var(--rule); border-radius:10px; background:transparent;
+    color:var(--muted); font-size:15px; cursor:pointer}
+  #tab-vr .plbl{font-size:12.5px; color:var(--muted)}
+  #tab-vr .pamt{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:2px 0 10px}
+  #tab-vr .pamt b{font-family:var(--label); font-size:30px; line-height:1.1; letter-spacing:-.02em}
+  #tab-vr .pamt .now{font-family:var(--mono); font-size:12px; color:var(--muted)}
+  #tab-vr .pamt .now b{font-family:var(--mono); font-size:13px; color:var(--ink); margin-left:4px}
+  #tab-vr .bar{height:10px; border-radius:999px; background:color-mix(in srgb, var(--ink) 14%, transparent); overflow:hidden}
+  #tab-vr .bar>i{display:block; height:100%; background:var(--ink); border-radius:999px; transition:width .3s}
+  #tab-vr .barrow{display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:5px}
+  #tab-vr .pnote{font-size:12.5px; color:var(--muted); margin:10px 0 0; line-height:1.5}
+  #tab-vr .pnote b{color:var(--ink)}
+  #tab-vr .due{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;
+    border:1px solid var(--accent); border-radius:10px; padding:9px 11px; font-size:12.5px; color:var(--accent);}
+  #tab-vr .duo{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 12px}
+  #tab-vr .duo button{padding:14px 8px; border-radius:12px; border:1px solid var(--ink); background:var(--ink);
+    color:var(--paper); font-size:15px; font-weight:700; cursor:pointer;}
+  #tab-vr .duo button.ghost{background:var(--paper2); color:var(--ink)}
+  #tab-vr .setcard{background:var(--paper2); border:1px solid var(--rule); border-radius:16px;
+    padding:14px; box-shadow:var(--shadow); margin-bottom:16px;}
+  #tab-vr .setgrid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  #tab-vr .st{background:color-mix(in srgb, var(--ink) 4%, transparent); border-radius:10px; padding:9px 11px; min-width:0}
+  #tab-vr .st span{display:block; font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .st b{display:block; font-size:14px; font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .tabs{display:flex; gap:0; border-bottom:1px solid var(--rule); margin-bottom:0}
+  #tab-vr .tabs button{flex:1; background:transparent; border:0; border-bottom:2px solid transparent;
+    padding:12px 0 10px; font-family:var(--label); font-size:14.5px; letter-spacing:.12em;
+    color:var(--muted); cursor:pointer; text-transform:uppercase; white-space:nowrap;}
+  #tab-vr .tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--ink)}
+  #tab-vr .tabs button.b[aria-selected="true"]{color:var(--buy); border-bottom-color:var(--buy)}
+  #tab-vr .tabs button.s[aria-selected="true"]{color:var(--sell); border-bottom-color:var(--sell)}
+  #tab-vr .sheet{border:1px solid var(--rule); border-top:0; background:var(--paper2); border-radius:0 0 6px 6px; box-shadow:var(--shadow); margin-bottom:14px}
+  #tab-vr .sheet-head{display:flex; align-items:baseline; justify-content:space-between; padding:12px 12px 6px; gap:8px}
+  #tab-vr .sheet-head h2{font-family:var(--label); font-size:16px; letter-spacing:.08em; margin:0; text-transform:uppercase; white-space:nowrap}
+  #tab-vr .sheet-head .meta{font-family:var(--mono); font-size:10.5px; color:var(--muted); text-align:right; min-width:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .thead, #tab-vr .row{display:grid; grid-template-columns:24px minmax(52px,.9fr) minmax(60px,1fr) minmax(62px,1.1fr) 34px;
+    align-items:center; gap:5px; padding:0 10px;}
+  #tab-vr .thead{font-family:var(--label); font-size:10.5px; letter-spacing:.06em; color:var(--muted);
+    text-transform:uppercase; padding-top:6px; padding-bottom:6px; border-bottom:1px solid var(--rule);
+    white-space:nowrap;}
+  #tab-vr .thead span:nth-child(2), #tab-vr .thead span:nth-child(3), #tab-vr .thead span:nth-child(4){text-align:right}
+  #tab-vr .rows{min-height:56px}
+  #tab-vr .row{border-bottom:1px dashed var(--rule-soft); padding-top:9px; padding-bottom:9px; cursor:pointer}
+  #tab-vr .row:active{background:rgba(0,0,0,.03)}
+  #tab-vr .row.sel{background:color-mix(in srgb, var(--accent) 9%, transparent)}
+  #tab-vr .row .box{width:18px; height:18px; border:1.5px solid var(--rule); border-radius:3px; position:relative;}
+  #tab-vr .row.sel .box{border-color:var(--ink); background:var(--ink)}
+  #tab-vr .row.sel .box:after{content:""; position:absolute; left:5px; top:1.5px; width:4px; height:9px;
+    border:solid var(--paper); border-width:0 2px 2px 0; transform:rotate(42deg)}
+  #tab-vr .allbox{display:inline-flex; align-items:center; justify-content:flex-start; cursor:pointer; position:relative}
+  #tab-vr .allbox input{position:absolute; opacity:0; width:18px; height:18px; margin:0; cursor:pointer}
+  #tab-vr .allbox .box{width:18px; height:18px; border:1.5px solid var(--rule); border-radius:3px; position:relative; display:block;
+    background:transparent;}
+  #tab-vr .allbox.on .box, #tab-vr .allbox.mid .box{border-color:var(--ink); background:var(--ink)}
+  #tab-vr .allbox.on .box:after{content:""; position:absolute; left:5px; top:1.5px; width:4px; height:9px;
+    border:solid var(--paper); border-width:0 2px 2px 0; transform:rotate(42deg)}
+  #tab-vr .allbox.mid .box:after{content:""; position:absolute; left:4px; top:7px; width:8px; height:2px; background:var(--paper)}
+  #tab-vr .allbox input:focus-visible + .box{outline:2px solid var(--accent); outline-offset:2px}
+  #tab-vr .qty, #tab-vr .price, #tab-vr .pool{text-align:right; font-family:var(--mono); letter-spacing:-.02em}
+  #tab-vr .qty b{font-size:15.5px; font-weight:600}
+  #tab-vr .qty i, #tab-vr .price i, #tab-vr .pool i{display:block; font-style:normal; font-size:10px; color:var(--muted); letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .price{font-size:15.5px}
+  #tab-vr .pool{font-size:13.5px; color:var(--muted)}
+  #tab-vr .row .go{width:34px; height:30px; border:1px solid var(--rule); border-radius:6px; background:transparent;
+    color:var(--muted); font-size:14px; line-height:1; cursor:pointer;}
+  #tab-vr .buy .price{color:var(--buy)}
+  #tab-vr .sell .price{color:var(--sell)}
+  #tab-vr .empty{padding:22px 14px; color:var(--muted); font-size:13.5px; text-align:center}
+  #tab-vr .sheet-foot{display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:10px 12px; font-family:var(--mono); font-size:12px; color:var(--muted);}
+  #tab-vr .sheet-foot b{color:var(--ink); font-weight:600}
+  #tab-vr .actionbar{position:fixed; left:0; right:0; bottom:0; z-index:20;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter:blur(10px); border-top:1px solid var(--rule);}
+  #tab-vr .actionbar .inner{max-width:560px; margin:0 auto; display:flex; gap:8px; align-items:center}
+  @media (min-width:920px){
+    #tab-vr .actionbar .inner{max-width:980px}
+  }
+  #tab-vr .actionbar .sum{font-family:var(--mono); font-size:12px; color:var(--muted); line-height:1.3; flex:1; min-width:0}
+  #tab-vr .actionbar .sum b{display:block; font-size:15px; color:var(--ink)}
+  #tab-vr .btn{border:1px solid var(--ink); background:var(--ink); color:var(--paper);
+    border-radius:9px; padding:12px 14px; font-size:15px; font-weight:600; cursor:pointer;
+    white-space:nowrap;}
+  #tab-vr .btn.ghost{background:transparent; color:var(--ink)}
+  #tab-vr .btn.small{padding:7px 9px; font-size:12.5px; border-radius:7px}
+  #tab-vr .btn:disabled{opacity:.4}
+  #tab-vr .btn.danger{border-color:var(--buy); background:var(--buy); color:#fff}
+  #tab-vr details.panel{margin-top:14px; border:1px solid var(--rule); border-radius:6px; background:var(--paper2);}
+  #tab-vr details.panel>summary{list-style:none; cursor:pointer; padding:13px 14px; display:flex; align-items:center;
+    justify-content:space-between; font-family:var(--label); font-size:13px; letter-spacing:.14em;
+    text-transform:uppercase;}
+  #tab-vr details.panel>summary::-webkit-details-marker{display:none}
+  #tab-vr details.panel>summary:after{content:"＋"; font-family:var(--mono); color:var(--muted)}
+  #tab-vr details.panel[open]>summary:after{content:"－"}
+  #tab-vr .panel-body{padding:0 14px 14px; border-top:1px solid var(--rule-soft)}
+  #tab-vr .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-top:12px}
+  #tab-vr .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px 10px; margin-top:12px}
+  #tab-vr label.f{display:flex; flex-direction:column; gap:4px; font-family:var(--label); font-size:11px;
+    letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
+  #tab-vr label.f input, #tab-vr label.f select{font-family:var(--mono); font-size:14px; padding:9px 10px; border:1px solid var(--rule);
+    border-radius:7px; background:var(--paper); color:var(--ink); width:100%;}
+  #tab-vr label.f input:focus, #tab-vr label.f select:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%, transparent); outline-offset:1px}
+  #tab-vr .hint{font-size:12.5px; color:var(--muted); margin:10px 0 0; line-height:1.5; word-break:keep-all; overflow-wrap:break-word}
+  #tab-vr .hint code{font-family:var(--mono); font-size:11.5px; background:color-mix(in srgb,var(--ink) 6%, transparent); padding:1px 4px; border-radius:3px; word-break:break-all}
+  #tab-vr .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  #tab-vr .kv{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-family:var(--mono); font-size:12.5px; padding:6px 0; border-bottom:1px dashed var(--rule-soft)}
+  #tab-vr .kv>span:first-child{flex:0 0 auto; white-space:nowrap; font-family:var(--read); font-size:13px; color:var(--muted)}
+  #tab-vr .kv span:last-child{text-align:right; min-width:0; overflow-wrap:anywhere; word-break:break-all}
+  #tab-vr .log{max-height:280px; overflow:auto; margin-top:8px}
+  #tab-vr .log table{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11.5px}
+  #tab-vr .log th, #tab-vr .log td{padding:5px 4px; border-bottom:1px solid var(--rule-soft); text-align:right; white-space:nowrap}
+  #tab-vr .log th:first-child, #tab-vr .log td:first-child{text-align:left}
+  #tab-vr .chk{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin-top:10px}
+  #tab-vr .chk input{width:18px; height:18px}
+  #tab-vr .subhead{font-family:var(--label); font-size:11.5px; letter-spacing:.14em; color:var(--muted);
+    text-transform:uppercase; margin:16px 0 6px}
+  #tab-vr .trade{display:grid; grid-template-columns:46px 40px 1fr auto; gap:7px; align-items:center;
+    padding:8px 0; border-bottom:1px dashed var(--rule-soft)}
+  #tab-vr .trade .d{font-family:var(--mono); font-size:11.5px; color:var(--muted)}
+  #tab-vr .trade .s{font-size:12.5px; font-weight:700}
+  #tab-vr .trade .s.buy{color:var(--buy)}
+  #tab-vr .trade .s.sell{color:var(--sell)}
+  #tab-vr .trade .m{font-family:var(--mono); font-size:12.5px; letter-spacing:-.02em; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  #tab-vr .trade .m i{font-style:normal; color:var(--muted); font-size:11px}
+  #tab-vr .trade .b{display:flex; gap:5px}
+  #tab-vr .trade .b button{width:30px; height:30px; border:1px solid var(--rule); border-radius:8px;
+    background:transparent; color:var(--muted); font-size:12px; cursor:pointer}
+  #tab-vr .tempty{font-size:13px; color:var(--muted); padding:10px 0}
+  #tab-vr .snap{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; padding:8px 0;
+    border-bottom:1px dashed var(--rule-soft); font-size:12.5px}
+  #tab-vr .snap b{font-size:13px}
+  #tab-vr .snap .when{font-family:var(--mono); font-size:11px; color:var(--muted)}
+  #tab-vr .snap .val{font-family:var(--mono); font-size:12px; margin-left:auto}
+  #tab-vr .scrim{position:fixed; inset:0; background:rgba(10,10,12,.5); z-index:40; display:none;
+    align-items:flex-end; justify-content:center;}
+  #tab-vr .scrim.on{display:flex}
+  #tab-vr .modal{background:var(--paper2); width:100%; max-width:560px; max-height:88vh; overflow:auto;
+    border-radius:14px 14px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-top:3px solid var(--ink);}
+  #tab-vr .modal h3{font-family:var(--label); font-size:19px; letter-spacing:.08em; margin:0 0 2px; text-transform:uppercase}
+  #tab-vr .modal .sub{font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:12px}
+  #tab-vr .modal .lines{border-top:1px solid var(--rule); margin:8px 0}
+  #tab-vr .modal .line{display:grid; grid-template-columns:1fr auto auto; gap:10px; padding:7px 0;
+    border-bottom:1px dashed var(--rule-soft); font-family:var(--mono); font-size:12.5px; white-space:nowrap}
+  #tab-vr .modal .line .t{color:var(--muted)}
+  #tab-vr .warn{border:1px solid var(--buy); border-radius:8px; padding:10px 12px; font-size:13px;
+    color:var(--buy); margin:12px 0; background:color-mix(in srgb, var(--buy) 7%, transparent);}
+  #tab-vr .stamp{display:inline-block; border:2px solid var(--stamp); color:var(--stamp); border-radius:4px;
+    padding:2px 8px; font-family:var(--label); letter-spacing:.16em; font-size:12px; transform:rotate(-3deg);}
+  #tab-vr .result{font-family:var(--mono); font-size:12px; max-height:220px; overflow:auto; margin-top:8px; overflow-wrap:anywhere; word-break:break-all}
+  #tab-vr .result div{padding:5px 0; border-bottom:1px dashed var(--rule-soft)}
+  #tab-vr .result .good{color:var(--ok)}
+  #tab-vr .result .bad{color:var(--buy)}
+  #tab-vr .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + env(safe-area-inset-bottom));
+    background:var(--ink); color:var(--paper); padding:10px 14px; border-radius:999px;
+    font-size:13px; z-index:60; opacity:0; pointer-events:none; transition:opacity .2s;
+    max-width:88vw; text-align:center;}
+  #tab-vr .toast.on{opacity:1}
+  #tab-vr .scrim.cf{z-index:46; align-items:center; padding:16px}
+  #tab-vr .modal.cfbox{max-width:420px; border-radius:16px; border-top:0;
+    padding:18px 18px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 24px 60px -20px rgba(0,0,0,.6);}
+  #tab-vr .cf-head{display:flex; gap:12px; align-items:flex-start}
+  #tab-vr .cf-ic{width:44px; height:44px; flex:0 0 auto; border-radius:12px; display:grid; place-items:center;
+    font-size:22px; background:color-mix(in srgb, var(--ink) 7%, transparent); border:1px solid var(--rule);}
+  #tab-vr .cf-head .cf-kicker{font-family:var(--label); font-size:11px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase}
+  #tab-vr .cf-head h3{margin:2px 0 0; font-family:var(--label); font-size:21px; letter-spacing:.03em; text-transform:none; line-height:1.2}
+  #tab-vr .cf-desc{margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--ink)}
+  #tab-vr .cf-detail{margin:12px 0 0; border:1px solid var(--rule); border-radius:10px; background:var(--paper); padding:2px 12px}
+  #tab-vr .cf-detail .kv{border-bottom:1px dashed var(--rule-soft)}
+  #tab-vr .cf-detail .kv:last-child{border-bottom:0}
+  #tab-vr .cf-blk{margin:14px 0 0}
+  #tab-vr .cf-blk>b{display:block; font-family:var(--label); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
+  #tab-vr .cf-blk ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
+  #tab-vr .cf-blk li{position:relative; padding-left:17px; font-size:13.5px; line-height:1.45; color:var(--ink)}
+  #tab-vr .cf-blk li:before{position:absolute; left:0}
+  #tab-vr .cf-blk.chg li:before{content:"●"; color:var(--accent); font-size:9px; top:5px}
+  #tab-vr .cf-blk.same li:before{content:"–"; color:var(--muted)}
+  #tab-vr .cf-blk.same li{color:var(--muted)}
+  #tab-vr .cf-warn{margin-top:14px; border:1px solid var(--buy); border-radius:9px; padding:9px 11px;
+    font-size:12.5px; line-height:1.5; color:var(--buy); background:color-mix(in srgb,var(--buy) 7%, transparent)}
+  #tab-vr .cf-btns{display:grid; grid-template-columns:1fr 1.25fr; gap:9px; margin-top:16px}
+  #tab-vr .cf-btns .btn{padding:14px 10px; font-size:15px; border-radius:11px}
+  #tab-vr .qhelp{font-size:13px; color:var(--ink); line-height:1.5; margin:11px 0 0; padding:9px 11px;
+    border-radius:9px; background:color-mix(in srgb, var(--accent) 8%, transparent);
+    border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);}
+  #tab-vr .qhelp b{font-family:var(--label); letter-spacing:.04em; color:var(--accent); font-size:12px; margin-right:5px}
+  #tab-vr .qhelp + .sheet{margin-top:10px; border-top:1px solid var(--rule); border-radius:6px}
+  #tab-vr details.more{margin-top:10px; border-top:1px dashed var(--rule-soft)}
+  #tab-vr details.more>summary{list-style:none; cursor:pointer; font-size:12px; color:var(--muted); padding:7px 0 3px}
+  #tab-vr details.more>summary::-webkit-details-marker{display:none}
+  #tab-vr details.more>summary:before{content:"＋ "; font-family:var(--mono)}
+  #tab-vr details.more[open]>summary:before{content:"－ "}
+  #tab-vr details.more .hint{margin-top:2px}
+  #tab-vr .wiz{position:fixed; inset:0; z-index:50; background:var(--paper); display:none;
+    flex-direction:column;}
+  #tab-vr .wiz.on{display:flex}
+  #tab-vr .wizhead{padding:calc(10px + env(safe-area-inset-top)) 16px 0; max-width:560px; width:100%;
+    margin:0 auto; flex:0 0 auto;}
+  #tab-vr .wizbar{display:flex; align-items:center; gap:10px; padding:6px 0 8px}
+  #tab-vr .wizbar .wb{width:38px; height:38px; border:0; background:transparent; color:var(--ink); font-size:21px; cursor:pointer}
+  #tab-vr .wizbar b{font-size:17px; font-weight:700}
+  #tab-vr .progress{height:4px; border-radius:999px; background:color-mix(in srgb, var(--ink) 16%, transparent); overflow:hidden}
+  #tab-vr .progress>i{display:block; height:100%; background:var(--ink); border-radius:999px; transition:width .25s}
+  #tab-vr .wizbody{flex:1 1 auto; overflow:auto; width:100%; max-width:560px; margin:0 auto;
+    padding:16px 16px 24px;}
+  #tab-vr .wstep{display:block}
+  #tab-vr .wstepno{font-family:var(--mono); font-size:12px; color:var(--muted); margin:8px 0 14px}
+  #tab-vr .wq{font-size:18px; font-weight:700; margin:18px 0 12px; line-height:1.35}
+  #tab-vr label.ff{display:block; border:1px solid var(--rule); border-radius:12px; padding:11px 13px 9px; background:var(--paper2); margin-bottom:12px}
+  #tab-vr label.ff>span{display:block; font-size:11.5px; color:var(--muted); margin-bottom:2px}
+  #tab-vr label.ff input, #tab-vr label.ff select{width:100%; border:0; background:transparent; color:var(--ink); font-size:17px; padding:2px 0; outline:none;}
+  #tab-vr label.ff input::placeholder{color:color-mix(in srgb, var(--muted) 70%, transparent)}
+  #tab-vr label.ff.focus{border-color:var(--ink)}
+  #tab-vr .opts{display:flex; flex-direction:column; gap:10px}
+  #tab-vr .opt{display:flex; align-items:center; gap:13px; text-align:left; width:100%;
+    border:1px solid var(--rule); border-radius:14px; background:var(--paper2);
+    padding:14px 14px; cursor:pointer; color:var(--ink);}
+  #tab-vr .opt .radio{width:22px; height:22px; border-radius:50%; border:2px solid color-mix(in srgb,var(--muted) 55%, transparent);
+    flex:0 0 auto; position:relative;}
+  #tab-vr .opt[aria-pressed="true"]{border:2px solid var(--ink); padding:13px 13px}
+  #tab-vr .opt[aria-pressed="true"] .radio{border-color:var(--ink)}
+  #tab-vr .opt[aria-pressed="true"] .radio:after{content:""; position:absolute; inset:4px; border-radius:50%; background:var(--ink);}
+  #tab-vr .opt .ot b{display:block; font-size:15.5px; font-weight:700}
+  #tab-vr .opt .ot i{display:block; font-style:normal; font-size:12.5px; color:var(--muted); margin-top:1px}
+  #tab-vr .wbox{background:color-mix(in srgb, var(--ink) 5%, transparent); border-radius:12px; padding:12px 14px; margin-top:16px}
+  #tab-vr .wbox b{display:block; font-size:13.5px}
+  #tab-vr .wbox p{margin:4px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5}
+  #tab-vr .chiprow{display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 14px}
+  #tab-vr .chip2{font-family:var(--mono); font-size:14px; padding:10px 15px; border-radius:10px;
+    border:1px solid var(--rule); background:var(--paper2); color:var(--ink); cursor:pointer;}
+  #tab-vr .chip2[aria-pressed="true"]{background:color-mix(in srgb, var(--ink) 10%, transparent); border-color:var(--ink); font-weight:600}
+  #tab-vr .livehint{font-family:var(--mono); font-size:12px; color:var(--muted); margin:-6px 0 14px}
+  #tab-vr .wrow2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  #tab-vr .wnext{width:100%; max-width:560px; margin:0 auto; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    display:flex; gap:10px; flex:0 0 auto;}
+  #tab-vr .wnext button{flex:1; padding:16px; border-radius:14px; font-size:16px; font-weight:700; cursor:pointer;
+    border:1px solid var(--rule); background:var(--paper2); color:var(--ink);}
+  #tab-vr .wnext button.primary{background:var(--ink); border-color:var(--ink); color:var(--paper); flex:1.4}
+  #tab-vr .wnext button:disabled{opacity:.35}
+  #tab-vr .wsum{border:1px solid var(--rule); border-radius:14px; background:var(--paper2); overflow:hidden}
+  #tab-vr .wsum .r{display:flex; justify-content:space-between; gap:12px; padding:11px 14px; border-bottom:1px solid var(--rule-soft); font-size:13.5px}
+  #tab-vr .wsum .r:last-child{border-bottom:0}
+  #tab-vr .wsum .r span{color:var(--muted)}
+  #tab-vr .wsum .r b{font-family:var(--mono); font-weight:600; text-align:right}
+  #tab-vr .wsum .r.grp{background:color-mix(in srgb, var(--ink) 4%, transparent); padding:7px 14px;
+    font-family:var(--label); font-size:11px; letter-spacing:.14em; color:var(--muted); text-transform:uppercase}
+  @media (min-width:920px){
+    #tab-vr .cols{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:22px; align-items:start}
+    #tab-vr .cols .right{position:sticky; top:16px}
+    #tab-vr header.top h1{font-size:40px}
+  }
+  @media (max-width:430px){
+    #tab-vr .wrap{padding:0 13px}
+    #tab-vr .actionbar{padding-left:13px; padding-right:13px}
+    #tab-vr .actionbar .inner{gap:6px}
+    #tab-vr .actionbar .sum b{font-size:14px; white-space:nowrap}
+    #tab-vr .actionbar .sum span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    #tab-vr .actionbar .btn{padding:11px 10px; font-size:14px}
+    #tab-vr .btnrow{gap:6px}
+    #tab-vr .grid2, #tab-vr .grid3{gap:7px 8px}
+    #tab-vr .dk{padding:10px 10px 8px}
+    #tab-vr .dk b{font-size:14.5px}
+    #tab-vr .pamt b{font-size:26px}
+    #tab-vr .vrow b{font-size:31px}
+    #tab-vr .pnote, #tab-vr .plbl{font-size:12px}
+    #tab-vr label.f{font-size:10.5px}
+    #tab-vr .panel-body{padding:0 12px 12px}
+    #tab-vr details.panel>summary{font-size:12.5px; letter-spacing:.1em; padding:12px}
+    #tab-vr .subhead{font-size:11px; letter-spacing:.1em}
+    #tab-vr .duo button{padding:13px 6px; font-size:14.5px}
+    #tab-vr .trade{grid-template-columns:42px 34px 1fr auto; gap:6px}
+    #tab-vr .trade .m{font-size:12px}
+    #tab-vr .modal{padding-left:14px; padding-right:14px}
+  }
+  @media (max-width:360px){
+    #tab-vr .wrap{padding:0 11px}
+    #tab-vr .sheet-head{padding:10px 10px 5px}
+    #tab-vr .sheet-head .meta{font-size:9.5px}
+    #tab-vr .thead, #tab-vr .row{gap:4px; padding:0 8px}
+    #tab-vr .qty b, #tab-vr .price{font-size:14.5px}
+    #tab-vr .pool{font-size:12.5px}
+    #tab-vr .btn.small{padding:6px 7px; font-size:12px}
+    #tab-vr .actionbar .btn{padding:10px 8px; font-size:13px}
+    #tab-vr .kv{font-size:12px; gap:6px}
+  }
+
+  /* VR 탭 바탕 — FireGate의 회색 종이 위에 미니앱의 크림색 종이를 한 장 깐다 */
+  #tab-vr{padding:18px 20px 30px; background:var(--paper); color:var(--ink);
+    border:1px solid var(--rule); border-radius:20px;
+    font-family:var(--read); font-size:15.5px; line-height:1.45;
+    -webkit-text-size-adjust:100%; word-break:keep-all; overflow-wrap:break-word}
+  #tab-vr .vrapp{padding-bottom:0}
+  @media (max-width:900px){
+    #tab-vr{padding:12px 10px 26px; border-radius:16px}
+    #tab-vr .actionbar{bottom:calc(50px + env(safe-area-inset-bottom))}
+    #tab-vr .toast{bottom:calc(112px + env(safe-area-inset-bottom))}
+  }
+
+  /* FireGate 전역 클래스가 VR 화면 안으로 새지 않게 되돌린다 */
+  #tab-vr .modal{position:static; inset:auto; z-index:auto; display:block;
+    align-items:initial; justify-content:initial; background:var(--paper2); border-radius:14px 14px 0 0}
+  #tab-vr .wiz{max-width:none}
+  #tab-vr .stamp{display:inline-block; text-align:center; font-size:12px}
+  #tab-vr .bar{flex:none}
+  #tab-vr .btn{width:auto}
+  #tab-vr .actionbar .btn{width:auto}
+  #tab-vr .card{background:var(--paper2); border-color:var(--rule); box-shadow:var(--shadow); padding:14px}
+  #tab-vr .row{display:grid; background:transparent; border-radius:0}
+  #tab-vr .trade{display:grid}
+  #tab-vr .kv{font-family:var(--mono)}
+  #tab-vr .empty{border:0; border-radius:0}
+
+  /* 기능 확인 팝업 — 미니앱의 cfbox 를 FireGate 모달 위에 그대로 얹는다 */
+  #tab-vr .scrim.cf{z-index:46; align-items:center; padding:16px}
+  #tab-vr .modal.cfbox{max-width:420px; border-radius:16px; border-top:0;
+    padding:18px 18px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+
+
 </style>
 </head>
 <body>
@@ -657,46 +1067,421 @@
 
     <!-- ═══════════ VR ═══════════ -->
     <section class="tab" id="tab-vr">
-      <!-- ═══ VR 빠른 실행: 예약주문 · 잔고·예약 내역 새로고침 ═══ -->
-      <div class="quick" id="vrQuickCard">
-        <div class="quick-head">
-          <h3>⚡ VR 빠른 실행</h3>
-          <span class="pill" id="vrQuickPill">키움 기간예약</span>
-          <button class="btn line vr-mini" id="vrAddBtn" type="button">＋ VR 추가</button>
-        </div>
-        <div class="quick-btns">
-          <button class="btn primary" id="vrOrderBtn" type="button">🚀 VR 예약주문 넣기</button>
-          <button class="btn line" id="vrRefreshBtn" type="button">🔄 잔고·예약 내역 새로고침</button>
-        </div>
-        <div class="runline" id="vrRunLine" hidden></div>
-        <p class="hint" id="vrQuickNote"></p>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
-          <button class="btn line" id="vrPlanBtn" type="button" style="min-width:0;padding:10px 4px;font-size:11.5px">주문표만 계산</button>
-          <button class="btn line" id="vrReservBtn" type="button" style="min-width:0;padding:10px 4px;font-size:11.5px">예약 내역 조회</button>
-          <a class="btn line" id="vrActionsLink" style="min-width:0;padding:10px 4px;font-size:11.5px;text-decoration:none"
-             href="https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml" target="_blank" rel="noopener">Actions 열기</a>
-        </div>
+<div class="vrapp">
+
+<div class="wrap">
+
+  <!-- ================= 목록 ================= -->
+  <section id="viewList">
+    <header class="top">
+      <div>
+        <div class="kicker">VR Core · 밸류 리밸런싱</div>
+      </div>
+      <div class="mode-chip" id="modeChip">미연결</div>
+    </header>
+    <div class="listmeta"><span id="listMeta">VR 0개</span><span id="listMeta2"></span></div>
+    <div class="vrcards" id="vrCards"></div>
+    <button class="addvr" id="btnAddVr">＋ 새 VR 추가 (처음부터 / 중간부터 이어하기)</button>
+    <p class="notice">카드를 누르면 이번 사이클 요약과 예약 주문표가 열립니다. 계좌가 다르면 VR을 따로 만들어 두세요.</p>
+  </section>
+
+  <!-- ================= 상세 ================= -->
+  <section id="viewDetail" hidden>
+    <div class="dwrap">
+      <header class="dbar">
+        <button class="back" id="btnBackList" aria-label="목록">←</button>
+        <div class="dtitle"><b id="dName">VR</b><span id="dSub"></span></div>
+        <button class="dots" id="btnMenu" aria-label="메뉴">⋮</button>
+      </header>
+      <div class="dmenu" id="dMenu" hidden>
+        <button data-m="edit">설정 수정</button>
+        <button data-m="book">장부 수정 (V · Pool · 보유)</button>
+        <button data-m="cycle">사이클 갱신</button>
+        <button data-m="del" class="danger">이 VR 삭제</button>
+      </div>
+    </div>
+
+    <div class="sumcard" id="sumCard"></div>
+    <div class="poolcard" id="poolCard"></div>
+    <div class="duo">
+      <button id="btnGoSheet">예약 주문표</button>
+      <button class="ghost" id="btnGoLog">거래 내역</button>
+    </div>
+    <div class="setcard" id="setCard"></div>
+
+    <div class="cols">
+      <div class="left" id="sheetSec">
+        <nav class="tabs" role="tablist">
+          <button class="b" role="tab" data-tab="buy" aria-selected="true">매수표</button>
+          <button class="s" role="tab" data-tab="sell" aria-selected="false">매도표</button>
+        </nav>
+        <p class="qhelp" style="margin:10px 0 0"><b>주문표</b> 한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. <b>↗</b>는 그 줄만, 아래 <b>[당일 지정가]·[기간 잔량 예약]</b>은 선택한 줄 전체를 주문합니다.</p>
+        <section class="sheet">
+          <div class="sheet-head">
+            <h2 id="sheetTitle">매수표</h2>
+            <div class="meta" id="sheetMeta">지정가 · 기간 잔량 예약</div>
+          </div>
+          <div class="thead"><label class="allbox" id="allWrap" title="전체 선택/해제"><input type="checkbox" id="chkAll" aria-label="전체 선택"><span class="box"></span></label><span>수량</span><span>가격</span><span>Pool 잔액</span><span></span></div>
+          <div class="rows" id="rows"></div>
+          <div class="sheet-foot">
+            <span id="footLeft">사다리 0간</span>
+            <span id="footRight"></span>
+          </div>
+        </section>
       </div>
 
-      <div class="cols">
-        <div id="vrlist"></div>
-        <div>
-          <div class="card">
-            <h3 class="h" style="margin-top:0">예약주문 방식</h3>
-            <div id="vrhow"></div>
+      <div class="right">
+        <!-- 장부 · 사이클 -->
+        <details class="panel" id="pnlCalc">
+          <summary>장부 · 사이클 갱신</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> V는 이번 사이클의 기준 금액, 밴드는 그 위·아래 매수·매도 기준 가격입니다. 아래 칸에서 장부를 직접 고쳐 <b>[장부 직접 적용]</b>, 종가를 넣고 <b>[사이클 갱신]</b>을 누르면 다음 사이클로 넘어갑니다.</p>
+            <div id="bookGrid"></div>
+            <div class="grid2" style="margin-top:14px">
+              <label class="f">V값 ($)<input id="b_V" inputmode="decimal" placeholder="2475.98"></label>
+              <label class="f">Pool ($, 음수 허용)<input id="b_pool" inputmode="decimal" placeholder="144.47"></label>
+              <label class="f">보유 수량 H<input id="b_H" inputmode="numeric" placeholder="40"></label>
+              <label class="f">평단 A ($)<input id="b_A" inputmode="decimal" placeholder="58.89"></label>
+            </div>
+            <div class="grid2">
+              <label class="f">현재가 / 종가 ($)<input id="l_price" inputmode="decimal" placeholder="0.00"></label>
+            </div>
+            <div class="btnrow">
+              <button class="btn small ghost" id="btnApplyManual">장부 직접 적용</button>
+              <button class="btn small" id="btnNewCycle">사이클 갱신</button>
+            </div>
+            <details class="more"><summary>사이클 갱신식 보기</summary><p class="hint" id="cycleHint"></p></details>
           </div>
-          <div class="card" style="margin-top:16px">
-            <h3 class="h" style="margin-top:0">VR 공통 설정</h3>
-            <div class="vr-cfg" id="vrcfg"></div>
-            <button class="btn line" id="vrCfgSave" type="button" style="width:100%;margin-top:12px">설정 저장</button>
-            <p class="hint">수수료율·1회 주문 단위·기본 매매구분은 모든 VR에 함께 적용돼요. 저장하면 <b>vr/state.json</b>의 <b>config</b>가 바뀌고 주문표가 다시 계산됩니다.</p>
+        </details>
+
+        <!-- 사다리 -->
+        <details class="panel" id="pnlLadder" open>
+          <summary>사다리 · 예약 조건</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> 주문표에 쓰는 종목·거래소, 예약 기간, 수량 표기 단위, 주문 방식입니다. <b>[조건 저장]</b>은 조건만 저장하고 주문은 보내지 않습니다.</p>
+            <div class="grid3">
+              <label class="f">종목<input id="l_symbol" style="text-transform:uppercase" autocomplete="off"></label>
+              <label class="f">거래소<select id="l_stex">
+                <option value="ND">ND 나스닥</option>
+                <option value="NY">NY 뉴욕</option>
+                <option value="NA">NA 아멕스</option>
+              </select></label>
+              <label class="f">표기 단위<select id="unitSel">
+                <option value="1">1 주</option>
+                <option value="10">10 주</option>
+                <option value="100">100 주</option>
+              </select></label>
+            </div>
+            <div class="grid3">
+              <label class="f">매매구분<select id="l_trde">
+                <option value="00">지정가 00</option>
+                <option value="30">LOC 30</option>
+              </select></label>
+              <label class="f">예약 시작<input id="l_start" type="date" disabled title="예약 기간은 실행 시 이 VR의 이번 사이클 기간으로 보냅니다"></label>
+              <label class="f">예약 종료<input id="l_end" type="date" disabled title="예약 기간은 실행 시 이 VR의 이번 사이클 기간으로 보냅니다"></label>
+            </div>
+            <div class="grid2">
+              <label class="f">기간(일)<input id="l_days" inputmode="numeric" disabled></label>
+            </div>
+            <div class="btnrow">
+              <button class="btn small ghost" id="btnSaveLadder">조건 저장</button>
+              <button class="btn small ghost" id="btnCycleDates">이번 사이클 기간 보기</button>
+            </div>
+            <p class="hint" style="margin-top:10px">예약 기간은 저장소 워크플로(<b>vr-manual.yml</b>)가 이 VR의 <b>이번 사이클 시작 ~ 종료</b>로 보냅니다. 화면의 시작·종료 칸은 그 값을 보여 주기만 합니다.</p>
+            <details class="more"><summary>사다리(주문표) 계산식 보기</summary>
+            <p class="hint">
+              <b>매수표</b> — 보유 수량을 표기 단위씩 늘려가며 가격 = <code>최소 밴드 ÷ 직전 보유수량</code>
+              (예: 2,104.58 ÷ 40 = 52.61), 금액 = 가격 × 표기 단위. 남은 Pool(사용 한도 내)이 다음 금액보다
+              작아지면 거기서 멈춥니다. <b>매도표</b> — 보유를 표기 단위씩 줄이며 가격 = <code>최대 밴드 ÷ 직전 보유수량</code>,
+              Pool 잔액은 누적 매도 대금을 더해 표시합니다. 표에는 수수료를 넣지 않습니다(체결 시 별도).
+            </p>
+            </details>
           </div>
-          <div class="card" style="margin-top:16px">
-            <h3 class="h" style="margin-top:0">키움 연결 · IP</h3>
-            <div id="vrkiwoom"></div>
+        </details>
+
+        <!-- 체결 -->
+        <details class="panel" id="pnlFill">
+          <summary>체결 입력 · 장부 반영</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> 이미 체결된 매수·매도를 장부에 기록하는 곳입니다. 기록하면 장부와 주문표가 다시 계산됩니다. 주문을 보내는 버튼이 아닙니다.</p>
+            <div class="grid3">
+              <label class="f">구분<select id="f_side">
+                <option value="buy">매수 체결</option>
+                <option value="sell">매도 체결</option>
+              </select></label>
+              <label class="f">수량(주)<input id="f_qty" inputmode="numeric"></label>
+              <label class="f">체결가($)<input id="f_price" inputmode="decimal"></label>
+            </div>
+            <div class="grid2">
+              <label class="f">체결일<input id="f_date" type="date"></label>
+              <label class="f">수수료($)<input id="f_fee" inputmode="decimal" placeholder="자동"></label>
+            </div>
+            <div class="btnrow">
+              <button class="btn small" id="btnFill">체결 반영</button>
+            </div>
+            <details class="more"><summary>체결 반영 계산식 보기</summary>
+            <p class="hint">
+              매수 <code>총액 = A×H + 금액</code>, <code>A = 총액 ÷ (H+n)</code>, <code>fb += fee</code>, <code>pool −= 금액+fee</code>;
+              매도 <code>fb ×= max(H−n,0) ÷ H</code>, <code>H −= n</code>, <code>pool += 대금</code>, <code>H ≤ 0</code>이면 H·A·fb = 0.
+            </p>
+            </details>
           </div>
-        </div>
+        </details>
+
+        <!-- 키움 -->
+        <details class="panel" id="pnlApi">
+          <summary>키움증권 연결 · 실행</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> 이 VR의 잔고·예약 내역을 확인하고 예약주문을 보내는 곳입니다. FireGate는 정적 페이지라 키를 브라우저에 두지 않고, 비공개 저장소의 <b>Actions(vr-manual.yml)</b>가 실주문을 냅니다.</p>
+            <div class="kv"><span>이 VR</span><span id="apiWho">—</span></div>
+            <div class="kv"><span>실행 경로</span><span id="apiState">GitHub Actions</span></div>
+            <div class="kv"><span>키움 키</span><span id="apiKeyMask">—</span></div>
+            <div class="kv"><span>계좌</span><span id="apiAcctMask">—</span></div>
+            <div class="kv"><span>허용 IP</span><span id="apiTokenUntil">—</span></div>
+            <p class="hint" id="apiWhoHint">실행에 쓰는 키는 저장소 Settings &gt; Secrets의 <b>KIWOOM_APP_KEY</b>·<b>KIWOOM_SECRET_KEY</b> 하나입니다. VR마다 키를 따로 두지는 않습니다.</p>
+
+            <div class="btnrow">
+              <button class="btn small ghost" id="btnBalance">잔고·예수금</button>
+              <button class="btn small ghost" id="btnRsrv">예약 내역</button>
+              <button class="btn small ghost" id="btnIp">내 IP 확인</button>
+              <button class="btn small ghost" id="btnUnfilled">미체결</button>
+            </div>
+            <div class="btnrow">
+              <button class="btn small ghost" id="btnPlan">주문표만 계산</button>
+              <a class="btn small ghost" id="btnSecrets" style="text-decoration:none;display:inline-block"
+                 href="https://github.com/evaad83-max/firegate-auto/settings/secrets/actions" target="_blank" rel="noopener">Secrets 열기</a>
+              <a class="btn small ghost" id="btnActions" style="text-decoration:none;display:inline-block"
+                 href="https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml" target="_blank" rel="noopener">실행 로그</a>
+            </div>
+            <div class="runline" id="vrRunLine" hidden></div>
+            <div id="apiOut" class="result"></div>
+            <p class="hint">잔고·예약 내역은 실행 로그에 남습니다. 실행이 <b>8050(허용되지 않은 IP)</b>으로 실패하면 키움 포털 &gt; 계좌 APP KEY 관리의 허용 IP에 그 실행의 IP를 등록해야 합니다.</p>
+          </div>
+        </details>
+
+        <!-- 거래 내역 -->
+        <details class="panel" id="pnlLog">
+          <summary>거래 내역 · 사이클 이력</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> 넣어 둔 체결과 사이클 갱신 기록입니다. 숫자가 안 맞으면 <b>[사이클 재계산]</b>이 기준 시점부터 순서대로 다시 계산합니다.</p>
+            <div id="tradeList"></div>
+            <div class="btnrow">
+              <button class="btn small" id="btnRebuild">사이클 재계산</button>
+              <button class="btn small ghost" id="btnCsv">CSV 내보내기</button>
+            </div>
+            <details class="more"><summary>재계산 규칙 보기</summary>
+            <p class="hint">사이클을 먼저 갱신한 뒤에 체결을 늦게 넣어도 [사이클 재계산]이 기준값(base)부터
+              체결을 다시 적용해 V·Pool·밴드·예약 주문표를 맞춥니다. 체결을 추가·수정·삭제하면 자동으로도 재계산됩니다.
+              [장부 직접 적용]을 하면 그 시점이 새 기준이 되어 이후 체결만 반영됩니다.</p>
+            </details>
+
+            <div class="subhead">사이클 이력</div>
+            <div id="snapList" class="snaps"></div>
+
+            <details class="panel" style="margin-top:12px">
+              <summary>활동 일지</summary>
+              <div class="panel-body">
+                <div class="log"><table id="logTable"><thead><tr>
+                  <th>날짜</th><th>동작</th><th>cyc</th><th>H</th><th>A</th><th>Pool</th><th>V</th>
+                </tr></thead><tbody></tbody></table></div>
+                <div class="btnrow">
+                  <button class="btn small ghost" id="btnClearLog">일지 비우기</button>
+                </div>
+                <p class="hint">일별 기록은 가이드 9절의 15칸 머리글
+                  <code>date,act,new,cyc,start,V,mn,mx,csp,bought,H,A,fb,pool,orders</code> 형식으로 내보냅니다.</p>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details class="panel" id="pnlCfg">
+          <summary>공통 설정</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> 모든 VR에 함께 적용되는 값입니다. 수수료율과, 사이클 갱신 때 적립금을 Pool에 넣을지 정합니다.</p>
+            <div class="grid2">
+              <label class="f">수수료율<input id="c_fee" inputmode="decimal"></label>
+              <label class="f">사이클 길이(일)<input id="c_cycleDays" inputmode="numeric"></label>
+            </div>
+            <label class="chk"><input type="checkbox" id="c_addPool"> 사이클 갱신 때 적립금을 Pool에 함께 넣기</label>
+            <div class="btnrow">
+              <button class="btn small ghost" id="btnSaveCfg">설정 저장</button>
+              <button class="btn small ghost" id="btnResetCfg">기본값</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="panel" id="pnlRules">
+          <summary>규칙 요약</summary>
+          <div class="panel-body"><p class="hint" id="rulesText"></p></div>
+        </details>
       </div>
+    </div>
+  </section>
+</div>
+
+<div class="actionbar" id="actionbar" hidden>
+  <div class="inner">
+    <div class="sum" id="selSum"><b>0건 선택</b><span>합계 $0.00</span></div>
+    <button class="btn ghost" id="btnDay">당일 지정가</button>
+    <button class="btn" id="btnReserve">기간 잔량 예약</button>
+  </div>
+</div>
+
+<!-- ================= 마법사 ================= -->
+<div class="wiz" id="wiz">
+  <div class="wizhead">
+    <div class="wizbar">
+      <button class="wb" id="wizBack" aria-label="뒤로">←</button>
+      <b id="wizTitle">VR 투자 생성</b>
+    </div>
+    <div class="progress"><i id="wizBar" style="width:12.5%"></i></div>
+  </div>
+
+  <div class="wizbody" id="wizBody">
+    <!-- Step 1 -->
+    <section class="wstep" data-step="1">
+      <div class="wstepno">Step 1</div>
+      <label class="ff"><span>별명 (선택)</span>
+        <input id="w_name" placeholder="예: 6기 TQQQ" autocomplete="off"></label>
+      <h2 class="wq">현재 VR을 운용 중이신가요?</h2>
+      <div class="opts" id="w_exp">
+        <button class="opt" data-exp="new" aria-pressed="false">
+          <span class="radio"></span><span class="ot"><b>아니요, 처음입니다</b><i>새로운 VR을 시작합니다</i></span>
+        </button>
+        <button class="opt" data-exp="running" aria-pressed="false">
+          <span class="radio"></span><span class="ot"><b>네, 운용 중입니다</b><i>기존 VR의 V값을 입력해주세요</i></span>
+        </button>
+      </div>
+      <label class="ff" id="w_vWrap" hidden style="margin-top:12px"><span>현재 V값 ($)</span>
+        <input id="w_V" inputmode="decimal" placeholder="예: 2475.98"></label>
+      <div class="wbox"><b>기존 V값 활용</b>
+        <p>기존에 운용하던 VR의 V값을 입력하면 연속성 있게 새로운 VR을 이어서 시작할 수 있습니다.</p></div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="wstep" data-step="2" hidden>
+      <div class="wstepno">Step 2</div>
+      <h2 class="wq">어떤 방식으로 투자하시겠습니까?</h2>
+      <div class="opts" id="w_kind">
+        <button class="opt" data-kind="accum" aria-pressed="false">
+          <span class="radio"></span><span class="ot"><b>적립식</b><i>2주마다 일정 금액을 추가 투자합니다</i></span>
+        </button>
+        <button class="opt" data-kind="lump" aria-pressed="false">
+          <span class="radio"></span><span class="ot"><b>거치식</b><i>추가 투자 없이 현재 자산으로만 운용합니다</i></span>
+        </button>
+        <button class="opt" data-kind="draw" aria-pressed="false">
+          <span class="radio"></span><span class="ot"><b>인출식</b><i>2주마다 일정 금액을 인출합니다</i></span>
+        </button>
+      </div>
+      <label class="ff" id="w_amtWrap" hidden style="margin-top:12px"><span id="w_amtLbl">적립금 입력 ($)</span>
+        <input id="w_amount" inputmode="decimal" placeholder="예: 100"></label>
+      <div class="wbox" id="w_kindBox"><b>투자 방식</b>
+        <p>방식을 고르면 사이클이 갱신될 때 적립·인출 금액이 V와 Pool에 함께 반영됩니다.</p></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="wstep" data-step="3" hidden>
+      <div class="wstepno">Step 3</div>
+      <h2 class="wq">보유 현황을 입력해주세요</h2>
+      <div class="chiprow" id="w_sym">
+        <button class="chip2" data-sym="TQQQ" aria-pressed="true">TQQQ</button>
+        <button class="chip2" data-sym="SOXL" aria-pressed="false">SOXL</button>
+        <button class="chip2" data-sym="__custom" aria-pressed="false">직접입력</button>
+      </div>
+      <label class="ff" id="w_symWrap" hidden><span>종목 코드</span>
+        <input id="w_symCustom" placeholder="예: NVDA" style="text-transform:uppercase" autocomplete="off" spellcheck="false"></label>
+      <label class="ff"><span>평균 매입 단가 ($)</span>
+        <input id="w_A" inputmode="decimal" placeholder="예: 58.89"></label>
+      <label class="ff"><span>보유 수량 (주)</span>
+        <input id="w_H" inputmode="numeric" placeholder="예: 40"></label>
+      <div class="wbox"><b>아직 보유가 없다면</b>
+        <p>단가와 수량을 0으로 두고 Pool 금액만 넣으면 됩니다. Pool이 곧 시작 자산이 됩니다.</p></div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="wstep" data-step="4" hidden>
+      <div class="wstepno">Step 4</div>
+      <h2 class="wq">밴드 폭을 설정해주세요</h2>
+      <div class="chiprow" id="w_band">
+        <button class="chip2" data-band="5">5%</button>
+        <button class="chip2" data-band="10">10%</button>
+        <button class="chip2" data-band="15">15%</button>
+        <button class="chip2" data-band="20">20%</button>
+        <button class="chip2" data-band="25">25%</button>
+      </div>
+      <div class="livehint" id="w_bandTxt">최소 밴드: 85% · 최대 밴드: 115%</div>
+      <div class="wbox"><b>밴드 폭이란?</b>
+        <p>V값 대비 상하 밴드 폭을 설정합니다. 밴드를 벗어나면 리밸런싱이 실행됩니다. 값이 클수록 거래 빈도가 줄어듭니다.</p></div>
+    </section>
+
+    <!-- Step 5 -->
+    <section class="wstep" data-step="5" hidden>
+      <div class="wstepno">Step 5</div>
+      <h2 class="wq">G값을 설정해주세요</h2>
+      <div class="chiprow" id="w_g">
+        <button class="chip2" data-g="10">10</button>
+        <button class="chip2" data-g="15">15</button>
+        <button class="chip2" data-g="20">20</button>
+        <button class="chip2" data-g="25">25</button>
+      </div>
+      <label class="ff"><span>직접 입력</span><input id="w_gInput" inputmode="numeric" placeholder="10"></label>
+      <div class="wbox"><b>G값이란?</b>
+        <p>리밸런싱 시 V값의 변화량을 결정합니다. 값이 클수록 V값이 천천히 변동합니다.</p></div>
+    </section>
+
+    <!-- Step 6 -->
+    <section class="wstep" data-step="6" hidden>
+      <div class="wstepno">Step 6</div>
+      <h2 class="wq">Pool을 설정해주세요</h2>
+      <label class="ff"><span>Pool 금액 ($) — 음수도 입력할 수 있습니다</span>
+        <input id="w_pool" inputmode="decimal" placeholder="예: 144.47"></label>
+      <div class="chiprow" id="w_limitChips">
+        <button class="chip2" data-limit="100">100%</button>
+        <button class="chip2" data-limit="50">50%</button>
+        <button class="chip2" data-limit="25">25%</button>
+      </div>
+      <label class="ff"><span>Pool 사용 한도 (%)</span>
+        <input id="w_limit" inputmode="numeric" placeholder="100"></label>
+      <div class="wbox"><b>Pool 사용 한도</b>
+        <p>이번 사이클에 Pool에서 최대 얼마까지 매수에 쓸지 정합니다. 100%면 Pool 전액, 50%면 절반까지 예약 주문표에 반영됩니다.</p></div>
+    </section>
+
+    <!-- Step 7 -->
+    <section class="wstep" data-step="7" hidden>
+      <div class="wstepno">Step 7</div>
+      <h2 class="wq">시작일을 설정해주세요</h2>
+      <label class="ff"><span>시작일</span><input id="w_start" type="date"></label>
+      <label class="ff"><span>운용 주기</span>
+        <select id="w_cycle">
+          <option value="7">1주 (7일)</option>
+          <option value="14" selected>2주 (14일)</option>
+          <option value="28">4주 (28일)</option>
+        </select></label>
+      <div class="livehint" id="w_cycleHint">이번 사이클: 2026.12.07 ~ 2026.12.18</div>
+      <div class="wbox"><b>운용 주기</b>
+        <p>VR은 2주 단위로 리밸런싱을 진행합니다. 시작일로부터 매 2주마다 리밸런싱 시점이 도래합니다.</p></div>
+    </section>
+
+    <!-- Step 8 -->
+    <section class="wstep" data-step="8" hidden>
+      <div class="wstepno">Step 8</div>
+      <h2 class="wq">입력 정보를 확인해주세요</h2>
+      <div class="wsum" id="w_sum"></div>
+      <div class="wbox"><b>확인 후 생성</b>
+        <p>입력한 정보를 확인하고 '생성' 버튼을 눌러 VR 투자를 시작하세요.</p></div>
+    </section>
+  </div>
+
+  <div class="wnext">
+    <button id="wPrev" hidden>이전</button>
+    <button class="primary" id="wNext">다음</button>
+  </div>
+</div>
+
+<div class="scrim" id="vrScrim"><div class="modal" id="vrModal"></div></div>
+<div class="scrim cf" id="vrcfScrim"><div class="modal cfbox" id="vrcfBox"></div></div>
+<div class="toast" id="vrToast"></div>
+</div>
     </section>
 
     <!-- ═══════════ 리포트 ═══════════ -->
@@ -1257,6 +2042,7 @@ function showTab(t){
   const fab = $('pfNewBtn');
   if(fab) fab.hidden = (t !== 'v4');
   if(t==='settings') renderSettings();
+  if(t==='vr') renderVR();
   try{ history.replaceState(null, '', '#' + t); }catch(e){}
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -2353,7 +3139,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'firegate-shell-v9';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'firegate-shell-v10';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -3316,488 +4102,1934 @@ function vrNewProfile(o){
   return vrSyncBands(p);
 }
 
-/* ═══════════ VR 화면 ═══════════ */
-function vrLadderTable(rows){
-  const lrow = (r)=>`<tr><td>${r.after}주</td><td>${usd(r.price)}</td><td>${num(r.qty,0)}주</td><td>${usd(r.cash)}</td><td>${usd(r.poolAfter)}</td></tr>`;
-  return `<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${rows.map(lrow).join('')}</tbody></table></div>`;
+/* ═══════════ VR 화면 — 키움 VR 예약 주문표 미니앱과 같은 화면 ═══════════ */
+/* 화면에 없는 버튼에 리스너를 달아도 스크립트가 멈추지 않게 */
+function vrg(id){ return $(id) || document.createElement('div'); }
+
+
+/* =====================================================================
+   VR 적립식 · 거치식 · 인출식 — 프로필별 장부 + 사다리 + 예약주문
+   ===================================================================== */
+const vru_CFG0 = {
+  fee:0.00044, unit:1, trde:'00',
+  rsrvStart:'', rsrvEnd:'', addPool:true
+};
+const vru_CFG = Object.assign({}, vru_CFG0);
+
+const vru_K = {
+  ids:'vr.ids', active:'vr.active', seeded:'vr.seeded', cfg:'vr.cfg',
+  prof:id => 'vr.p.' + id, log:id => 'vr.p.' + id + '.log'
+};
+
+/* ---------- 프리셋 (사용자 실제 화면 2026-12-07) ---------- */
+
+/* ---------- 저장 ---------- */
+function vru_load(k, def){ try{ const v = localStorage.getItem(k); return v==null ? def : JSON.parse(v); }catch(e){ return def; } }
+function vru_save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+/* ---------- 수학/날짜 ---------- */
+function vru_clone(o){ return JSON.parse(JSON.stringify(o)); }
+function vru_pyRound(x, nd){
+  const f = Math.pow(10, nd||0), y = x*f, fl = Math.floor(y), d = y-fl;
+  let r;
+  if(Math.abs(Math.abs(d)-0.5) < 1e-9) r = (fl%2===0)? fl : fl+1;
+  else r = Math.round(y);
+  return r/f;
 }
-function renderVR(){
-  if(!DATA) return;
-  const profiles = vrProfiles();
-  $('vrlist').innerHTML = profiles.map(p=>{
-    const L = p.ladder;
-    const vt = vrTradesOf(p);
-    const vtBlock = vt.length ? `<details class="ladder"><summary>체결 내역 (${vt.length}건) · 평단 변화 — 눌러서 펼치기</summary>
-      <div class="trades-list">${vt.slice().reverse().slice(0,30).map(t=>tradeRow(t, md(t.date))).join('')}</div>
-      ${vt.length>30?`<p class="hint">최근 30건만 표시해요 (전체 ${vt.length}건).</p>`:''}
-    </details>` : '';
-    const buyRows = L ? L.buy : [], sellRows = L ? L.sell : [];
-    const buyTotal = buyRows.reduce((s,r)=>s+Number(r.cash||0), 0);
-    const sellTotal = sellRows.reduce((s,r)=>s+Number(r.cash||0), 0);
-    const days = (p.daysLeft==null) ? '' : (p.daysLeft>=0 ? ' · 종료까지 '+p.daysLeft+'일' : ' · 사이클 지남');
-    const bandPct = Math.round((Number(p.band)||0.15)*100);
-    return `<div class="card vr-card">
-      <div class="vr-head">
-        <span class="pill green">${esc(p.kind_ko||'적립식')}</span>
-        <span class="vr-name">${esc(p.name)}</span>
-        <span class="vr-acct">${esc(p.symbol||'')} ${esc(p.stex||'')} · ${num(p.cyc,0)}번째</span>
+function vru_parseD(s){ const a = String(s||'').split('-').map(Number); return Date.UTC(a[0]||1970, (a[1]||1)-1, a[2]||1); }
+function vru_fmtD(ms){ return new Date(ms).toISOString().slice(0,10); }
+function vru_addD(s, n){ return s ? vru_fmtD(vru_parseD(s) + n*86400000) : s; }
+function vru_todayStr(){ const d = new Date(); const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function vru_diffDays(a,b){ if(!a||!b) return 0; return Math.round((vru_parseD(b)-vru_parseD(a))/86400000); }
+function vru_kWeekday(s){ return (new Date(vru_parseD(s)).getUTCDay()+6)%7; }      /* 월=0 … 일=6 */
+function vru_cycleEndOf(start, days){
+  if(!start) return start;
+  let e = vru_addD(start, Math.max(1, Number(days)||14) - 1);
+  while(vru_kWeekday(e) >= 5) e = vru_addD(e, -1);      /* 주말이면 직전 평일 */
+  return e;
+}
+function vru_advanceAnchor(start, days, d){
+  let a = start || d;
+  const n = Math.max(1, Number(days)||14);
+  let guard = 0;
+  while(vru_diffDays(vru_cycleEndOf(a, n), d) > 0 && guard++ < 400) a = vru_addD(a, n);
+  return a;
+}
+
+/* ---------- 표기 ---------- */
+function vru_grp(s){ return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function vru_n2(x){ return (Math.round((Number(x)||0)*100)/100).toFixed(2); }
+function vru_n0(x){ const v = Math.round(Number(x)||0); return (v<0? '-' : '') + vru_grp(Math.abs(v)); }
+function vru_usd(x){ const v = Math.round((Number(x)||0)*100)/100; const a = Math.abs(v).toFixed(2).split('.');
+  return '$' + (v<0? '-' : '') + vru_grp(a[0]) + '.' + a[1]; }
+function vru_usd0(x){ const v = Math.round(Number(x)||0); return '$' + (v<0? '-' : '') + vru_grp(Math.abs(v)); }
+function vru_won(x){ const v = Math.round(Number(x)||0); return (v<0? '-' : '') + vru_grp(Math.abs(v)) + '원'; }
+function vru_usdTrunc(x){ const v = Math.trunc(Number(x)||0); return '$' + (v<0? '-' : '') + vru_grp(Math.abs(v)); }
+function vru_pct(x){ return (Math.round((Number(x)||0)*10000)/100).toFixed(2) + '%'; }
+function vru_pctOrd(x){ const v = Math.round((Number(x)||0)*10000)/100; return (v % 1 === 0? String(v) : v.toFixed(1)) + '%'; }
+function vru_rangeTxt(s, e){ return (s? md(s):'—') + ' ~ ' + (e? md(e):'—'); }
+function vru_kindName(k){ return k==='lump'? '거치식' : (k==='draw'? '인출식' : '적립식'); }
+function vru_kindBadge(k){ return k==='lump'? 'lump' : (k==='draw'? 'draw' : ''); }
+
+/* ---------- 프로필 ---------- */
+function vru_uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function vru_makeProfile(o){
+  const today = vru_todayStr();
+  const p = Object.assign({
+    id:vru_uid(), name:'', symbol:'TQQQ', stex:'ND', kind:'accum', deposit:100,
+    band:0.15, g:10, poolLimit:1.0, cycleDays:14, start:today,
+    V:0, pool:0, H:0, A:0, fb:0, price:0, cyc:1, csp:null, bought:0,
+    createdAt:today, lastRefresh:today, resumed:false
+  }, o||{});
+  p.start = p.start || today;
+  p.cycStart = p.cycStart || p.start;
+  p.cycEnd = p.cycEnd || vru_cycleEndOf(p.cycStart, p.cycleDays);
+  if(p.csp == null || !isFinite(p.csp)) p.csp = Number(p.pool)||0;
+  p.band = Number(p.band) || 0.15;
+  p.g = Math.max(1, Number(p.g) || 10);
+  p.poolLimit = Math.min(1, Math.max(0, Number(p.poolLimit)));
+  p.cycleDays = Math.max(1, Number(p.cycleDays)||14);
+  p.trades = Array.isArray(p.trades) ? p.trades : [];
+  p.snapshots = Array.isArray(p.snapshots) ? p.snapshots : [];
+  if(!p.base || !isFinite(Number(p.base.V))){
+    const legacy = p.trades.length > 0 || p.snapshots.length > 0;
+    p.base = {kind: legacy ? 'manual' : 'open', day: legacy ? today : (p.createdAt || today),
+      V:Number(p.V)||0, pool:Number(p.pool)||0, H:Number(p.H)||0, A:Number(p.A)||0, fb:Number(p.fb)||0};
+  }
+  p.mn = vru_pyRound((p.V||0)*(1-p.band), 2);
+  p.mx = vru_pyRound((p.V||0)*(1+p.band), 2);
+  return p;
+}
+function vru_syncBands(p){
+  p.mn = vru_pyRound((Number(p.V)||0)*(1-p.band), 2);
+  p.mx = vru_pyRound((Number(p.V)||0)*(1+p.band), 2);
+  return p;
+}
+function vru_logOf(id){ return vru_load(vru_K.log(id), []); }
+function vru_saveLog(id, arr){ vru_save(vru_K.log(id), (arr||[]).slice(-400)); }
+
+/* ---------- 엔진 ---------- */
+function vru_usageLimit(p){ return Math.min(1, Math.max(0, Number(p.poolLimit))); }
+function vru_budgetTotal(p){ return Math.max(0, Number(p.csp)||0) * vru_usageLimit(p); }
+function vru_budgetLeft(p){
+  const pool = Math.max(0, Number(p.pool)||0);
+  const spent = Math.max(0, Number(p.bought)||0);
+  return Math.max(0, Math.min(vru_budgetTotal(p) - spent, pool));
+}
+function vru_cycleDeposit(p){
+  const amt = Math.abs(Number(p.deposit)||0);
+  if(p.kind === 'accum') return amt;
+  if(p.kind === 'draw') return -amt;
+  return 0;
+}
+function vru_nextCycle(p, price, d){
+  const day = d || vru_todayStr();
+  const px = Number(price);
+  const dep = vru_cycleDeposit(p);
+  const poolBefore = Number(p.pool)||0;
+  const newPool = vru_CFG.addPool ? vru_pyRound(poolBefore + dep, 2) : poolBefore;
+  p.csp = newPool;
+  p.bought = 0;
+  if(px > 0 && (Number(p.V)||0) >= 0){
+    const E = (Number(p.H)||0) * px;
+    const g = Math.max(1, Number(p.g)||10);
+    const V2 = (Number(p.V)||0) + poolBefore/g + dep + (E - (Number(p.V)||0))/(2*Math.sqrt(g));
+    p.V = V2;
+    p.pool = newPool;
+  }
+  p.cyc = (Number(p.cyc)||0) + 1;
+  p.cycStart = vru_advanceAnchor(p.cycStart || p.start, p.cycleDays, day);
+  p.cycEnd = vru_cycleEndOf(p.cycStart, p.cycleDays);
+  p.lastRefresh = day;
+  if(px > 0) p.price = px;
+  vru_syncBands(p);
+  return p;
+}
+function vru_recordBuy(p, n, amount, fee){
+  if(n<=0) return;
+  const total = (Number(p.A)||0)*(Number(p.H)||0) + amount;
+  p.H = (Number(p.H)||0) + n;
+  p.A = p.H>0 ? total/p.H : 0;
+  p.fb = (Number(p.fb)||0) + fee;
+  p.pool = (Number(p.pool)||0) - (amount + fee);
+  p.bought = (Number(p.bought)||0) + amount + fee;
+}
+function vru_recordSell(p, n, proceeds){
+  if(n<=0) return;
+  if(p.H>0) p.fb = (p.fb||0) * Math.max(p.H-n,0)/p.H;
+  p.H = p.H - n;
+  p.pool = (Number(p.pool)||0) + proceeds;
+  if(p.H<=0){ p.H=0; p.A=0; p.fb=0; }
+}
+function vru_feeOf(n, price){
+  const base = n*price, x = base*(1+vru_CFG.fee), diff = x-base;
+  return Math.abs(diff) > 1e-9 ? diff : vru_pyRound(base*vru_CFG.fee, 2);
+}
+
+/* ---------- 사다리 ----------
+   실제 앱 예약 주문표와 같은 방식:
+   매수 — 보유 수량을 표기 단위씩 늘려가며 가격 = 최소밴드 ÷ 직전 보유수량,
+          금액 = 가격 × 표기 단위를 Pool(사용 한도)에서 차감, 다음 금액이 남은 Pool보다 크면 멈춤.
+   매도 — 보유를 표기 단위씩 줄이며 가격 = 최대밴드 ÷ 직전 보유수량, Pool에 대금 누적.
+   6기 예: 41주 $52.61 $91 → 42주 $51.33 $40 → (50.10 > 40.53) 중단 */
+function vru_ladderPrice(p, side, have){
+  const V = Number(p.V)||0;
+  if(!(have > 0) || !(V > 0)) return 0;
+  const base = side==='buy' ? V*(1-p.band) : V*(1+p.band);
+  return vru_pyRound(base/have, 2);
+}
+function vru_buildLadder(p, side, d){
+  const rows = [];
+  const unit = Math.max(1, Math.floor(Number(vru_CFG.unit)||1));
+  const H = Math.floor(Number(p.H)||0);
+  const V = Number(p.V)||0;
+  if(!(V > 0)) return {rows:rows, note:'V값을 먼저 입력하거나 새 VR을 만들어 주세요.'};
+  const MAX = 30;
+  if(side === 'buy'){
+    if(!(H > 0)) return {rows:rows, note:'보유 수량이 있어야 최소밴드 ÷ 보유수량으로 매수 가격이 정해집니다.'};
+    const poolNow = Number(p.pool)||0;
+    if(!(poolNow > 0)) return {rows:rows, note:'Pool이 적자입니다(' + vru_usd(p.pool) + '). 이번 사이클은 매수 여력이 없습니다.'};
+    let budget = Math.min(poolNow, vru_budgetTotal(p) - Math.max(0, Number(p.bought)||0));
+    if(!(budget > 0)) return {rows:rows, note:'이번 사이클 사용 한도(' + vru_pctOrd(vru_usageLimit(p)) + ' · ' + vru_usd(vru_budgetTotal(p)) + ')를 모두 사용했습니다.'};
+    let poolLeft = poolNow;
+    for(let k=1; k<=MAX; k++){
+      const have = H + (k-1)*unit;
+      const price = vru_ladderPrice(p, 'buy', have);
+      if(!(price > 0)) break;
+      const cash = vru_pyRound(price*unit, 2);
+      if(cash > budget + 1e-9) break;
+      budget = vru_pyRound(budget - cash, 2);
+      poolLeft = vru_pyRound(poolLeft - cash, 2);
+      rows.push({side:'buy', idx:rows.length, qty:unit, after:H + k*unit, price:price,
+        cash:cash, poolAfter:poolLeft, denom:have});
+    }
+    if(!rows.length){
+      const firstBuy = vru_ladderPrice(p, 'buy', H);
+      return {rows:rows, note:'남은 예산 ' + vru_usd(budget) + '이(가) 다음 매수점 ' + vru_usd(firstBuy) +
+        '보다 적어 이번 사이클 추가 매수는 없습니다.'};
+    }
+  } else {
+    if(!(H > 0)) return {rows:rows, note:'보유 0주 — 매도할 물량이 없습니다.'};
+    let poolLeft = Number(p.pool)||0;
+    for(let k=1; k<=MAX; k++){
+      const have = H - (k-1)*unit;
+      if(!(have > 0)) break;
+      const price = vru_ladderPrice(p, 'sell', have);
+      if(!(price > 0)) break;
+      const qty = Math.min(unit, have);
+      const cash = vru_pyRound(price*qty, 2);
+      poolLeft = vru_pyRound(poolLeft + cash, 2);
+      rows.push({side:'sell', idx:rows.length, qty:qty, after:have - qty, price:price,
+        cash:cash, poolAfter:poolLeft, denom:have});
+    }
+  }
+  return {rows:rows, note: rows.length ? '' : '조건에 맞는 주문이 없습니다.'};
+}
+
+/* ---------- 거래 원장 · 사이클 스냅샷 · 재계산 ---------- */
+function vru_cmpTrade(a,b){ return (String(a.date||'') + String(a.at||'')).localeCompare(String(b.date||'') + String(b.at||'')); }
+function vru_applyTrade(st, t){
+  const qty = Math.max(0, Number(t.qty)||0), price = Math.max(0, Number(t.price)||0);
+  const fee = Math.max(0, Number(t.fee)||0);
+  if(!(qty > 0) || !(price > 0)) return;
+  if(t.side === 'sell') vru_recordSell(st, qty, qty*price - fee);
+  else vru_recordBuy(st, qty, qty*price, fee);
+}
+function vru_baseOf(p){
+  if(!p.base || !isFinite(Number(p.base.V))){
+    p.base = {kind:'manual', day:vru_todayStr(), V:Number(p.V)||0, pool:Number(p.pool)||0,
+      H:Number(p.H)||0, A:Number(p.A)||0, fb:Number(p.fb)||0};
+  }
+  return p.base;
+}
+/* open(생성) 기준: 원장의 모든 체결을 다시 적용. manual(장부 직접 적용) 기준: 그 날 이후 체결만. */
+function vru_baseFrom(p){ const b = vru_baseOf(p); return b.kind === 'manual' ? b.day : '0000-00-00'; }
+function vru_rebuild(p){
+  const base = vru_baseOf(p);
+  const from = vru_baseFrom(p);
+  const st = {V:Number(base.V)||0, pool:Number(base.pool)||0, H:Number(base.H)||0,
+    A:Number(base.A)||0, fb:Number(base.fb)||0, bought:0};
+  const trades = (p.trades||[]).filter(t => String(t.date||'') >= from).sort(vru_cmpTrade);
+  const snaps = (p.snapshots||[]).filter(s => String(s.day||'') >= from)
+    .sort((a,b)=> (String(a.day)+String(a.at||'')).localeCompare(String(b.day)+String(b.at||'')));
+  let i = 0, csp = st.pool;
+  for(const sn of snaps){
+    while(i < trades.length && trades[i].date <= sn.day){ vru_applyTrade(st, trades[i]); i++; }
+    const g = Math.max(1, Number(sn.g)||10), dep = Number(sn.deposit)||0;
+    const E = st.H * (Number(sn.price)||0);
+    st.V = st.V + st.pool/g + dep + (E - st.V)/(2*Math.sqrt(g));
+    if(sn.addPool !== false) st.pool = vru_pyRound(st.pool + dep, 2);
+    st.bought = 0;
+    csp = st.pool;
+  }
+  while(i < trades.length){ vru_applyTrade(st, trades[i]); i++; }
+  p.V = st.V; p.pool = st.pool; p.H = st.H; p.A = st.A; p.fb = st.fb;
+  p.bought = st.bought; p.csp = csp;
+  if(snaps.length){
+    const last = snaps[snaps.length-1];
+    if(last.newFrom) p.cycStart = last.newFrom;
+    if(last.newTo) p.cycEnd = last.newTo;
+    if(last.cycleNo) p.cyc = last.cycleNo;
+    p.lastRefresh = last.day;
+  }
+  vru_syncBands(p);
+  return p;
+}
+function vru_addTrade(t){
+  if(!vru_P) return null;
+  vru_P.trades = (vru_P.trades||[]).concat([t]);
+  vru_rebuild(vru_P);
+  vru_pushLog(t.side, {orders: t.side + '|limit|' + vru_n2(t.price) + '|' + t.qty});
+  vru_persist(); vru_fillBookInputs(); vru_recalc();
+  vru_postTrade(t, vru_P.id);
+  return t;
+}
+
+/* ---------- 상태 ---------- */
+let vru_PROFS = {}, vru_IDS = [], vru_PID = null, vru_P = null;
+let vru_LADDER = {buy:[], sell:[], note:''};
+let vru_SEL = {buy:[], sell:[]};
+let vru_LADDER_SIG = {buy:'\u0000', sell:'\u0000'};
+let vru_TAB = 'buy';
+let vru_LOG = [];
+let vru_VIEW = 'list';
+let vru_DB = {}, vru_MODE = 'live', vru_CONNECTED = false, vru_lastBalance = null;
+
+function vru_toast(msg){
+  const t = $('vrToast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2400);
+}
+
+/* ---------- 공통 기능 확인 팝업 ----------
+   기능 버튼을 누르면 먼저 이 팝업이 뜨고, [확인하고 실행]을 눌러야 실제 동작이 시작된다. */
+let vru_CF = null;
+function vru_cfRow(k, v){ return `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`; }
+function vru_cfList(arr, cls){
+  if(!arr || !arr.length) return '';
+  return `<div class="cf-blk ${cls}"><b>${cls==='chg' ? '실행하면 바뀌는 것' : '바뀌지 않는 것'}</b>
+    <ul>${arr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
+function vru_closeConfirmAction(){
+  $('vrcfScrim').classList.remove('on');
+  $('vrcfBox').innerHTML = '';
+  vru_CF = null;
+  const busy = $('wiz').classList.contains('on') || $('vrScrim').classList.contains('on');
+  document.body.style.overflow = busy ? 'hidden' : '';
+}
+vrg('vrcfScrim').addEventListener('click', e=>{ if(e.target === $('vrcfScrim')) vru_closeConfirmAction(); });
+
+/* ---------- 화면: 목록 ---------- */
+function vru_renderList(){
+  vru_IDS = vru_IDS.filter(id => !!vru_PROFS[id]);
+  const box = $('vrCards');
+  if(!vru_IDS.length){
+    box.innerHTML = '<div class="vc-empty">아직 만든 VR이 없습니다.<br>아래 버튼으로 첫 VR을 만들어 주세요.</div>';
+  } else {
+    box.innerHTML = vru_IDS.map(id=>{
+      const p = vru_PROFS[id];
+      return `<article class="vrcard ${id===vru_PID?'sel':''}" data-id="${id}">
+        <div class="vc-top">
+          <span class="badge ${vru_kindBadge(p.kind)}">${vru_kindName(p.kind)}</span>
+          <span class="vc-name">${esc(p.name || '이름 없는 VR')}</span>
+          <span class="vc-date">${vru_rangeTxt(p.cycStart, p.cycEnd)}</span>
+        </div>
+        <div class="vc-v"><span class="lbl">V 값</span><b>${vru_usd(p.V)}</b></div>
+        <div class="vc-stats">
+          <div><span>Pool</span><b>${vru_usd(p.pool)}</b></div>
+          <div><span>평단가</span><b>${p.H? '$'+vru_n2(p.A) : '—'}</b></div>
+          <div><span>보유 수량</span><b>${vru_n0(p.H)}주</b></div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+  const dep = vru_IDS.reduce((s,id)=> s + (vru_PROFS[id].kind==='accum'? Math.abs(Number(vru_PROFS[id].deposit)||0):0), 0);
+  $('listMeta').textContent = 'VR ' + vru_IDS.length + '개';
+  $('listMeta2').textContent = dep? ('사이클 적립 $' + vru_n0(dep)) : '';
+}
+
+/* ---------- 화면: 상세 ---------- */
+function vru_renderDetail(){
+  if(!vru_P){ return; }
+  const p = vru_P;
+  $('dName').textContent = p.name || '이름 없는 VR';
+  $('dSub').textContent = p.symbol + ' · ' + vru_kindName(p.kind) + ' · Band ' + vru_pctOrd(p.band) + ' · G ' + vru_n0(p.g);
+
+  const due = vru_diffDays(p.cycEnd, vru_todayStr()) > 0 && p.cycStart <= vru_todayStr();
+  const pre = vru_diffDays(vru_todayStr(), p.cycStart) > 0;
+  $('sumCard').innerHTML = `
+    <div class="sumtop"><span class="lbl">이번 사이클</span>
+      <span class="rng">${vru_rangeTxt(p.cycStart, p.cycEnd)}${pre? ' · 시작 전 D-'+vru_diffDays(vru_todayStr(),p.cycStart) : (due? ' · 갱신 시점' : '')}</span></div>
+    <div class="vrow"><span class="lbl">V 값</span><b>${vru_usd(p.V)}</b></div>
+    <div class="darks">
+      <div class="dk"><span>밴드 범위</span>
+        <i>최소 밴드</i><b>${vru_usd(p.mn)}</b>
+        <i>최대 밴드</i><b>${vru_usd(p.mx)}</b>
       </div>
-      <div class="vr-cycle" style="margin-top:4px">${dot(p.cycStart)} ~ ${dot(p.cycEnd)}${days}</div>
-      <div class="vr-vlabel">V 값</div>
-      <div class="vr-v">${usd(p.V)}</div>
-      <div class="vr-stats">
-        <div><span>Pool</span><b>${usd(p.pool)}</b></div>
-        <div><span>평단가</span><b>${usd(p.A)}</b></div>
-        <div><span>보유 수량</span><b>${num(p.H,0)}주</b></div>
-      </div>
-      <div class="vr-pool">
-        <div><span>사용한도 남음</span><b>${usd(p.budget)}</b></div>
-        <div><span>예약주문</span><b>매수 ${buyRows.length} · 매도 ${sellRows.length}</b></div>
-        <div style="grid-column:1/-1"><span>밴드 ±${bandPct}%</span><b>${usd(p.mn)} ~ ${usd(p.mx)}</b></div>
-      </div>
-      ${L ? `<details class="ladder"><summary>사다리 · 예약 조건 펼치기 (매수 ${buyRows.length}건 · 매도 ${sellRows.length}건)</summary>
-        <div class="small muted" style="margin-top:8px">밴드 ${usd(p.mn)} ~ ${usd(p.mx)} · 사용한도 ${usd(p.budget)} 남음 · ${num(p.cyc,0)}번째 사이클</div>
-        <div class="small" style="margin-top:10px;font-weight:700">매수 ${buyRows.length}건 · 합계 ${usd(buyTotal)}</div>
-        ${buyRows.length ? vrLadderTable(buyRows) : `<div class="small muted" style="margin-top:4px">${esc(L.buy_note||'없음')}</div>`}
-        <div class="small" style="margin-top:12px;font-weight:700">매도 ${sellRows.length}건 · 합계 ${usd(sellTotal)}</div>
-        ${sellRows.length ? vrLadderTable(sellRows) : `<div class="small muted" style="margin-top:4px">${esc(L.sell_note||'없음')}</div>`}
-      </details>`
-      : `<p class="hint">${NO_PLAN?'사다리는 저장소의 web/index.html 스냅샷이 갱신되면 표시됩니다.':'사다리 데이터가 없습니다.'}</p>`}
-      ${vtBlock}
-      <div class="vr-acts">
-        <button class="btn primary" data-vr-act="order" data-pid="${esc(p.id)}" type="button">🚀 예약주문</button>
-        <button class="btn line" data-vr-act="book" data-pid="${esc(p.id)}" type="button">📝 장부</button>
-        <button class="btn line" data-vr-act="cycle" data-pid="${esc(p.id)}" type="button">🔄 사이클</button>
-        <button class="btn line" data-vr-act="fill" data-pid="${esc(p.id)}" type="button">🧾 체결</button>
-        <button class="btn line" data-vr-act="more" data-pid="${esc(p.id)}" type="button">⋯ 더보기</button>
+      <div class="dk"><span>${p.symbol} 보유 현황</span>
+        <i>평단가</i><b>${p.H? '$'+vru_n2(p.A) : '—'}</b>
+        <i>수량</i><b class="small">${vru_n0(p.H)}주</b>
       </div>
     </div>`;
-  }).join('') || '<div class="empty">VR 프로필이 없습니다.<br>위 <b>＋ VR 추가</b>로 새 VR을 만들 수 있어요.</div>';
 
-  $('vrhow').innerHTML = `
-    <div class="row"><span class="l">방식</span><span>키움 <b>기간예약(잔량주문)</b></span></div>
-    <div class="row"><span class="l">기간</span><span>이번 사이클 시작 ~ 종료</span></div>
-    <div class="row"><span class="l">매매구분</span><span>지정가(00) · LOC는 30</span></div>
-    <div class="row"><span class="l">확인</span><span>예약 내역으로 중복 확인</span></div>
-    <p class="hint">키움은 App Key에 등록한 <b>허용 IP</b>에서만 토큰이 나옵니다. GitHub Actions 러너는 IP가 매번 달라 거부될 수 있어, 기본 경로는 고정 IP의 피클 미니앱 백엔드가 실주문을 맡습니다.</p>`;
-  renderVrCfg();
-  renderVrKiwoom();
-  renderVrQuick();
-}
-function renderVrCfg(){
-  const el = $('vrcfg');
-  if(!el) return;
-  const cfg = vrConfig();
-  const live = (MODE==='live' && !!TOKEN);
-  el.innerHTML = `
-    <label>수수료율 (%)<input id="vrcfgFee" inputmode="decimal" value="${(Number(cfg.fee)*100).toFixed(3)}" ${live?'':'disabled'}></label>
-    <label>1회 주문 단위 (주)<input id="vrcfgUnit" inputmode="numeric" value="${num(cfg.unit,0)}" ${live?'':'disabled'}></label>
-    <label>기본 매매구분<select id="vrcfgTrde" ${live?'':'disabled'}>
-      <option value="00"${cfg.trde!=='30'?' selected':''}>지정가 00</option>
-      <option value="30"${cfg.trde==='30'?' selected':''}>LOC 30</option>
-    </select></label>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:24px;font-size:11.5px">
-      <input type="checkbox" id="vrcfgAddPool" style="width:18px;height:18px;margin:0"${cfg.addPool?' checked':''} ${live?'':'disabled'}>
-      적립금을 Pool에 함께 넣기</label>`;
-  const btn = $('vrCfgSave');
-  if(btn) btn.disabled = !live;
-}
-function renderVrKiwoom(){
-  const el = $('vrkiwoom');
-  if(!el) return;
-  const st = VRSTATE || {};
-  const cfg = vrConfig();
-  el.innerHTML = `
-    <div class="row"><span class="l">주문 경로</span><span>GitHub Actions <b>${esc(WF_VR)}</b></span></div>
-    <div class="row"><span class="l">키움 키</span><span>저장소 Secrets · <b>KIWOOM_APP_KEY</b></span></div>
-    <div class="row"><span class="l">허용 IP</span><span>App Key에 등록한 IP에서만 토큰 발급</span></div>
-    <div class="row"><span class="l">현재 매매구분</span><span>${cfg.trde==='30'?'LOC 30':'지정가 00'} · 단위 ${num(cfg.unit,0)}주</span></div>
-    <div class="row"><span class="l">state.json 기준</span><span>${st.updated_at ? esc(stamp(st.updated_at)) : '—'}${st.updated_by ? ' · ' + esc(st.updated_by) : ''}</span></div>
-    <p class="hint">Actions 러너는 IP가 매번 달라 키움에서 <b>8050(허용되지 않은 IP)</b>으로 거부될 수 있어요. 실행이 실패하면 <b>실행 로그</b>에서 그 러너의 IP를 확인해 키움 포털 &gt; 계좌 APP KEY 관리에 등록하거나, 고정 IP 피클 미니앱 백엔드로 보내야 합니다.</p>`;
-}
-function renderVrQuick(){
-  const live = (MODE==='live' && !!TOKEN);
-  const sample = (MODE==='sample');
-  ['vrOrderBtn','vrRefreshBtn','vrPlanBtn','vrReservBtn','vrAddBtn'].forEach(id=>{
-    const b = $(id);
-    if(b) b.disabled = sample || !live;
-  });
-  const pill = $('vrQuickPill');
-  if(pill){
-    pill.className = 'pill' + (live ? ' green' : '');
-    pill.textContent = sample ? '미리보기' : (live ? '실행 가능' : '연결 필요');
+  const limit = vru_usageLimit(p), budget = vru_budgetLeft(p);
+  const csp = Number(p.csp)||0;
+  const used = Math.max(0, Math.min(csp, csp - (Number(p.pool)||0)));
+  const fill = csp > 0 ? Math.max(0, Math.min(100, (used/csp)*100)) : 0;
+  let note;
+  if((Number(p.pool)||0) < 0){
+    note = `Pool이 적자입니다. 이번 사이클은 매수 여력이 없습니다 (현재 <b>${vru_usd(p.pool)}</b>).`;
+  } else if(p.kind === 'draw'){
+    note = `이번 사이클에 <b>${vru_usd0(Math.abs(Number(p.deposit)||0))}</b>을 인출하고, 사용 한도 ${vru_pctOrd(limit)}인 <b>${vru_usd(budget)}</b>까지 사용할 예정입니다.`;
+  } else if(p.kind === 'accum'){
+    note = `이번 사이클은 사용 한도 ${vru_pctOrd(limit)}인 <b>${vru_usd(budget)}</b>까지 사용할 예정입니다. (사이클 적립 <b>${vru_usd0(Math.abs(Number(p.deposit)||0))}</b>)`;
+  } else {
+    note = `이번 사이클은 사용 한도 ${vru_pctOrd(limit)}인 <b>${vru_usd(budget)}</b>까지 사용할 예정입니다. (거치식 · 추가 투자 없음)`;
   }
-  const note = $('vrQuickNote');
-  if(note){
-    const n = vrProfiles().reduce((s,p)=>s + ((p.ladder&&((p.ladder.buy||[]).length+(p.ladder.sell||[]).length))||0), 0);
-    note.innerHTML = sample
-      ? '미리보기(샘플) 모드예요. 실제 예약주문은 <b>설정</b> 탭에서 토큰으로 연결한 뒤에 넣을 수 있어요.'
-      : (!live ? '<b>설정</b> 탭에서 토큰으로 연결하면 예약주문 버튼이 켜져요.'
-               : '지금 장부 기준 예약주문 <b>' + n + '건</b>이 준비돼 있어요. 실행 전 확인 창에서 대상 VR과 건수를 꼭 확인하세요.');
+  $('poolCard').innerHTML = `
+    <div class="phead"><span class="t">Pool</span>
+      <button class="pencil" id="btnPoolEdit" aria-label="Pool 수정">✎</button></div>
+    <div class="plbl">이번 사이클 운용 Pool</div>
+    <div class="pamt"><b>${vru_usd(p.csp)}</b><span class="now">현재 잔액<b>${vru_usd(p.pool)}</b></span></div>
+    <div class="bar"><i style="width:${fill.toFixed(1)}%"></i></div>
+    <div class="barrow"><span>$0</span><span>사용 ${vru_usd(used)} / 한도 ${vru_usd(Math.max(0,p.csp)*limit)}</span></div>
+    <p class="pnote">${note}</p>
+    ${due? `<div class="due"><span>사이클 갱신 시점이 지났습니다 (${md(p.cycEnd)} 종료)</span>
+      <button class="btn small" id="btnDueRefresh">갱신</button></div>` : ''}`;
+
+  $('setCard').innerHTML = `
+    <div class="phead" style="margin-bottom:10px"><span class="t">설정 정보</span>
+      <button class="pencil" id="btnSetEdit" aria-label="설정 수정">✎</button></div>
+    <div class="setgrid">
+      <div class="st"><span>VR 유형</span><b>${vru_kindName(p.kind)}</b></div>
+      <div class="st"><span>${p.kind==='draw'?'인출금':'적립금'}</span><b>${p.kind==='lump'? '없음' : vru_usd0(Math.abs(Number(p.deposit)||0))}</b></div>
+      <div class="st"><span>Band</span><b>${vru_pctOrd(p.band)}</b></div>
+      <div class="st"><span>G값</span><b>${vru_n0(p.g)}</b></div>
+      <div class="st"><span>Pool 사용 한도</span><b>${vru_pctOrd(limit)}</b></div>
+      <div class="st"><span>운용 주기</span><b>${vru_n0(p.cycleDays/7)}주 (${vru_n0(p.cycleDays)}일)</b></div>
+      <div class="st"><span>생성일자</span><b>${dot(p.createdAt)}</b></div>
+      <div class="st"><span>마지막 갱신</span><b>${dot(p.lastRefresh)}</b></div>
+    </div>`;
+
+  const ed = $('btnPoolEdit'); if(ed) ed.addEventListener('click', ()=>vru_openBookEdit());
+  const es = $('btnSetEdit'); if(es) es.addEventListener('click', ()=>vru_openWizard('edit', p.id));
+  const dr = $('btnDueRefresh'); if(dr) dr.addEventListener('click', ()=>vru_doCycleRefresh());
+}
+
+function vru_renderBook(){
+  const g = $('bookGrid');
+  if(!g || !vru_P) return;
+  const p = vru_P;
+  const rows = [
+    ['사이클', vru_n0(p.cyc)+'회 · ' + vru_rangeTxt(p.cycStart, p.cycEnd)],
+    ['보유 H', vru_n0(p.H)+'주'],
+    ['평단 A', p.H ? '$'+p.A.toFixed(4) : '$0'],
+    ['매수수수료 fb', (Number(p.fb)||0).toFixed(6)],
+    ['Pool', vru_usd(p.pool)],
+    ['이번 사이클 Pool(csp)', vru_usd(p.csp)],
+    ['누적 매수(bought)', vru_usd(p.bought)],
+    ['남은 예산', vru_usd(vru_budgetLeft(p))],
+    ['V / 밴드', vru_usd(p.V)+' / '+vru_usd(p.mn)+'~'+vru_usd(p.mx)]
+  ];
+  g.innerHTML = rows.map(([k,v])=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('');
+  const hint = $('cycleHint');
+  if(hint){
+    const g2 = Math.max(1, Number(p.g)||10);
+    const f = p.kind==='accum' ? 'V + Pool/'+vru_n0(g2)+' + 적립금 + (E − V)/(2√G)'
+      : (p.kind==='draw' ? 'V + Pool/'+vru_n0(g2)+' − 인출금 + (E − V)/(2√G)' : 'V + Pool/'+vru_n0(g2)+' + (E − V)/(2√G)');
+    hint.innerHTML = '사이클 갱신식 — <code>'+f+'</code>. E = 보유 × 갱신일 종가. ' +
+      (vru_CFG.addPool? '적립·인출 금액은 Pool에도 함께 넣습니다.' : 'Pool은 적립·인출 없이 그대로 둡니다.');
+  }
+}
+
+function vru_renderSheet(){
+  const box = $('rows');
+  const unit = Number(vru_CFG.unit)||1;
+  const data = vru_LADDER[vru_TAB] || [];
+  if(!box) return;
+  $('sheetTitle').textContent = vru_TAB==='buy'? '매수표' : '매도표';
+  const lim = vru_P ? vru_pctOrd(vru_usageLimit(vru_P)) : '—';
+  $('sheetMeta').textContent = (vru_P? vru_P.symbol : '') + ' · ' +
+    ((vru_CFG.trde==='30'?'LOC':'지정가') + ' · 기간 잔량 · 한도 ' + lim + (vru_P? ' ('+vru_usd(vru_budgetTotal(vru_P))+')' : ''));
+  if(!data.length){
+    box.innerHTML = `<div class="empty">${vru_LADDER.note || '표시할 구간이 없습니다.'}</div>`;
+  } else {
+    box.innerHTML = data.map((r,i)=>{
+      const sel = (vru_SEL[vru_TAB]||[]).indexOf(i) >= 0;
+      const total = (r.after != null) ? r.after : r.qty;
+      const ord = vru_n0(r.qty) + '주 ' + (vru_TAB==='buy' ? '매수' : '매도');
+      return `<div class="row ${vru_TAB} ${sel?'sel':''}" data-i="${i}">
+        <span class="box"></span>
+        <span class="qty"><b>${vru_n0(total)}주</b><i>${ord}</i></span>
+        <span class="price">${vru_usd(r.price)}<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i></span>
+        <span class="pool">${vru_usdTrunc(r.poolAfter)}<i>체결 후</i></span>
+        <button class="go" data-one="${i}">↗</button>
+      </div>`;
+    }).join('');
+  }
+  const selList = (vru_SEL[vru_TAB]||[]).filter(i => data[i] && data[i].qty);
+  vru_SEL[vru_TAB] = selList;
+  let sum = 0, qsum = 0;
+  selList.forEach(i=>{ const r = data[i]; sum += (vru_TAB==='buy'? (r.cash||r.qty*r.price) : r.qty*r.price); qsum += r.qty; });
+  $('footLeft').textContent = '사다리 ' + data.length + '행';
+  $('footRight').innerHTML = data.length
+    ? (selList.length ? `<b>${selList.length}건 · ${vru_n0(qsum)}주 · ${vru_usd(sum)}</b>` : '전체 해제됨')
+    : '주문 없음';
+  $('selSum').innerHTML = selList.length
+    ? `<b>${selList.length}건 선택</b><span>${vru_n0(qsum)}주 · ${vru_usd(sum)}</span>`
+    : `<b>0건 선택</b><span>합계 $0.00</span>`;
+  vru_syncMaster();
+}
+
+/* 전체 선택 마스터 — 기본은 전부 선택, 일부만 해제할 수 있다 */
+function vru_validRows(tab){
+  const d = vru_LADDER[tab] || [];
+  return d.map((r,i)=> (r && r.qty) ? i : -1).filter(i=> i >= 0);
+}
+function vru_selectAllRows(tab){
+  vru_SEL[tab] = vru_validRows(tab);
+}
+function vru_syncMaster(){
+  const wrap = $('allWrap'), inp = $('chkAll');
+  if(!wrap || !inp) return;
+  const valid = vru_validRows(vru_TAB);
+  const sel = (vru_SEL[vru_TAB]||[]).filter(i=> valid.indexOf(i) >= 0);
+  const all = valid.length > 0 && sel.length === valid.length;
+  inp.checked = all;
+  inp.indeterminate = sel.length > 0 && !all;
+  inp.disabled = !valid.length;
+  wrap.classList.toggle('on', all);
+  wrap.classList.toggle('mid', sel.length > 0 && !all);
+  wrap.title = valid.length ? ('전체 선택/해제 · ' + sel.length + '/' + valid.length + '건') : '선택할 행이 없습니다';
+}
+
+function vru_renderLog(){
+  const tb = $('logTable') && $('logTable').querySelector('tbody');
+  if(!tb) return;
+  tb.innerHTML = (vru_LOG||[]).slice(-40).reverse().map(r=>
+    `<tr><td>${r.date}</td><td>${r.act||''}</td><td>${r.cyc}</td><td>${vru_n0(r.H)}</td>
+      <td>${(Number(r.A)||0).toFixed(4)}</td><td>${vru_n2(r.pool)}</td><td>${vru_n2(r.V)}</td></tr>`).join('')
+    || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">기록 없음</td></tr>';
+}
+
+function vru_renderTrades(){
+  const box = $('tradeList');
+  if(!box) return;
+  const list = (vru_P && vru_P.trades ? vru_P.trades.slice() : []).sort(vru_cmpTrade).reverse();
+  if(!list.length){
+    box.innerHTML = '<div class="tempty">아직 입력된 체결이 없습니다. 아래 [체결 반영]으로 넣으면 사이클 재계산에 함께 쓰입니다.</div>';
+    return;
+  }
+  box.innerHTML = list.map(t=>`<div class="trade">
+    <span class="d">${md(t.date)}</span>
+    <span class="s ${t.side}">${t.side==='buy'?'매수':'매도'}</span>
+    <span class="m">${vru_n0(t.qty)}주 @ ${vru_usd(t.price)} <i>· 수수료 ${vru_usd(t.fee||0)}</i></span>
+    <span class="b"><button data-te="${t.id}" aria-label="수정">✎</button><button data-td="${t.id}" aria-label="삭제">✕</button></span>
+  </div>`).join('');
+}
+function vru_renderSnaps(){
+  const box = $('snapList');
+  if(!box) return;
+  if(!vru_P){ box.innerHTML = ''; return; }
+  const b = vru_baseOf(vru_P);
+  const baseRow = `<div class="snap"><b>기준</b>
+    <span class="when">${dot(b.day)}</span>
+    <span class="when">V ${vru_usd(b.V)} · Pool ${vru_usd(b.pool)} · ${vru_n0(b.H)}주</span>
+    <span class="val">${b.kind === 'manual' ? '장부 직접 적용' : '시작 장부'}</span></div>`;
+  const list = (vru_P.snapshots || []).slice()
+    .sort((a,b2)=> (String(a.day)+String(a.at||'')).localeCompare(String(b2.day)+String(b2.at||''))).reverse();
+  const rows = list.slice(0,8).map(s=>`<div class="snap">
+    <b>${s.cycleNo||''}회차</b>
+    <span class="when">${dot(s.day)} 갱신</span>
+    <span class="when">${vru_rangeTxt(s.preFrom||s.newFrom, s.preTo||s.newTo)} → ${vru_rangeTxt(s.newFrom, s.newTo)}</span>
+    <span class="val">V ${vru_usd(s.postV)} · Pool ${vru_usd(s.postPool)}</span>
+  </div>`).join('');
+  box.innerHTML = baseRow + (rows || '<div class="tempty">사이클 갱신 이력이 없습니다.</div>');
+}
+
+function vru_recalc(){
+  if(!vru_P) return;
+  vru_syncBands(vru_P);
+  const d = vru_todayStr();
+  const b = vru_buildLadder(vru_P, 'buy', d);
+  const s = vru_buildLadder(vru_P, 'sell', d);
+  vru_LADDER = {buy:b.rows, sell:s.rows, note: (vru_TAB==='buy'? b.note : s.note)};
+  ['buy','sell'].forEach(t=>{
+    const rows = vru_LADDER[t] || [];
+    const sig = rows.map(r=>[r.qty, r.price, r.after, r.poolAfter].join(':')).join('|');
+    if(sig !== vru_LADDER_SIG[t]){
+      /* 표가 새로 계산되었으면 전부 선택된 상태로 시작한다 */
+      vru_LADDER_SIG[t] = sig;
+      vru_selectAllRows(t);
+    } else {
+      /* 그대로인 표라면 사용자가 바꾼 개별 선택을 살린다 */
+      const valid = vru_validRows(t);
+      vru_SEL[t] = (vru_SEL[t]||[]).filter(i => valid.indexOf(i) >= 0);
+    }
+  });
+  vru_renderDetail(); vru_renderBook(); vru_renderSheet(); vru_renderLog(); vru_renderTrades(); vru_renderSnaps();
+}
+function vru_pushLog(act, extra){
+  if(!vru_P) return;
+  vru_LOG.push(Object.assign({date: vru_todayStr(), act: act, cyc: vru_P.cyc, start: vru_P.cycStart,
+    V: vru_P.V, mn: vru_P.mn, mx: vru_P.mx, csp: vru_P.csp, bought: vru_P.bought,
+    H: vru_P.H, A: vru_P.A, fb: vru_P.fb, pool: vru_P.pool}, extra||{}));
+  vru_LOG = vru_LOG.slice(-400);
+  vru_saveLog(vru_P.id, vru_LOG);
+}
+
+/* ---------- 화면 전환 ---------- */
+function vru_showView(v){
+  vru_VIEW = v;
+  $('viewList').hidden = (v !== 'list');
+  $('viewDetail').hidden = (v !== 'detail');
+  $('actionbar').hidden = (v !== 'detail');
+  try{ sessionStorage.setItem('vr.view', v); }catch(e){}
+  window.scrollTo(0,0);
+}
+function vru_backToList(){
+  vru_persist();
+  vru_P = null;
+  vru_showView('list');
+  vru_renderList();
+}
+
+/* ---------- 장부 입력 ---------- */
+/* ---------- 마법사 ---------- */
+let vru_W = null, vru_WSTEP = 1, vru_WMODE = 'create', vru_WID = null;
+
+function vru_wizDefault(){
+  return {
+    name:'', exp:'', V:null, kind:'', amount:100, symbol:'TQQQ', symCustom:'',
+    A:null, H:null, band:15, g:10, pool:null, limit:100,
+    start: vru_todayStr(), cycleDays: 14
+  };
+}
+function vru_openWizard(mode, id){
+  vru_WMODE = mode || 'create'; vru_WID = id || null;
+  vru_W = vru_wizDefault();
+  if(mode === 'edit' && id){
+    const p = vru_PROFS[id];
+    if(p){
+      vru_W = {name:p.name, exp:'running', V:p.V, kind:p.kind, amount:Math.abs(Number(p.deposit)||0),
+        symbol:['TQQQ','SOXL'].includes(p.symbol)? p.symbol : '__custom', symCustom:['TQQQ','SOXL'].includes(p.symbol)?'':p.symbol,
+        A:p.A, H:p.H, band:Math.round(p.band*100), g:p.g, pool:p.pool,
+        limit:Math.round(vru_usageLimit(p)*100), start:p.cycStart || p.start, cycleDays:p.cycleDays};
+    }
+  }
+  $('wizTitle').textContent = mode==='edit'? 'VR 투자 수정' : 'VR 투자 생성';
+  // 입력 DOM 채우기
+  $('w_name').value = vru_W.name || '';
+  $('w_V').value = (vru_W.V!=null && isFinite(vru_W.V)) ? vru_W.V : '';
+  $('w_amount').value = vru_W.amount!=null ? vru_W.amount : '';
+  $('w_A').value = (vru_W.A!=null && isFinite(vru_W.A)) ? vru_W.A : '';
+  $('w_H').value = (vru_W.H!=null && isFinite(vru_W.H)) ? vru_W.H : '';
+  $('w_gInput').value = vru_W.g;
+  $('w_pool').value = (vru_W.pool!=null && isFinite(vru_W.pool)) ? vru_W.pool : '';
+  $('w_limit').value = vru_W.limit;
+  $('w_start').value = vru_W.start;
+  $('w_cycle').value = String(vru_W.cycleDays);
+  $('w_symCustom').value = vru_W.symCustom || '';
+  vru_syncWizUI();
+  $('wiz').classList.add('on');
+  vru_goStep(1);
+  document.body.style.overflow = 'hidden';
+}
+function vru_closeWizard(){
+  $('wiz').classList.remove('on');
+  document.body.style.overflow = '';
+}
+function vru_syncWizUI(){
+  /* step1 */
+  document.querySelectorAll('#w_exp .opt').forEach(b=>{
+    b.setAttribute('aria-pressed', String(b.dataset.exp === vru_W.exp));
+  });
+  $('w_vWrap').hidden = (vru_W.exp !== 'running');
+  /* step2 */
+  document.querySelectorAll('#w_kind .opt').forEach(b=>{
+    b.setAttribute('aria-pressed', String(b.dataset.kind === vru_W.kind));
+  });
+  const needAmt = (vru_W.kind === 'accum' || vru_W.kind === 'draw');
+  $('w_amtWrap').hidden = !needAmt;
+  $('w_amtLbl').textContent = vru_W.kind === 'draw' ? '인출금 입력 ($)' : '적립금 입력 ($)';
+  if(vru_W.kind) $('w_kindBox').innerHTML = vru_W.kind === 'accum'
+    ? '<b>적립식 투자</b><p>정기적으로 자금을 추가해 장기 투자에 적합합니다. 적립금은 사이클 갱신 때 V와 Pool에 반영됩니다.</p>'
+    : (vru_W.kind === 'draw'
+      ? '<b>인출식 투자</b><p>매 사이클 일정 금액을 인출합니다. 인출금은 사이클 갱신 때 V에서 빼고 Pool에서도 빠집니다.</p>'
+      : '<b>거치식 투자</b><p>추가 투자 없이 지금 있는 자산만으로 운용합니다.</p>');
+  /* step3 */
+  document.querySelectorAll('#w_sym .chip2').forEach(c=>{
+    c.setAttribute('aria-pressed', String(c.dataset.sym === vru_W.symbol));
+  });
+  $('w_symWrap').hidden = (vru_W.symbol !== '__custom');
+  /* step4 */
+  document.querySelectorAll('#w_band .chip2').forEach(c=>{
+    c.setAttribute('aria-pressed', String(Number(c.dataset.band) === Number(vru_W.band)));
+  });
+  const b = Number(vru_W.band)||0;
+  $('w_bandTxt').textContent = '최소 밴드: ' + vru_pctOrd((100-b)/100) + ' · 최대 밴드: ' + vru_pctOrd((100+b)/100);
+  /* step5 */
+  document.querySelectorAll('#w_g .chip2').forEach(c=>{
+    c.setAttribute('aria-pressed', String(Number(c.dataset.g) === Number(vru_W.g)));
+  });
+  /* step6 */
+  document.querySelectorAll('#w_limitChips .chip2').forEach(c=>{
+    c.setAttribute('aria-pressed', String(Number(c.dataset.limit) === Number(vru_W.limit)));
+  });
+  /* step7 */
+  $('w_cycleHint').textContent = vru_W.start
+    ? '이번 사이클: ' + dot(vru_W.start) + ' ~ ' + dot(vru_cycleEndOf(vru_W.start, vru_W.cycleDays))
+    : '시작일을 골라 주세요.';
+  /* footer */
+  const valid = vru_stepValid(vru_WSTEP);
+  $('wNext').disabled = !valid;
+  $('wNext').textContent = vru_WSTEP === 8 ? (vru_WMODE === 'edit' ? '저장' : '생성') : '다음';
+  $('wPrev').hidden = (vru_WSTEP === 1);
+  $('wizBar').style.width = (vru_WSTEP/8*100).toFixed(1) + '%';
+  if(vru_WSTEP === 8) vru_renderWizSummary();
+}
+function vru_stepValid(n){
+  if(n===1){
+    if(!vru_W.exp) return false;
+    if(vru_W.exp === 'running' && !(Number(vru_W.V) > 0)) return false;
+    return true;
+  }
+  if(n===2){
+    if(!vru_W.kind) return false;
+    if(vru_W.kind !== 'lump' && !(Number(vru_W.amount) > 0)) return false;
+    return true;
+  }
+  if(n===3){
+    if(!vru_W.symbol) return false;
+    if(vru_W.symbol === '__custom' && !/^[A-Z0-9][A-Z0-9.\-]{0,11}$/.test(String(vru_W.symCustom||'').toUpperCase())) return false;
+    if(!(Number(vru_W.A) >= 0) || !(Number(vru_W.H) >= 0)) return false;
+    if(!isFinite(Number(vru_W.A)) || !isFinite(Number(vru_W.H))) return false;
+    return true;
+  }
+  if(n===4){ const b = Number(vru_W.band); return b > 0 && b <= 50; }
+  if(n===5){ const g = Number(vru_W.g); return g >= 1 && g <= 100; }
+  if(n===6){ return isFinite(Number(vru_W.pool)) && Number(vru_W.limit) >= 0 && Number(vru_W.limit) <= 100; }
+  if(n===7){ return !!vru_W.start && Number(vru_W.cycleDays) >= 1; }
+  return true;
+}
+function vru_goStep(n){
+  vru_WSTEP = Math.max(1, Math.min(8, n));
+  document.querySelectorAll('.wstep').forEach(s=>{
+    s.hidden = (Number(s.dataset.step) !== vru_WSTEP);
+  });
+  $('wizBody').scrollTop = 0;
+  vru_syncWizUI();
+}
+function vru_renderWizSummary(){
+  const sym = vru_W.symbol === '__custom' ? String(vru_W.symCustom||'').toUpperCase() : vru_W.symbol;
+  const H = Number(vru_W.H)||0, A = Number(vru_W.A)||0, pool = Number(vru_W.pool)||0;
+  const V = vru_W.exp === 'running' ? Number(vru_W.V)||0 : vru_pyRound(A*H + Math.max(0,pool), 2);
+  const rows = [
+    ['vru_grp','기본'],
+    ['별명', vru_W.name || '—'],
+    ['운용 경험', vru_W.exp === 'running' ? '운용 중' : '처음'],
+    ['기준 V값', vru_usd(V) + (vru_W.exp === 'running' ? '' : ' (자동 계산)')],
+    ['vru_grp','투자'],
+    ['투자 유형', vru_kindName(vru_W.kind)],
+    [vru_W.kind === 'draw' ? '인출 금액' : '적립 금액', vru_W.kind === 'lump' ? '없음' : vru_usd0(Math.abs(Number(vru_W.amount)||0))],
+    ['vru_grp','보유'],
+    ['종목', sym || '—'],
+    ['평균 매입 단가', vru_usd(A)],
+    ['보유 수량', vru_n0(H) + '주'],
+    ['vru_grp','설정'],
+    ['밴드 폭', vru_pctOrd(Number(vru_W.band)/100)],
+    ['최소 · 최대 밴드', vru_usd(V*(1-(Number(vru_W.band)||0)/100)) + ' · ' + vru_usd(V*(1+(Number(vru_W.band)||0)/100))],
+    ['G값', vru_n0(vru_W.g)],
+    ['Pool 금액', vru_usd(pool)],
+    ['Pool 사용 한도', vru_pctOrd(Number(vru_W.limit)/100)],
+    ['vru_grp','일정'],
+    ['시작일', dot(vru_W.start)],
+    ['운용 주기', vru_n0(Number(vru_W.cycleDays)/7) + '주 (' + vru_n0(vru_W.cycleDays) + '일)'],
+    ['이번 사이클', vru_rangeTxt(vru_W.start, vru_cycleEndOf(vru_W.start, vru_W.cycleDays))]
+  ];
+  $('w_sum').innerHTML = rows.map(r => r[0] === 'vru_grp'
+    ? `<div class="r vru_grp"><span>${r[1]}</span></div>`
+    : `<div class="r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+/* 마법사 이벤트 */
+vrg('w_name').addEventListener('input', e=>{ vru_W.name = e.target.value; });
+vrg('w_V').addEventListener('input', e=>{ vru_W.V = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_amount').addEventListener('input', e=>{ vru_W.amount = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_A').addEventListener('input', e=>{ vru_W.A = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_H').addEventListener('input', e=>{ vru_W.H = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_gInput').addEventListener('input', e=>{ vru_W.g = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_pool').addEventListener('input', e=>{ vru_W.pool = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_limit').addEventListener('input', e=>{ vru_W.limit = e.target.value === '' ? null : Number(e.target.value); vru_syncWizUI(); });
+vrg('w_start').addEventListener('change', e=>{ vru_W.start = e.target.value; vru_syncWizUI(); });
+vrg('w_cycle').addEventListener('change', e=>{ vru_W.cycleDays = Number(e.target.value)||14; vru_syncWizUI(); });
+vrg('w_symCustom').addEventListener('input', e=>{
+  vru_W.symCustom = e.target.value.toUpperCase().replace(/[^A-Z0-9.\-]/g,'').slice(0,12);
+  e.target.value = vru_W.symCustom; vru_syncWizUI();
+});
+vrg('w_exp').addEventListener('click', e=>{
+  const b = e.target.closest('[data-exp]'); if(!b) return;
+  vru_W.exp = b.dataset.exp; vru_syncWizUI();
+});
+vrg('w_kind').addEventListener('click', e=>{
+  const b = e.target.closest('[data-kind]'); if(!b) return;
+  vru_W.kind = b.dataset.kind; vru_syncWizUI();
+});
+vrg('w_sym').addEventListener('click', e=>{
+  const c = e.target.closest('[data-sym]'); if(!c) return;
+  vru_W.symbol = c.dataset.sym;
+  if(vru_W.symbol !== '__custom') vru_W.symCustom = '';
+  vru_syncWizUI();
+});
+vrg('w_band').addEventListener('click', e=>{
+  const c = e.target.closest('[data-band]'); if(!c) return;
+  vru_W.band = Number(c.dataset.band); vru_syncWizUI();
+});
+vrg('w_g').addEventListener('click', e=>{
+  const c = e.target.closest('[data-g]'); if(!c) return;
+  vru_W.g = Number(c.dataset.g); $('w_gInput').value = vru_W.g; vru_syncWizUI();
+});
+vrg('w_limitChips').addEventListener('click', e=>{
+  const c = e.target.closest('[data-limit]'); if(!c) return;
+  vru_W.limit = Number(c.dataset.limit); $('w_limit').value = vru_W.limit; vru_syncWizUI();
+});
+vrg('wNext').addEventListener('click', ()=>{
+  if(!vru_stepValid(vru_WSTEP)){ vru_toast('이 단계의 입력을 확인해 주세요.'); return; }
+  if(vru_WSTEP < 8) vru_goStep(vru_WSTEP + 1);
+  else vru_submitWizard();
+});
+vrg('wPrev').addEventListener('click', ()=> vru_goStep(vru_WSTEP - 1));
+vrg('wizBack').addEventListener('click', ()=>{
+  if(vru_WSTEP > 1) vru_goStep(vru_WSTEP - 1);
+  else vru_closeWizard();
+});
+
+/* ---------- 목록/상세 이벤트 ---------- */
+vrg('vrCards').addEventListener('click', e=>{
+  const card = e.target.closest('[data-id]'); if(!card) return;
+  vru_openProfile(card.dataset.id);
+});
+vrg('btnAddVr').addEventListener('click', ()=> vru_openWizard('create'));
+vrg('btnBackList').addEventListener('click', vru_backToList);
+vrg('btnMenu').addEventListener('click', ()=>{ $('dMenu').hidden = !$('dMenu').hidden; });
+document.addEventListener('click', e=>{
+  if(!$('dMenu').hidden && !e.target.closest('#dMenu') && !e.target.closest('#btnMenu')) $('dMenu').hidden = true;
+});
+vrg('dMenu').addEventListener('click', e=>{
+  const b = e.target.closest('[data-m]'); if(!b) return;
+  $('dMenu').hidden = true;
+  const m = b.dataset.m;
+  if(m === 'edit') vru_openWizard('edit', vru_PID);
+  else if(m === 'book') vru_openBookEdit();
+  else if(m === 'cycle') vru_doCycleRefresh();
+  else if(m === 'del') vru_confirmDelete();
+});
+vrg('btnGoSheet').addEventListener('click', ()=>{
+  const sec = $('sheetSec'); if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+});
+vrg('btnGoLog').addEventListener('click', ()=>{
+  const pnl = $('pnlLog');
+  if(pnl){ pnl.open = true; pnl.scrollIntoView({behavior:'smooth', block:'start'}); }
+});
+
+/* ---------- 장부 수정 모달 ---------- */
+function vru_openBookEdit(){
+  if(!vru_P) return;
+  $('vrModal').innerHTML = `
+    <h3>장부 수정</h3>
+    <div class="sub">${vru_P.symbol} · ${esc(vru_P.name||'')}</div>
+    <p class="hint" style="margin:0 0 10px">V·Pool·보유 수량·평단을 직접 고치는 창입니다. <b>[저장]</b>을 누르면 지금 시점이 새 기준이 되어 사다리가 다시 계산됩니다. 실제 주문은 나가지 않습니다.</p>
+    <div class="grid2">
+      <label class="f">V값 ($)<input id="mb_V" inputmode="decimal" value="${vru_P.V? Math.round(vru_P.V*100)/100 : ''}"></label>
+      <label class="f">Pool ($, 음수 허용)<input id="mb_pool" inputmode="decimal" value="${vru_P.pool? Math.round(vru_P.pool*100)/100 : ''}"></label>
+      <label class="f">보유 수량 H<input id="mb_H" inputmode="numeric" value="${vru_P.H? Math.round(vru_P.H) : ''}"></label>
+      <label class="f">평단 A ($)<input id="mb_A" inputmode="decimal" value="${vru_P.A? Math.round(vru_P.A*10000)/10000 : ''}"></label>
+    </div>
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="btn ghost" id="mbCancel">취소</button>
+      <button class="btn" id="mbSave">저장</button>
+    </div>`;
+  $('vrScrim').classList.add('on');
+  vrg('mbCancel').addEventListener('click', vru_closeModal);
+  vrg('mbSave').addEventListener('click', ()=>{
+    const V = Number($('mb_V').value)||0, pool = Number($('mb_pool').value)||0;
+    const H = Math.max(0, Number($('mb_H').value)||0), A = Math.max(0, Number($('mb_A').value)||0);
+    const price = Number($('l_price').value)||0;
+    vru_P.V = V; vru_P.pool = pool; vru_P.H = H; vru_P.A = A;
+    vru_P.csp = pool; vru_P.bought = 0;
+    if(price > 0) vru_P.price = price;
+    vru_syncBands(vru_P);
+    vru_pushLog('book');
+    vru_persist(); vru_fillBookInputs(); vru_recalc(); vru_closeModal();
+    vru_toast('장부를 저장했습니다 — V ' + vru_usd(vru_P.V));
+  });
+}
+function vru_closeModal(){ $('vrScrim').classList.remove('on'); $('vrModal').innerHTML = ''; }
+vrg('vrScrim').addEventListener('click', e=>{ if(e.target === $('vrScrim')) vru_closeModal(); });
+
+/* ---------- 사이클 갱신 ---------- */
+function vru_cyclePreview(price){
+  const dep = vru_cycleDeposit(vru_P);
+  const g = Math.max(1, Number(vru_P.g)||10);
+  const E = (Number(vru_P.H)||0)*price;
+  const V2 = (Number(vru_P.V)||0) + (Number(vru_P.pool)||0)/g + dep + (E - (Number(vru_P.V)||0))/(2*Math.sqrt(g));
+  const from = vru_advanceAnchor(vru_P.cycStart || vru_P.start, vru_P.cycleDays, vru_todayStr());
+  return {dep:dep, E:E, V2:V2, from:from, to:vru_cycleEndOf(from, vru_P.cycleDays),
+    mn:vru_pyRound(V2*(1-vru_P.band), 2), mx:vru_pyRound(V2*(1+vru_P.band), 2)};
+}
+function vru_doCycleRefresh(){
+  if(!vru_P) return;
+  const price = Number($('l_price').value) || Number(vru_P.price) || 0;
+  if(!(price > 0)){ vru_toast('현재가(종가)를 먼저 넣어 주세요.'); return; }
+  const pv = vru_cyclePreview(price);
+  vru_confirmAction({
+    icon:'🔄', title:'사이클 갱신',
+    desc:'2주 사이클이 끝났을 때, 입력한 <b>종가</b>와 적립·인출금을 반영해 다음 사이클의 <b>V값과 최소·최대 밴드</b>를 다시 계산하고 저장합니다.',
+    detail: vru_cfRow('이번 사이클', vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd)) +
+      vru_cfRow('갱신 종가', vru_usd(price)) +
+      vru_cfRow('보유 평가 E', vru_usd(pv.E)) +
+      vru_cfRow(pv.dep >= 0 ? '적립금' : '인출금', vru_usd0(Math.abs(pv.dep))) +
+      vru_cfRow('현재 V', vru_usd(vru_P.V)) +
+      vru_cfRow('새 V (예상)', '<b>' + vru_usd(pv.V2) + '</b>') +
+      vru_cfRow('새 밴드 (예상)', vru_usd(pv.mn) + ' ~ ' + vru_usd(pv.mx)) +
+      vru_cfRow('새 사이클', vru_rangeTxt(pv.from, pv.to)),
+    changes:['V값과 최소·최대 밴드가 새 값으로 바뀝니다','이번 사이클 Pool(csp)과 누적 매수가 새 기준으로 초기화됩니다','사이클 번호가 1 올라가고 이력에 한 줄 남습니다 (기간이 끝났으면 다음 구간으로)'],
+    unchanged:['보유 수량 H와 평단 A는 그대로입니다','실제 주문은 나가지 않습니다'],
+    warn:'확인하면 바로 저장됩니다. 종가가 맞는지 먼저 확인하세요.',
+    onConfirm: ()=> vru_applyCycle(price)
+  });
+}
+function vru_applyCycle(price){
+  if(!vru_P) return;
+  const snap = {
+    id: vru_uid(), at: new Date().toISOString(), day: vru_todayStr(),
+    preFrom: vru_P.cycStart, preTo: vru_P.cycEnd,
+    price: price, deposit: vru_cycleDeposit(vru_P), g: Math.max(1, Number(vru_P.g)||10),
+    addPool: !!vru_CFG.addPool, cycleNo: (Number(vru_P.cyc)||0) + 1
+  };
+  vru_nextCycle(vru_P, price, vru_todayStr());
+  snap.newFrom = vru_P.cycStart; snap.newTo = vru_P.cycEnd;
+  snap.postV = vru_P.V; snap.postPool = vru_P.pool;
+  vru_P.snapshots = (vru_P.snapshots||[]).concat([snap]);
+  vru_CFG.rsrvStart = vru_P.cycStart; vru_CFG.rsrvEnd = vru_P.cycEnd; vru_save(vru_K.cfg, vru_CFG);
+  vru_pushLog('cycle', {new:1, orders:''});
+  vru_persist(); vru_fillBookInputs(); vru_recalc();
+  vru_toast('사이클 ' + vru_P.cyc + '회 · 새 밴드 ' + vru_usd(vru_P.mn) + ' ~ ' + vru_usd(vru_P.mx));
+}
+
+/* ---------- 탭/행 ---------- */
+document.querySelectorAll('.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    vru_TAB = btn.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b===btn)));
+    vru_LADDER.note = '';
+    vru_selectAllRows(vru_TAB);
+    vru_recalc();
+  });
+});
+vrg('chkAll').addEventListener('change', ev=>{
+  const valid = vru_validRows(vru_TAB);
+  vru_SEL[vru_TAB] = ev.target.checked ? valid.slice() : [];
+  vru_renderSheet();
+});
+vrg('rows').addEventListener('click', ev=>{
+  const one = ev.target.closest('[data-one]');
+  if(one){
+    vru_openConfirm([Number(one.dataset.one)], 'list', 'reserve');
+    return;
+  }
+  const row = ev.target.closest('.row');
+  if(!row) return;
+  const i = Number(row.dataset.i);
+  if(!vru_LADDER[vru_TAB][i] || !vru_LADDER[vru_TAB][i].qty) return;
+  const list = vru_SEL[vru_TAB] || [];
+  const at = list.indexOf(i);
+  if(at >= 0) list.splice(at,1); else list.push(i);
+  vru_SEL[vru_TAB] = list;
+  vru_renderSheet();
+});
+
+/* ---------- 장부/설정 입력 ---------- */
+vrg('btnApplyManual').addEventListener('click', ()=>{
+  if(!vru_P) return;
+  const V = Number($('b_V').value)||0;
+  const pool = Number($('b_pool').value)||0;
+  const H = Math.max(0, Number($('b_H').value)||0);
+  const A = Math.max(0, Number($('b_A').value)||0);
+  const px = Number($('l_price').value)||0;
+  vru_confirmAction({
+    icon:'📝', title:'장부 직접 적용',
+    desc:'위 칸에 입력한 <b>V값·Pool·보유 수량·평단</b>으로 이 VR 장부를 직접 덮어씁니다. 지금 숫자를 손으로 맞출 때 쓰는 기능입니다.',
+    detail: vru_cfRow('V값', vru_usd(V)) + vru_cfRow('Pool', vru_usd(pool)) + vru_cfRow('보유 H', vru_n0(H) + '주') +
+      vru_cfRow('평단 A', H ? '$' + vru_n2(A) : '—') + (px > 0 ? vru_cfRow('현재가', vru_usd(px)) : ''),
+    changes:['V·Pool·보유 수량·평단이 위 값으로 바뀝니다','지금 시점이 새 기준이 되어, 이후에 넣은 체결만 계산에 반영됩니다','밴드와 매수·매도표가 새 값으로 다시 계산됩니다'],
+    unchanged:['이전 거래 원장과 사이클 이력은 지워지지 않습니다','키움 계좌에 주문은 나가지 않습니다'],
+    warn: (V > 0) ? '입력한 숫자가 실제 계좌와 다르면 주문표도 그만큼 어긋납니다.' : 'V값이 0입니다. V가 0이면 밴드와 주문표가 만들어지지 않습니다.',
+    onConfirm: vru_doApplyManual
+  });
+});
+function vru_doApplyManual(){
+  if(!vru_P) return;
+  vru_P.V = Number($('b_V').value)||0;
+  vru_P.pool = Number($('b_pool').value)||0;
+  vru_P.H = Math.max(0, Number($('b_H').value)||0);
+  vru_P.A = Math.max(0, Number($('b_A').value)||0);
+  vru_P.csp = vru_P.pool; vru_P.bought = 0;
+  const px = Number($('l_price').value)||0; if(px>0) vru_P.price = px;
+  vru_P.base = {kind:'manual', day:vru_todayStr(), V:vru_P.V, pool:vru_P.pool, H:vru_P.H, A:vru_P.A, fb:vru_P.fb};
+  vru_syncBands(vru_P);
+  vru_pushLog('book');
+  vru_persist(); vru_recalc();
+  vru_toast('장부를 적용했습니다 — V ' + vru_usd(vru_P.V) + ' · ' + vru_usd(vru_P.mn) + ' ~ ' + vru_usd(vru_P.mx));
+}
+vrg('btnNewCycle').addEventListener('click', vru_doCycleRefresh);
+
+vrg('l_symbol').addEventListener('change', e=>{
+  const v = String(e.target.value||'').toUpperCase().replace(/[^A-Z0-9.\-]/g,'').slice(0,12);
+  e.target.value = v;
+  if(!vru_P || !v) return;
+  vru_P.symbol = v; vru_persist(); vru_recalc();
+});
+vrg('l_stex').addEventListener('change', e=>{ if(vru_P){ vru_P.stex = e.target.value; vru_persist(); } });
+vrg('l_price').addEventListener('change', e=>{
+  if(!vru_P) return;
+  const v = Number(e.target.value)||0;
+  vru_P.price = v; vru_persist(); vru_recalc();
+});
+vrg('l_trde').addEventListener('change', e=>{ vru_CFG.trde = e.target.value; vru_save(vru_K.cfg, vru_CFG); vru_recalc(); });
+vrg('unitSel').addEventListener('change', e=>{ vru_CFG.unit = Number(e.target.value)||1; vru_save(vru_K.cfg, vru_CFG); vru_SEL = {buy:[],sell:[]}; vru_recalc(); });
+vrg('l_start').addEventListener('change', e=>{ vru_CFG.rsrvStart = e.target.value; vru_save(vru_K.cfg, vru_CFG); });
+vrg('l_end').addEventListener('change', e=>{ vru_CFG.rsrvEnd = e.target.value; vru_save(vru_K.cfg, vru_CFG); });
+vrg('l_days').addEventListener('change', e=>{
+  const n = Math.max(1, Math.round(Number(e.target.value)||14));
+  vru_rollDates(n); vru_toast(n + '일 예약으로 맞췄습니다.');
+});
+function vru_rollDates(days){
+  const s = vru_todayStr(), e = vru_addD(s, days||14);
+  vru_CFG.rsrvStart = s; vru_CFG.rsrvEnd = e;
+  if($('l_start')) $('l_start').value = s;
+  if($('l_end')) $('l_end').value = e;
+  if($('l_days')) $('l_days').value = days||14;
+  vru_save(vru_K.cfg, vru_CFG);
+}
+
+vrg('c_fee').addEventListener('change', e=>{ vru_CFG.fee = Number(e.target.value)||0; vru_save(vru_K.cfg, vru_CFG); vru_recalc(); });
+vrg('c_cycleDays').addEventListener('change', e=>{
+  if(!vru_P) return;
+  vru_P.cycleDays = Math.max(1, Math.round(Number(e.target.value)||14));
+  vru_P.cycEnd = vru_cycleEndOf(vru_P.cycStart, vru_P.cycleDays);
+  vru_persist(); vru_recalc();
+});
+vrg('c_addPool').addEventListener('change', e=>{ vru_CFG.addPool = !!e.target.checked; vru_save(vru_K.cfg, vru_CFG); vru_recalc(); });
+vrg('btnResetCfg').addEventListener('click', ()=>{
+  vru_confirmAction({
+    icon:'↩️', title:'공통 설정 기본값',
+    desc:'수수료율과 적립금 처리 방식을 <b>처음 값</b>으로 되돌립니다.',
+    detail: vru_cfRow('수수료율', (vru_CFG0.fee*100).toFixed(3) + '%') + vru_cfRow('적립금 Pool 포함', vru_CFG0.addPool ? '켜짐' : '꺼짐'),
+    changes:['공통 설정이 기본값으로 바뀝니다','주문표가 기본 설정으로 다시 계산됩니다'],
+    unchanged:['VR 장부·거래 기록·사이클 이력은 그대로입니다','주문은 나가지 않습니다'],
+    warn:'지금 저장된 설정값은 사라집니다.',
+    onConfirm: ()=>{
+      Object.assign(vru_CFG, vru_CFG0); vru_save(vru_K.cfg, vru_CFG);
+      $('c_fee').value = vru_CFG.fee; $('c_addPool').checked = vru_CFG.addPool;
+      if(vru_P) $('c_cycleDays').value = vru_P.cycleDays;
+      vru_recalc(); vru_toast('기본값으로 되돌렸습니다.');
+    }
+  });
+});
+
+/* ---------- 체결 ---------- */
+vrg('btnFill').addEventListener('click', ()=>{
+  if(!vru_P) return;
+  const side = $('f_side').value;
+  const n = Math.floor(Number($('f_qty').value));
+  const price = Number($('f_price').value);
+  const day = $('f_date').value || vru_todayStr();
+  if(!(n > 0) || !(price > 0)){ vru_toast('수량과 체결가를 넣어 주세요.'); return; }
+  const feeIn = Number($('f_fee').value);
+  const fee = (isFinite(feeIn) && feeIn > 0) ? feeIn : vru_feeOf(n, price);
+  vru_confirmAction({
+    icon:'🧾', title:'체결 반영',
+    desc:'이미 실제로 체결된 매수·매도를 <b>거래 원장</b>에 기록하고, 기준 시점부터 장부와 사이클을 다시 계산해 주문표를 맞춥니다.',
+    detail: vru_cfRow('구분', side === 'buy' ? '매수 체결' : '매도 체결') + vru_cfRow('수량', vru_n0(n) + '주') +
+      vru_cfRow('체결가', vru_usd(price)) + vru_cfRow('금액', vru_usd(n*price)) +
+      vru_cfRow('수수료', vru_usd(fee) + (feeIn > 0 ? ' (입력값)' : ' (자동 계산)')) + vru_cfRow('체결일', dot(day)),
+    changes:['거래 원장에 이 체결이 추가됩니다','보유 수량·평단·Pool·V와 주문표가 다시 계산됩니다'],
+    unchanged:['키움 계좌로 주문이 나가지는 않습니다 (이미 난 체결을 적는 기능)','사이클 이력은 지워지지 않습니다'],
+    warn:'금액·수량이 실제 체결과 다르면 장부가 어긋납니다.',
+    onConfirm: ()=> vru_doFill(side, n, price, day, fee)
+  });
+});
+function vru_doFill(side, n, price, day, fee){
+  if(!vru_P) return;
+  vru_P.price = price;
+  vru_addTrade({id:vru_uid(), date:day, at:new Date().toISOString(), side:side, qty:n,
+    price:price, fee:vru_pyRound(fee,4), note:''});
+  $('f_qty').value = ''; $('f_price').value = ''; $('f_fee').value = '';
+  vru_toast('체결 반영 · 재계산 완료 — 남은 예산 ' + vru_usd(vru_budgetLeft(vru_P)));
+}
+
+/* ---------- 주문 확인/전송 ---------- */
+function vru_selectedRows(){
+  const data = vru_LADDER[vru_TAB] || [];
+  return (vru_SEL[vru_TAB]||[]).slice().sort((a,b)=>a-b).map(i=>data[i]).filter(r=>r && r.qty);
+}
+function vru_rsrvDates(){
+  const s = ($('l_start') && $('l_start').value) || vru_CFG.rsrvStart || vru_todayStr();
+  const e = ($('l_end') && $('l_end').value) || vru_CFG.rsrvEnd || vru_addD(vru_todayStr(), 14);
+  return [s.replace(/-/g,''), e.replace(/-/g,'')];
+}
+vrg('btnReserve').addEventListener('click', ()=>{
+  const rows = vru_selectedRows();
+  if(!rows.length){ vru_toast('행을 먼저 선택하세요.'); return; }
+  vru_openConfirm(rows, 'list', 'reserve');
+});
+vrg('btnDay').addEventListener('click', ()=>{
+  const rows = vru_selectedRows();
+  if(!rows.length){ vru_toast('행을 먼저 선택하세요.'); return; }
+  vru_openConfirm(rows, 'list', 'day');
+});
+
+/* ---------- 키움 API ---------- */
+vrg('btnConnect').addEventListener('click', ()=>{
+  const hasNew = !!($('a_appkey').value.trim() || $('a_secret').value.trim());
+  const hasSaved = !!(vru_DB && vru_DB.has_key && vru_DB.has_secret);
+  const modeTxt = $('a_mode').value === 'mock' ? '모의 mockapi.kiwoom.com' : '실전 api.kiwoom.com';
+  const acctIn = $('a_account').value.trim();
+  const acctTxt = acctIn ? acctIn : ((vru_DB.account_masked && vru_DB.account_masked !== '—') ? vru_DB.account_masked + ' (저장됨)' : '입력 안 함');
+  const keyTxt = hasNew ? '새로 입력한 키 사용' : (hasSaved ? '저장된 키 다시 사용' : '입력 없음');
+  vru_confirmAction({
+    icon:'🔑', title:'연결 · 저장',
+    desc:'입력한 서버·계좌번호·App Key/Secret을 <b>이 VR에만</b> 저장하고, 키움증권에서 24시간짜리 접근 토큰을 받아옵니다. 토큰이 있어야 잔고 조회와 주문이 됩니다.',
+    detail: vru_cfRow('서버', modeTxt) + vru_cfRow('계좌', acctIn ? esc(acctIn) : acctTxt) + vru_cfRow('키', keyTxt),
+    changes:['이 VR의 키움 연결 정보가 저장됩니다 (다른 VR과 섞이지 않습니다)','키움에서 접근 토큰을 새로 발급받습니다 (24시간 뒤 자동 재발급)'],
+    unchanged:['실제 주문은 나가지 않습니다','VR 장부(V·Pool·보유)는 바뀌지 않습니다'],
+    warn: (hasNew || hasSaved) ? '' : 'App Key·Secret Key를 입력하지 않았고 저장된 키도 없습니다. 이대로는 연결에 실패합니다.',
+    onConfirm: vru_doConnect
+  });
+});
+vrg('btnDisconnect').addEventListener('click', ()=>{
+  vru_confirmAction({
+    icon:'🗝️', title:'키 삭제', danger:true,
+    desc:'이 VR에 저장된 키움 App Key·Secret과 접근 토큰을 지웁니다. 지우면 다시 연결할 때까지 잔고·주문 기능을 쓸 수 없습니다.',
+    detail: vru_cfRow('이 VR', esc((vru_P && vru_P.name) || '이름 없는 VR')) + vru_cfRow('저장된 키', (vru_DB && vru_DB.appkey_masked) || '—'),
+    changes:['이 VR의 키와 토큰이 삭제됩니다'],
+    unchanged:['키움 계좌의 잔고·예약주문은 그대로입니다','VR 장부와 거래 기록은 그대로입니다'],
+    warn:'삭제한 키는 되돌릴 수 없습니다. 다시 쓰려면 키움 포털에서 키를 확인해 다시 입력해야 합니다.',
+    onConfirm: vru_doDisconnect
+  });
+});
+vrg('btnIp').addEventListener('click', ()=>{
+  vru_confirmAction({
+    icon:'📡', title:'내 IP 확인',
+    desc:'이 미니앱 서버가 키움증권에 접속할 때 쓰는 <b>공인 IP 주소</b>를 조회합니다. 키움 포털의 허용 IP 등록 칸에 넣는 값입니다.',
+    changes:['아래 결과 상자에 현재 공인 IP가 표시됩니다'],
+    unchanged:['주문·잔고 조회·장부는 전혀 바뀌지 않습니다','키움 계좌와 통신하지 않습니다'],
+    onConfirm: vru_doIp
+  });
+});
+vrg('btnBalance').addEventListener('click', ()=>{
+  if(!vru_P) return;
+  vru_confirmAction({
+    icon:'💰', title:'잔고·예수금 조회',
+    desc:'연결된 키움 계좌에서 <b>원화·달러 예수금</b>과 이 종목의 <b>보유 수량·평단가</b>를 읽어와 아래 결과 상자에 보여줍니다.',
+    detail: vru_cfRow('이 VR', esc(vru_P.name || '이름 없는 VR') + ' · ' + vru_P.symbol) + vru_cfRow('서버', vru_MODE === 'live' ? '실전' : '모의'),
+    changes:['아래 결과 상자에 잔고가 표시됩니다'],
+    unchanged:['VR 장부 숫자는 바뀌지 않습니다 (조회만 합니다)','주문은 나가지 않습니다'],
+    onConfirm: vru_doBalance
+  });
+});
+vrg('btnApplyBook').addEventListener('click', ()=>{
+  if(!vru_P || !vru_lastBalance){ vru_toast('먼저 [잔고·예수금]으로 잔고를 불러오세요.'); return; }
+  const hold = (vru_lastBalance.holdings||[]).find(h=>String(h.stk_cd||'').toUpperCase()===vru_P.symbol);
+  const cash = vru_lastBalance.usd_orderable > 0 ? vru_lastBalance.usd_orderable : vru_lastBalance.usd_deposit;
+  vru_confirmAction({
+    icon:'📥', title:'잔고를 장부에',
+    desc:'방금 불러온 키움 계좌의 <b>보유 수량·평단가·달러 예수금</b>을 이 VR 장부에 덮어쓰고, 매수·매도표를 다시 계산합니다.',
+    detail: vru_cfRow('키움 보유', hold ? (vru_n0(hold.qty) + '주 · 평단 ' + (Number(hold.avg)||0).toFixed(4)) : '이 종목 보유 없음') +
+      vru_cfRow('키움 달러 예수금', vru_usd(cash)) +
+      vru_cfRow('지금 장부', vru_n0(vru_P.H) + '주 · 평단 ' + (vru_P.H ? '$' + vru_n2(vru_P.A) : '—') + ' · Pool ' + vru_usd(vru_P.pool)) +
+      vru_cfRow('V · 밴드', vru_usd(vru_P.V) + ' (유지)'),
+    changes:['보유 수량 H·평단 A가 키움 계좌 값으로 바뀝니다','Pool과 이번 사이클 Pool(csp)이 달러 예수금으로, 누적 매수(bought)는 0으로 바뀝니다','지금 시점이 새 기준이 되어 이후 체결만 계산에 반영되고 주문표가 다시 계산됩니다'],
+    unchanged:['V값과 최소·최대 밴드는 그대로입니다','키움 계좌에 주문은 나가지 않습니다'],
+    warn:'장부에 있던 숫자는 키움 값으로 덮어써집니다.',
+    onConfirm: vru_doApplyBook
+  });
+});
+vrg('btnUnfilled').addEventListener('click', ()=>{
+  if(!vru_P) return;
+  vru_confirmAction({
+    icon:'📋', title:'미체결 조회',
+    desc:'키움 계좌에 지금 걸려 있지만 아직 체결되지 않은 <b>당일 미체결 주문</b>을 조회합니다.',
+    detail: vru_cfRow('이 VR', esc(vru_P.name || '이름 없는 VR') + ' · ' + vru_P.symbol) + vru_cfRow('서버', vru_MODE === 'live' ? '실전' : '모의'),
+    changes:['아래 결과 상자에 미체결 주문이 표시됩니다'],
+    unchanged:['장부·주문표는 그대로입니다','주문·취소가 나가지 않습니다'],
+    onConfirm: vru_doUnfilled
+  });
+});
+vrg('btnRsrv').addEventListener('click', ()=>{
+  if(!vru_P) return;
+  vru_confirmAction({
+    icon:'📅', title:'예약 내역 조회',
+    desc:'키움 계좌에 등록된 <b>기간·일반 예약주문</b>을 최근 30일 범위로 조회합니다. 목록에서 낱개로 취소할 수도 있습니다.',
+    detail: vru_cfRow('이 VR', esc(vru_P.name || '이름 없는 VR') + ' · ' + vru_P.symbol) + vru_cfRow('서버', vru_MODE === 'live' ? '실전' : '모의'),
+    changes:['아래 결과 상자에 예약주문 목록이 표시됩니다'],
+    unchanged:['장부·주문표는 그대로입니다','이 조회만으로는 주문·취소가 나가지 않습니다 (목록의 취소 버튼은 따로 확인)'],
+    onConfirm: vru_doRsrv
+  });
+});
+vrg('apiOut').addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-cancel]'); if(!b) return;
+  const [dt,no,stk] = b.dataset.cancel.split('|');
+  const live = vru_MODE === 'live';
+  vru_confirmAction({
+    icon:'🚫', title:'예약주문 취소', danger:true,
+    desc:(live ? '<b>실전 계좌</b>' : '모의 계좌') + '에 걸려 있는 이 예약주문을 키움증권에 <b>취소 요청</b>합니다.',
+    detail: vru_cfRow('종목', stk || '—') + vru_cfRow('예약일 · 번호', dt + ' · ' + no) + vru_cfRow('서버', live ? '실전' : '모의'),
+    changes:['키움 계좌에서 이 예약주문이 취소됩니다 (되돌릴 수 없음)'],
+    unchanged:['이미 체결된 주문은 취소되지 않습니다','VR 장부 숫자와 주문표는 바뀌지 않습니다'],
+    warn:'취소는 되돌릴 수 없습니다. 남은 예약주문 번호가 맞는지 확인하세요.',
+    onConfirm: async ()=>{
+      try{
+        const r = await fetch('api/cancel-reservation', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({profile: vru_PID, rsrv_dt:dt, rsrv_ord_no:no, stk_cd:stk, stex_tp:(vru_P?vru_P.stex:'ND'), confirm: live? 'LIVE':''})});
+        const js = await r.json();
+        b.textContent = js.ok? '취소됨' : (js.message||'실패');
+      }catch(e){ b.textContent = '오류'; }
+    }
+  });
+});
+
+/* ---------- 거래 내역 UI ---------- */
+function vru_doRebuild(notify){
+  if(!vru_P) return;
+  vru_rebuild(vru_P);
+  vru_persist(); vru_fillBookInputs(); vru_recalc();
+  if(notify) vru_toast('재계산 완료 — V ' + vru_usd(vru_P.V) + ' · Pool ' + vru_usd(vru_P.pool) + ' · ' + vru_n0(vru_P.H) + '주');
+}
+vrg('btnRebuild').addEventListener('click', ()=>{
+  if(!vru_P) return;
+  const b = vru_baseOf(vru_P);
+  vru_confirmAction({
+    icon:'🧮', title:'사이클 재계산',
+    desc:'저장된 <b>기준 시점</b>부터 모든 체결과 사이클 갱신 이력을 순서대로 다시 계산해 V값·Pool·평단·주문표를 맞춥니다.',
+    detail: vru_cfRow('기준 시점', dot(b.day) + ' · ' + (b.kind === 'manual' ? '장부 직접 적용' : '시작 장부')) +
+      vru_cfRow('체결', (vru_P.trades||[]).length + '건') + vru_cfRow('사이클 갱신', (vru_P.snapshots||[]).length + '회'),
+    changes:['V·Pool·보유·평단과 주문표가 다시 계산됩니다 (결과가 지금과 같을 수도 있습니다)'],
+    unchanged:['거래·사이클 이력 기록은 지워지지 않습니다','키움 계좌에 주문은 나가지 않습니다'],
+    onConfirm: ()=> vru_doRebuild(true)
+  });
+});
+vrg('tradeList').addEventListener('click', e=>{
+  const ed = e.target.closest('[data-te]');
+  if(ed){ vru_openTradeEdit(ed.dataset.te); return; }
+  const dl = e.target.closest('[data-td]');
+  if(dl){ vru_confirmTradeDelete(dl.dataset.td); }
+});
+function vru_openTradeEdit(id){
+  if(!vru_P) return;
+  const t = (vru_P.trades||[]).find(x=>x.id===id);
+  if(!t) return;
+  $('vrModal').innerHTML = `
+    <h3>체결 수정</h3>
+    <div class="sub">${vru_P.symbol} · 저장하면 기준 시점부터 장부와 주문표를 다시 계산합니다.</div>
+    <p class="hint" style="margin:0 0 10px">이미 기록한 체결의 날짜·구분·수량·단가를 고치는 창입니다. 키움 계좌로 주문이 나가지 않습니다.</p>
+    <div class="grid2">
+      <label class="f">체결일<input id="te_date" type="date" value="${t.date}"></label>
+      <label class="f">구분<select id="te_side">
+        <option value="buy"${t.side==='buy'?' selected':''}>매수</option>
+        <option value="sell"${t.side==='sell'?' selected':''}>매도</option></select></label>
+      <label class="f">수량(주)<input id="te_qty" inputmode="numeric" value="${t.qty}"></label>
+      <label class="f">단가($)<input id="te_price" inputmode="decimal" value="${t.price}"></label>
+      <label class="f">수수료($)<input id="te_fee" inputmode="decimal" value="${t.fee||0}"></label>
+    </div>
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="btn ghost" id="teCancel">취소</button>
+      <button class="btn" id="teSave">저장 · 재계산</button>
+    </div>`;
+  $('vrScrim').classList.add('on');
+  vrg('teCancel').addEventListener('click', vru_closeModal);
+  vrg('teSave').addEventListener('click', ()=>{
+    const qty = Math.floor(Number($('te_qty').value));
+    const price = Number($('te_price').value);
+    if(!(qty > 0) || !(price > 0)){ vru_toast('수량과 단가를 확인해 주세요.'); return; }
+    t.date = $('te_date').value || t.date;
+    t.side = $('te_side').value;
+    t.qty = qty; t.price = price;
+    t.fee = Math.max(0, Number($('te_fee').value)||0);
+    vru_rebuild(vru_P); vru_persist(); vru_fillBookInputs(); vru_recalc(); vru_closeModal();
+    vru_toast('수정 · 재계산 완료 — V ' + vru_usd(vru_P.V) + ' · Pool ' + vru_usd(vru_P.pool));
+  });
+}
+function vru_confirmTradeDelete(id){
+  if(!vru_P) return;
+  const t = (vru_P.trades||[]).find(x=>x.id===id);
+  if(!t) return;
+  vru_confirmAction({
+    icon:'🗑️', title:'체결 삭제', danger:true,
+    desc:'이 체결 한 건을 <b>거래 원장</b>에서 빼고, 기준 시점부터 장부와 사이클을 다시 계산합니다.',
+    detail: vru_cfRow('체결', md(t.date) + ' · ' + (t.side === 'buy' ? '매수' : '매도') + ' ' + vru_n0(t.qty) + '주 @ ' + vru_usd(t.price)) +
+      vru_cfRow('수수료', vru_usd(t.fee||0)),
+    changes:['원장에서 이 체결이 사라집니다','V·Pool·보유·평단과 주문표가 다시 계산됩니다'],
+    unchanged:['키움 계좌의 실제 체결 기록은 그대로입니다','사이클 이력은 지워지지 않습니다'],
+    warn:'삭제한 체결은 되돌릴 수 없습니다.',
+    onConfirm: ()=>{
+      vru_P.trades = (vru_P.trades||[]).filter(x=>x.id!==id);
+      vru_rebuild(vru_P); vru_persist(); vru_fillBookInputs(); vru_recalc();
+      try{
+        fetch('api/trades/delete', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({id:id})}).catch(()=>{});
+      }catch(e){}
+      vru_toast('삭제 · 재계산 완료 — V ' + vru_usd(vru_P.V));
+    }
+  });
+}
+/* ---------- 일지 ---------- */
+vrg('btnCsv').addEventListener('click', ()=>{
+  const fname = 'vr-' + (vru_P? (vru_P.name||'vr').replace(/[\/\\?%*:|"<> ]/g,'_') : 'vr') + '-' + vru_todayStr() + '.csv';
+  vru_confirmAction({
+    icon:'📤', title:'CSV 내보내기',
+    desc:'지금까지의 <b>활동 일지</b>(사이클·체결 기록)를 CSV 파일로 만들어 내려받습니다. 엑셀에서 열어볼 수 있습니다.',
+    detail: vru_cfRow('기록', (vru_LOG||[]).length + '줄') + vru_cfRow('파일 이름', esc(fname)),
+    changes:['CSV 파일이 다운로드됩니다'],
+    unchanged:['장부·거래·설정은 바뀌지 않습니다','주문은 나가지 않습니다'],
+    onConfirm: vru_doCsv
+  });
+});
+function vru_doCsv(){
+  const head = 'date,act,new,cyc,start,V,mn,mx,csp,bought,H,A,fb,pool,orders';
+  const lines = (vru_LOG||[]).map(r=>[
+    r.date, r.act, r.new||0, r.cyc, r.start||'', r.V, r.mn, r.mx, r.csp, r.bought,
+    r.H, r.A, r.fb, r.pool, (r.orders||'').replace(/,/g,';')
+  ].join(','));
+  const csv = [head].concat(lines).join('\n') + '\n';
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vr-' + (vru_P? (vru_P.name||'vr').replace(/[\/\\?%*:|"<> ]/g,'_') : 'vr') + '-' + vru_todayStr() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  vru_toast('CSV를 내보냈습니다.');
+}
+vrg('btnClearLog').addEventListener('click', ()=>{
+  vru_confirmAction({
+    icon:'🧽', title:'일지 비우기', danger:true,
+    desc:'화면의 <b>활동 일지</b> 목록을 비웁니다. 장부 숫자와 거래 내역은 지우지 않습니다.',
+    detail: vru_cfRow('활동 일지', (vru_LOG||[]).length + '줄'),
+    changes:['활동 일지 기록이 사라집니다 (되돌릴 수 없음)'],
+    unchanged:['장부(V·Pool·보유)는 그대로입니다','거래 내역과 사이클 이력은 그대로입니다'],
+    warn:'비운 일지는 되돌릴 수 없습니다. 필요하면 먼저 [CSV 내보내기]로 저장하세요.',
+    onConfirm: ()=>{ vru_LOG = []; if(vru_P) vru_saveLog(vru_P.id, vru_LOG); vru_renderLog(); vru_toast('일지를 비웠습니다.'); }
+  });
+});
+
+/* ---------- 규칙 요약 ---------- */
+$('rulesText').innerHTML = `
+<b>하루의 순서</b> — ① 이번 사이클의 V·최소/최대 밴드를 확인 ② <code>E = H × 그날 종가</code>로
+<code>E &lt; 최소밴드</code>이면 매수, <code>E &gt; 최대밴드</code>이면 매도, 둘 다 아니면 없음.<br><br>
+<b>사이클 갱신</b> — <code>V′ = V + Pool/G + 적립금 + (E − V)/(2√G)</code>.
+인출식은 적립금 자리에 <code>− 인출금</code>을 넣습니다. 거치식은 0입니다.
+최소밴드 = V × (1 − Band), 최대밴드 = V × (1 + Band).<br><br>
+<b>예약 주문표</b> — 매수는 보유 수량을 표기 단위씩 늘리며 가격 = <code>최소밴드 ÷ 직전 보유수량</code>,
+금액 = 가격 × 표기 단위. 남은 Pool(사용 한도 내)이 다음 금액보다 작으면 멈춥니다.
+매도는 보유를 표기 단위씩 줄이며 가격 = <code>최대밴드 ÷ 직전 보유수량</code>, Pool 잔액에 대금을 더합니다.<br><br>
+<b>장부</b> — 매수: A = (A×H + 금액) ÷ (H+n), fb += fee, pool −= 금액+fee.
+매도: fb ×= max(H−n,0) ÷ H, pool += 대금, H ≤ 0 이면 H·A·fb = 0.<br><br>
+<b>재계산</b> — 체결을 추가·수정·삭제하면 기준값(장부를 잡은 시점)부터 체결을 순서대로 다시 적용하고,
+그 사이의 사이클 갱신을 같은 공식으로 다시 계산합니다. 그래서 사이클을 먼저 갱신했어도
+나중에 체결을 넣으면 V·Pool·밴드·주문표가 맞춰집니다.<br><br>
+사이클 종료일은 다음 사이클 시작일 직전 평일입니다(예: 12.14 시작 → 12.25 종료).
+`;
+
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   FireGate VR 탭 — 키움 VR 예약 주문표 미니앱 화면을 그대로 옮긴 부분.
+   위쪽은 미니앱 코드를 이름만 바꿔 들여온 것이고, 이 아래가 FireGate 연결부다.
+   · 장부는 vr/state.json(비공개 저장소)이 정본 — 브라우저는 읽어서 계산만 한다.
+   · 실주문·잔고조회는 vr-manual.yml(GitHub Actions)을 workflow_dispatch 로 부른다.
+   · 활동 일지(vru_LOG)는 미니앱처럼 이 기기(localStorage)에만 남는다.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 원본 정보 ─────────────────────────────────────────────────────────── */
+const VRA_LS_LOG = 'vrlog_';                       // 기기별 활동 일지
+let vru_saveTimer = null;
+let vru_pending = {};
+
+function vru_stateProfiles(){
+  const list = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles : [];
+  if(list.length || MODE === 'live') return list;
+  return ((DATA && DATA.vr && DATA.vr.profiles) || []);      // 미리보기/폴백
+}
+
+/* state 프로필 → 화면 프로필(미니앱 makeProfile 과 같은 기본값) */
+function vru_fromState(raw){
+  const p = vru_makeProfile(Object.assign({}, raw));
+  if(raw && raw.id) p.id = raw.id;
+  return p;
+}
+
+/* 화면 프로필 → state 프로필(화면 전용 필드는 빼고 저장) */
+function vru_toRaw(p){
+  const keep = ['id','name','account','symbol','stex','kind','deposit','band','g','poolLimit','cycleDays',
+    'start','cycStart','cycEnd','cyc','V','pool','csp','H','A','fb','bought','price',
+    'createdAt','lastRefresh','resumed','trades','snapshots','base'];
+  const o = {};
+  keep.forEach(k=>{ if(p[k] !== undefined && p[k] !== null) o[k] = p[k]; });
+  o.id = String(p.id || '');
+  o.name = String(p.name || o.id);
+  o.symbol = String(p.symbol || 'TQQQ').toUpperCase();
+  o.stex = p.stex || 'ND';
+  o.kind = (p.kind === 'lump' || p.kind === 'draw') ? p.kind : 'accum';
+  ['deposit','V','pool','csp','H','A','fb','bought','price'].forEach(k=>{ o[k] = Number(o[k]) || 0; });
+  o.band = Math.min(0.5, Math.max(0.01, Number(o.band) || 0.15));
+  o.g = Math.max(1, Number(o.g) || 10);
+  o.poolLimit = Math.min(1, Math.max(0, o.poolLimit == null ? 1 : Number(o.poolLimit)));
+  o.cycleDays = Math.max(1, Math.round(Number(o.cycleDays) || 14));
+  o.cyc = Math.max(1, Math.round(Number(o.cyc) || 1));
+  o.trades = Array.isArray(o.trades) ? o.trades : [];
+  o.snapshots = Array.isArray(o.snapshots) ? o.snapshots : [];
+  return o;
+}
+
+/* ── 설정 ──────────────────────────────────────────────────────────────── */
+function vru_loadCfg(){
+  const c = (VRSTATE && VRSTATE.config) || {};
+  vru_CFG.fee = (c.fee == null) ? vru_CFG0.fee : Number(c.fee);
+  vru_CFG.unit = Math.max(1, Math.floor(Number(c.unit) || 1));
+  vru_CFG.trde = (c.trde === '30') ? '30' : '00';
+  vru_CFG.addPool = !(c.addPool === false);
+}
+async function vru_writeCfg(label){
+  if(MODE !== 'live' || !TOKEN){
+    vru_toast(MODE === 'sample' ? '미리보기 모드에서는 저장되지 않아요.' : '먼저 설정 탭에서 토큰으로 연결해 주세요.');
+    return false;
+  }
+  try{
+    const obj = await ghWriteJson('vr/state.json', (st)=>{
+      st.config = Object.assign({}, st.config || {}, {
+        fee: Number(vru_CFG.fee) || 0, unit: Math.max(1, Math.floor(Number(vru_CFG.unit) || 1)),
+        trde: vru_CFG.trde === '30' ? '30' : '00', addPool: !!vru_CFG.addPool
+      });
+      st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+      return st;
+    }, label || 'vr: 공통 설정 (FireGate PWA)');
+    VRSTATE = obj; saveCache(); vru_loadCfg();
+    return true;
+  }catch(err){ vru_writeErr(err); return false; }
+}
+
+/* ── 프로필 저장 ───────────────────────────────────────────────────────── */
+function vru_register(p){
+  if(!p) return;
+  vru_syncBands(p);
+  vru_PROFS[p.id] = p;
+  if(vru_IDS.indexOf(p.id) < 0) vru_IDS.push(p.id);
+}
+function vru_saveProfile(p){ vru_register(p); }          // 기기 저장은 쓰지 않는다(state가 정본)
+function vru_getProfile(id){ return vru_PROFS[id] || null; }
+function vru_seedProfiles(){ /* state가 정본 — 시드하지 않는다 */ }
+function vru_postTrade(){ /* 백엔드 없음 — 원장은 state의 trades 로 저장된다 */ }
+function vru_syncBackendTrades(){ /* 백엔드 없음 */ }
+
+async function vru_writeProfiles(list, label){
+  if(!list || !list.length) return;
+  if(MODE !== 'live' || !TOKEN){
+    vru_toast(MODE === 'sample' ? '미리보기 모드 — 이 화면에서만 바뀌고 저장되지 않아요.' : '먼저 설정 탭에서 토큰으로 연결해 주세요.');
+    return;
+  }
+  try{
+    const obj = await ghWriteJson('vr/state.json', (st)=>{
+      st.profiles = Array.isArray(st.profiles) ? st.profiles : [];
+      list.forEach(p=>{
+        const raw = vru_toRaw(p);
+        if(!raw.id) return;
+        const i = st.profiles.findIndex(x => x && x.id === raw.id);
+        if(i >= 0) st.profiles[i] = Object.assign({}, st.profiles[i], raw);
+        else st.profiles.push(raw);
+      });
+      st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+      return st;
+    }, label || 'vr: 장부 저장 (FireGate PWA)');
+    VRSTATE = obj; saveCache();
+  }catch(err){ vru_writeErr(err); }
+}
+async function vru_deleteProfileState(id, label){
+  try{
+    const obj = await ghWriteJson('vr/state.json', (st)=>{
+      st.profiles = (Array.isArray(st.profiles) ? st.profiles : []).filter(x => x && x.id !== id);
+      st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+      return st;
+    }, label || ('vr: VR 삭제 — ' + id));
+    VRSTATE = obj; saveCache();
+    return true;
+  }catch(err){ vru_writeErr(err); return false; }
+}
+
+/* 저장은 조금 모아서 한 번에 — 입력 칸을 만질 때마다 커밋하지 않는다 */
+function vru_queueSave(p){
+  if(!p) return;
+  vru_pending[p.id] = p;
+  clearTimeout(vru_saveTimer);
+  vru_saveTimer = setTimeout(()=>{
+    const batch = Object.keys(vru_pending).map(k => vru_pending[k]);
+    vru_pending = {};
+    vru_writeProfiles(batch, 'vr: 장부 저장 — ' + batch.map(x=>x.id).join(',') + ' (FireGate PWA)');
+  }, 700);
+}
+
+function vru_persist(){
+  if(!vru_P) return;
+  vru_register(vru_P);
+  vru_saveLog(vru_P.id, vru_LOG);
+  vru_renderList();
+  vru_queueSave(vru_P);
+}
+
+/* ── 화면 진입 ─────────────────────────────────────────────────────────── */
+function vru_refreshFromState(){
+  vru_loadCfg();
+  const list = vru_stateProfiles();
+  vru_PROFS = {};
+  vru_IDS = [];
+  list.forEach(raw=>{
+    if(!raw) return;
+    const p = vru_fromState(raw);
+    if(!p || !p.id) return;
+    vru_PROFS[p.id] = p;
+    vru_IDS.push(p.id);
+  });
+}
+function vru_init(){
+  vru_refreshFromState();
+  if($('c_fee')) $('c_fee').value = (Number(vru_CFG.fee) * 100).toFixed(3);
+  if($('c_addPool')) $('c_addPool').checked = !!vru_CFG.addPool;
+  if(!$('viewList')) return;
+  vru_renderList();
+  vru_apiStateRender();
+  if(vru_VIEW === 'detail' && vru_PID && vru_PROFS[vru_PID]){
+    vru_P = vru_PROFS[vru_PID];
+    vru_LOG = vru_logOf(vru_PID);
+    vru_showView('detail');
+    vru_fillBookInputs();
+    vru_recalc();
+  }else{
+    vru_P = null;
+    vru_showView('list');
   }
   renderRunLine(RUNNERS.vr);
 }
-/* ── 예약주문 넣기: 대상 VR 고르기 → 확인·동의 → (생체 확인) → 실행 ── */
-function openVrOrder(pid){
-  if(MODE === 'sample'){ toast('미리보기 모드에서는 실제 주문을 넣을 수 없어요.'); return; }
-  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
-  const profs = vrProfiles();
-  if(!profs.length){ toast('VR 프로필이 없어요.'); return; }
-  let sel = (pid && profs.some(p=>p.id === pid)) ? pid : '';
-  let trde = '';
-  const rowsOf = (p)=>((p.ladder && p.ladder.buy) || []).concat((p.ladder && p.ladder.sell) || []);
-  const sumOf = (arr)=>arr.reduce((s,r)=>s+Number(r.cash||0), 0);
-  const draw = ()=>{
-    const card = $('modalCard');
-    const targets = sel ? profs.filter(p=>p.id === sel) : profs;
-    const total = targets.reduce((s,p)=>s+rowsOf(p).length, 0);
-    const buySum = targets.reduce((s,p)=>s+sumOf((p.ladder && p.ladder.buy) || []), 0);
-    const sellSum = targets.reduce((s,p)=>s+sumOf((p.ladder && p.ladder.sell) || []), 0);
-    const cfg = vrConfig();
-    const trdeNow = trde || cfg.trde || '00';
-    card.innerHTML = `
-      <h3>VR 예약주문을 넣을까요?</h3>
-      <p>키움 <b>기간예약(잔량주문)</b>으로 아래 주문이 <b>실계좌</b>에 전송됩니다. 기간은 각 VR의 이번 사이클이고, 이미 있는 예약은 건너뜁니다.</p>
-      <div class="vr-sel" id="vrSel">
-        <button type="button" data-sel="" class="${sel===''?'on':''}">전체 (${profs.length})</button>
-        ${profs.map(p=>`<button type="button" data-sel="${esc(p.id)}" class="${sel===p.id?'on':''}">${esc(p.name)}</button>`).join('')}
-      </div>
-      <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>VR</th><th>기간</th><th>매수</th><th>매도</th><th>매수 합계</th></tr></thead><tbody>
-        ${targets.map(p=>`<tr><td>${esc(p.name)}</td><td>${md(p.cycStart)}~${md(p.cycEnd)}</td>
-          <td>${((p.ladder&&p.ladder.buy)||[]).length}건</td><td>${((p.ladder&&p.ladder.sell)||[]).length}건</td>
-          <td>${usd(sumOf((p.ladder&&p.ladder.buy)||[]))}</td></tr>`).join('')}
-      </tbody></table></div>
-      <div class="kv" style="margin-top:8px"><span>보낼 주문</span><b>${total}건 · 매수 ${usd(buySum)} · 매도 ${usd(sellSum)}</b></div>
-      <div class="kv"><span>매매구분</span><b>${trdeNow==='30'?'LOC 30':'지정가 00'}${trde?'':' · state.json 설정'}</b></div>
-      <label style="display:block;margin-top:10px;font-size:11.5px;font-weight:700;color:#4b5160">매매구분 바꾸기
-        <select id="vrTrde" style="width:100%;border:1px solid #d9dde6;border-radius:10px;padding:9px;font-size:13px;margin-top:5px;background:#fff">
-          <option value="">state.json 설정 (${cfg.trde==='30'?'LOC 30':'지정가 00'})</option>
-          <option value="00"${trde==='00'?' selected':''}>지정가 00</option>
-          <option value="30"${trde==='30'?' selected':''}>LOC 30</option>
-        </select></label>
-      ${total ? '' : '<p class="hint" style="color:#a92c2c">이번 사이클에 예약할 주문이 0건이에요. 장부·사이클을 먼저 확인해 주세요.</p>'}
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="vrChk">
-        <span>위 예약주문 내용을 확인했고, 실제 키움 계좌로 전송되는 것에 동의합니다.</span></label>
-      ${bioOn() ? '<p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
-      <div class="btns">
-        <button class="btn line" id="vrCancelBtn">취소</button>
-        <button class="btn dark" id="vrGoBtn" disabled>${total ? total+'건 예약주문 보내기' : '보낼 주문 없음'}</button>
-      </div>`;
-    $('modal').hidden = false;
-    $('vrCancelBtn').onclick = closeModal;
-    $('vrSel').onclick = (e)=>{
-      const b = e.target && e.target.closest ? e.target.closest('[data-sel]') : null;
-      if(!b) return;
-      if($('vrTrde')) trde = $('vrTrde').value || '';
-      sel = b.getAttribute('data-sel') || '';
-      draw();
-    };
-    $('vrTrde').onchange = (e)=>{ trde = e.target.value || ''; draw(); };
-    $('vrChk').onchange = (e)=>{ $('vrGoBtn').disabled = !e.target.checked || !total; };
-    $('vrGoBtn').onclick = async ()=>{
-      if(!$('vrChk').checked || !total) return;
-      closeModal();
-      if(bioOn() && !(await bioGuard())) return;
-      const inputs = vrReserveInputs(sel, trde);
-      const nm = sel ? ((vrById(sel)||{}).name || sel) : '전체';
-      runDispatch(RUNNERS.vr, inputs, 'VR 예약주문 · ' + nm);
-    };
-  };
-  draw();
+/* renderAll() 이 부르는 기존 이름 — V4·리포트 탭은 그대로 둔다 */
+function renderVR(){
+  if(!DATA) return;
+  vru_init();
 }
-/* ── 장부 수정 ── */
-function openVrBook(pid){
-  const p = vrById(pid);
-  if(!p || !vrCanWrite()) return;
-  const card = $('modalCard');
-  card.innerHTML = `
-    <h3>장부 수정 · ${esc(p.name)}</h3>
-    <p>V·Pool·보유 수량·평단을 직접 고칩니다. 저장하면 <b>지금 값이 새 기준</b>이 되어 사다리와 주문표가 다시 계산돼요. 실제 주문은 나가지 않습니다.</p>
-    <div class="vr-cfg">
-      <label>V값 ($)<input id="vbV" inputmode="decimal" value="${p.V ? vnum(p.V,2) : ''}"></label>
-      <label>Pool ($, 음수 허용)<input id="vbPool" inputmode="decimal" value="${p.pool ? vnum(p.pool,2) : ''}"></label>
-      <label>보유 수량 H<input id="vbH" inputmode="numeric" value="${vnum(p.H,0)}"></label>
-      <label>평단 A ($)<input id="vbA" inputmode="decimal" value="${p.A ? vnum(p.A,4) : ''}"></label>
-      <label style="grid-column:1/-1">현재가 / 종가 ($)<input id="vbPrice" inputmode="decimal" value="${p.price ? vnum(p.price,2) : ''}"></label>
+
+/* ── 상세 열기 · 장부 입력칸 ───────────────────────────────────────────── */
+function vru_openProfile(id){
+  const p = vru_PROFS[id];
+  if(!p){ vru_toast('VR을 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.'); return; }
+  vru_PID = id; vru_P = p;
+  vru_LOG = vru_logOf(id);
+  vru_SEL = {buy:[], sell:[]};
+  vru_LADDER_SIG = {buy:'\u0000', sell:'\u0000'};
+  vru_showView('detail');
+  if($('apiOut')) $('apiOut').innerHTML = '';
+  vru_fillBookInputs();
+  vru_recalc();
+  vru_apiStateRender();
+}
+function vru_fillBookInputs(){
+  if(!vru_P) return;
+  $('b_V').value = vru_P.V ? Math.round(vru_P.V*100)/100 : '';
+  $('b_pool').value = vru_P.pool ? Math.round(vru_P.pool*100)/100 : '';
+  $('b_H').value = vru_P.H ? Math.round(vru_P.H) : '';
+  $('b_A').value = vru_P.A ? Math.round(vru_P.A*10000)/10000 : '';
+  $('l_price').value = vru_P.price ? vru_P.price : '';
+  $('l_symbol').value = vru_P.symbol;
+  $('l_stex').value = vru_P.stex || 'ND';
+  $('l_start').value = vru_P.cycStart || '';
+  $('l_end').value = vru_P.cycEnd || '';
+  $('l_days').value = Math.max(1, vru_diffDays(vru_P.cycStart, vru_P.cycEnd));
+  $('l_trde').value = vru_CFG.trde;
+  $('unitSel').value = String(vru_CFG.unit);
+  $('f_date').value = vru_todayStr();
+  const cc = $('c_cycleDays'); if(cc) cc.value = vru_P.cycleDays;
+}
+
+/* ── 확인 팝업 — 기능 설명 + 한 번 더 확인 (+ 생체 인증) ───────────────── */
+function vru_confirmAction(o){
+  o = o || {};
+  $('vrcfBox').innerHTML = `
+    <div class="cf-head">
+      <span class="cf-ic">${o.icon || '⚙️'}</span>
+      <div><div class="cf-kicker">${esc(o.kicker || '기능 확인')}</div><h3>${esc(o.title || '실행 확인')}</h3></div>
     </div>
-    <div class="vr-sum">
-      <div>지금 밴드 <b>${usd(p.mn)} ~ ${usd(p.mx)}</b> · 보유 평가 <b>${usd(p.H*p.A)}</b></div>
-    </div>
-    <div class="btns">
-      <button class="btn line" id="vbCancel">취소</button>
-      <button class="btn dark" id="vbSave">저장</button>
+    <p class="cf-desc">${o.desc || ''}</p>
+    ${o.detail ? `<div class="cf-detail">${o.detail}</div>` : ''}
+    ${vru_cfList(o.changes, 'chg')}
+    ${vru_cfList(o.unchanged, 'same')}
+    ${o.warn ? `<div class="cf-warn">${o.warn}</div>` : ''}
+    <div class="cf-btns">
+      <button class="btn ghost" id="vrcfCancel">취소</button>
+      <button class="btn ${o.danger ? 'danger' : ''}" id="vrcfGo">확인하고 실행</button>
     </div>`;
-  $('modal').hidden = false;
-  $('vbCancel').onclick = closeModal;
-  $('vbSave').onclick = async ()=>{
-    const vals = {V:Number($('vbV').value)||0, pool:Number($('vbPool').value)||0,
-                  H:Math.max(0, Number($('vbH').value)||0), A:Math.max(0, Number($('vbA').value)||0),
-                  price:Number($('vbPrice').value)||0};
-    closeModal();
-    if(bioOn() && !(await bioGuard())) return;
-    try{
-      await vrSaveProfile(pid, (raw)=>vrBookEdit(raw, vals), 'vr: 장부 수정 — ' + pid + ' (FireGate PWA)');
-      toast('장부를 저장했어요 — V ' + usd(vals.V) + ' · 보유 ' + num(vals.H,0) + '주');
-    }catch(err){ vrWriteErr(err); }
-  };
+  vru_CF = o;
+  $('vrcfScrim').classList.add('on');
+  $('vrcfCancel').addEventListener('click', vru_closeConfirmAction);
+  $('vrcfGo').addEventListener('click', async ()=>{
+    const fn = vru_CF && vru_CF.onConfirm;
+    vru_closeConfirmAction();
+    if(bioOn() && !(await bioGuard())) return;          // FireGate 생체 인증 잠금
+    if(typeof fn === 'function') fn();
+  });
 }
-/* ── 체결 입력 ── */
-function openVrFill(pid){
-  const p = vrById(pid);
-  if(!p || !vrCanWrite()) return;
-  const card = $('modalCard');
-  card.innerHTML = `
-    <h3>체결 입력 · ${esc(p.name)}</h3>
-    <p>이미 체결된 매수·매도를 <b>거래 원장</b>에 적고 장부와 주문표를 다시 계산합니다. 주문을 보내는 버튼이 아니에요.</p>
-    <div class="vr-cfg">
-      <label>구분<select id="vfSide"><option value="buy">매수 체결</option><option value="sell">매도 체결</option></select></label>
-      <label>수량 (주)<input id="vfQty" inputmode="numeric"></label>
-      <label>체결가 ($)<input id="vfPrice" inputmode="decimal"></label>
-      <label>수수료 ($, 비우면 자동)<input id="vfFee" inputmode="decimal"></label>
-      <label style="grid-column:1/-1">체결일<input id="vfDate" type="date" value="${vrToday()}"></label>
-    </div>
-    <div class="btns">
-      <button class="btn line" id="vfCancel">취소</button>
-      <button class="btn dark" id="vfSave">체결 반영</button>
-    </div>`;
-  $('modal').hidden = false;
-  $('vfCancel').onclick = closeModal;
-  $('vfSave').onclick = async ()=>{
-    const n = Math.floor(Number($('vfQty').value));
-    const price = Number($('vfPrice').value);
-    if(!(n > 0) || !(price > 0)){ toast('수량과 체결가를 넣어 주세요.'); return; }
-    const side = $('vfSide').value === 'sell' ? 'sell' : 'buy';
-    const feeIn = Number($('vfFee').value);
-    const fee = (isFinite(feeIn) && feeIn > 0) ? feeIn : vrFeeOf(n, price);
-    const day = $('vfDate').value || vrToday();
-    closeModal();
-    if(bioOn() && !(await bioGuard())) return;
-    const t = {id:'t' + Date.now().toString(36), date:day, at:new Date().toISOString(),
-               side:side, qty:n, price:price, fee:vrRound(fee,4), note:''};
-    try{
-      await vrSaveProfile(pid, (raw)=>vrFillApply(raw, t), 'vr: 체결 기록 — ' + pid + ' (FireGate PWA)');
-      const np = vrById(pid) || {};
-      toast('체결을 반영했어요 — 남은 예산 ' + usd(np.budget || 0));
-    }catch(err){ vrWriteErr(err); }
-  };
+
+/* ── 마법사 저장 ───────────────────────────────────────────────────────── */
+function vru_submitWizard(){
+  for(let s = 1; s <= 7; s++){ if(!vru_stepValid(s)){ vru_toast('입력값을 다시 확인해 주세요.'); return; } }
+  const sym = vru_W.symbol === '__custom' ? String(vru_W.symCustom||'').toUpperCase() : vru_W.symbol;
+  const H = Math.max(0, Number(vru_W.H)||0), A = Math.max(0, Number(vru_W.A)||0);
+  const pool = Number(vru_W.pool)||0;
+  const V = vru_W.exp === 'running' ? Number(vru_W.V)||0 : vru_pyRound(A*H + Math.max(0,pool), 2);
+  const cycleDays = Math.max(1, Number(vru_W.cycleDays)||14);
+  const start = vru_W.start || vru_todayStr();
+  if(!(V > 0)){ vru_toast('V값(운용 중) 또는 평단×수량·Pool을 입력해 주세요.'); return; }
+
+  if(vru_WMODE === 'edit' && vru_WID && vru_PROFS[vru_WID]){
+    const p = vru_PROFS[vru_WID];
+    p.name = vru_W.name || p.name;
+    p.symbol = sym; p.kind = vru_W.kind; p.deposit = Math.abs(Number(vru_W.amount)||0);
+    p.band = Math.min(0.5, Math.max(0.01, Number(vru_W.band)/100)); p.g = Math.max(1, Number(vru_W.g));
+    p.poolLimit = Math.min(1, Math.max(0, Number(vru_W.limit)/100));
+    p.cycleDays = cycleDays;
+    p.H = H; p.A = A; p.pool = pool; p.V = V;
+    p.cycStart = start; p.cycEnd = vru_cycleEndOf(start, cycleDays); p.start = start;
+    p.bought = 0; p.csp = pool;
+    p.lastRefresh = vru_todayStr();
+    p.base = {kind:'manual', day:vru_todayStr(), V:V, pool:pool, H:H, A:A, fb:Number(p.fb)||0};
+    vru_syncBands(p);
+    vru_register(p);
+    if(vru_PID === vru_WID){ vru_P = p; vru_fillBookInputs(); }
+    vru_closeWizard();
+    vru_renderList();
+    if(vru_PID === vru_WID) vru_recalc();
+    vru_queueSave(p);
+    vru_toast('VR 설정을 저장했어요 — ' + (p.name || p.id));
+    return;
+  }
+
+  const p = vru_makeProfile({
+    id: 'vr' + Date.now().toString(36),
+    name: vru_W.name || ('VR ' + (vru_IDS.length + 1)),
+    symbol: sym, stex: 'ND', kind: vru_W.kind, deposit: Math.abs(Number(vru_W.amount)||0),
+    band: Math.min(0.5, Math.max(0.01, Number(vru_W.band)/100)), g: Math.max(1, Number(vru_W.g)),
+    poolLimit: Math.min(1, Math.max(0, Number(vru_W.limit)/100)), cycleDays: cycleDays,
+    start: start, cycStart: start, cycEnd: vru_cycleEndOf(start, cycleDays),
+    V: V, pool: pool, csp: pool, bought: 0, H: H, A: A, fb: 0,
+    createdAt: vru_todayStr(), lastRefresh: vru_todayStr(), resumed: vru_W.exp === 'running',
+    trades: [], snapshots: [],
+    base: {kind:'open', day: vru_todayStr(), V: V, pool: pool, H: H, A: A, fb: 0}
+  });
+  vru_register(p);
+  vru_saveLog(p.id, []);
+  vru_LOG = [{date: vru_todayStr(), act:'create', cyc: p.cyc, start: p.cycStart, V: p.V,
+    mn: p.mn, mx: p.mx, csp: p.csp, bought: 0, H: p.H, A: p.A, fb: 0, pool: p.pool, orders:''}];
+  vru_saveLog(p.id, vru_LOG);
+  vru_closeWizard();
+  vru_renderList();
+  vru_openProfile(p.id);
+  vru_queueSave(p);
+  vru_toast('VR을 만들었어요 — ' + (p.name || '새 VR'));
 }
-/* ── 사이클 갱신 ── */
-function openVrCycle(pid){
-  const p = vrById(pid);
-  if(!p || !vrCanWrite()) return;
-  const cfg = vrConfig();
-  const card = $('modalCard');
-  const sumHtml = (v)=>{
-    const pv = vrCyclePreview(p, v, cfg);
-    return `<div>현재 V <b>${usd(p.V)}</b> → 새 V <b>${usd(pv.V2)}</b></div>
-      <div>새 밴드 <b>${usd(pv.mn)} ~ ${usd(pv.mx)}</b></div>
-      <div>${pv.dep>=0?'적립금':'인출금'} <b>${usd(Math.abs(pv.dep))}</b> · 보유 평가 <b>${usd(pv.E)}</b></div>
-      <div>사이클 <b>${num(p.cyc,0)}</b> → <b>${num((Number(p.cyc)||0)+1,0)}</b>번째 · ${pv.from?md(pv.from)+' ~ '+md(pv.to):'—'}</div>`;
-  };
-  card.innerHTML = `
-    <h3>사이클 갱신 · ${esc(p.name)}</h3>
-    <p>2주 사이클이 끝났을 때, 넣은 <b>종가</b>와 적립·인출금을 반영해 다음 사이클의 V값과 밴드를 계산해 저장합니다.</p>
-    <div class="vr-cfg">
-      <label style="grid-column:1/-1">갱신 종가 ($)<input id="vcPrice" inputmode="decimal" value="${p.price ? vnum(p.price,2) : ''}"></label>
-    </div>
-    <div class="vr-sum" id="vcSum">${sumHtml(Number(p.price)||0)}</div>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="vcChk">
-      <span>종가가 맞는지 확인했고, 이 내용으로 사이클을 갱신합니다.</span></label>
-    <div class="btns">
-      <button class="btn line" id="vcCancel">취소</button>
-      <button class="btn dark" id="vcGo" disabled>사이클 갱신</button>
-    </div>`;
-  $('modal').hidden = false;
-  $('vcPrice').oninput = ()=>{ $('vcSum').innerHTML = sumHtml(Number($('vcPrice').value)||0); };
-  $('vcChk').onchange = (e)=>{ $('vcGo').disabled = !e.target.checked; };
-  $('vcCancel').onclick = closeModal;
-  $('vcGo').onclick = async ()=>{
-    const price = Number($('vcPrice').value)||0;
-    if(!(price > 0)){ toast('현재가(종가)를 먼저 넣어 주세요.'); return; }
-    closeModal();
-    if(bioOn() && !(await bioGuard())) return;
-    try{
-      await vrSaveProfile(pid, (raw)=>vrCycleApply(raw, price, cfg), 'vr: 사이클 갱신 — ' + pid + ' (FireGate PWA)');
-      const np = vrById(pid) || {};
-      toast('사이클 ' + num(np.cyc,0) + '회 · 새 밴드 ' + usd(np.mn) + ' ~ ' + usd(np.mx));
-    }catch(err){ vrWriteErr(err); }
-  };
+
+/* ── 삭제 ──────────────────────────────────────────────────────────────── */
+function vru_confirmDelete(){
+  if(!vru_P) return;
+  const target = vru_P;
+  vru_confirmAction({
+    icon:'🗑️', title:'이 VR 삭제', danger:true,
+    desc:'이 VR 프로필과 장부·거래 기록을 비공개 저장소 <b>vr/state.json</b>에서 지웁니다.',
+    detail: vru_cfRow('VR', esc(target.name || '이름 없는 VR')) + vru_cfRow('종목', target.symbol) +
+      vru_cfRow('장부', 'V ' + vru_usd(target.V) + ' · ' + vru_n0(target.H) + '주'),
+    changes:['이 VR의 장부·거래 내역·사이클 이력이 state.json에서 빠집니다 (되돌릴 수 없음)'],
+    unchanged:['키움 계좌의 잔고·예약주문은 그대로입니다','이미 나간 주문은 취소되지 않습니다'],
+    warn:'삭제한 VR은 되돌릴 수 없어요. 저장소 기록에는 남습니다.',
+    onConfirm: async ()=>{
+      const id = target.id;
+      const ok = (MODE === 'live' && TOKEN) ? await vru_deleteProfileState(id, 'vr: 프로필 삭제 — ' + id + ' (FireGate PWA)') : true;
+      if(!ok) return;
+      delete vru_PROFS[id];
+      vru_IDS = vru_IDS.filter(x => x !== id);
+      try{ localStorage.removeItem(VRA_LS_LOG + id); }catch(e){}
+      vru_P = null; vru_PID = null;
+      vru_closeModal();
+      vru_backToList();
+      vru_toast(MODE === 'sample' ? '미리보기 — 이 화면에서만 지웠어요(저장 안 됨).' : 'VR을 삭제했어요.');
+    }
+  });
 }
-/* ── 더보기: CSV · VR 삭제 ── */
-function openVrMore(pid){
-  const p = vrById(pid);
-  if(!p) return;
-  const card = $('modalCard');
-  card.innerHTML = `
-    <h3>${esc(p.name)} · 더보기</h3>
-    <div class="kv"><span>장부</span><b>V ${usd(p.V)} · ${num(p.H,0)}주 · 평단 ${usd(p.A)}</b></div>
-    <div class="kv"><span>거래·사이클 기록</span><b>${(p.trades||[]).length}건 · ${(p.snapshots||[]).length}회</b></div>
-    <div class="btns">
-      <button class="btn line" id="vmCsv">CSV 내보내기</button>
-      <button class="btn danger" id="vmDel">VR 삭제</button>
-    </div>
-    <div class="btns" style="margin-top:8px">
-      <button class="btn line" id="vmClose">닫기</button>
-    </div>`;
-  $('modal').hidden = false;
-  $('vmClose').onclick = closeModal;
-  $('vmCsv').onclick = ()=>vrExportCsv(pid);
-  $('vmDel').onclick = ()=>vrDeleteAsk(pid);
+
+/* ── 키움 연결 패널 ────────────────────────────────────────────────────── */
+function vru_maskAcct(a){
+  const s = String(a || '').replace(/[^0-9]/g, '');
+  if(!s) return '—';
+  return '••••-' + s.slice(-4);
 }
-function vrExportCsv(pid){
-  const p = vrById(pid);
-  if(!p) return;
-  const ts = (p.trades||[]).slice().sort((a,b)=>(String(a.date||'')+String(a.at||'')).localeCompare(String(b.date||'')+String(b.at||'')));
-  const head = 'date,side,qty,price,fee,note';
-  const body = ts.map(t=>[t.date||'', t.side||'', Number(t.qty)||0, Number(t.price)||0,
-    Number(t.fee)||0, String(t.note||'').replace(/[,\n]/g,' ')].join(','));
-  const csv = [head].concat(body).join('\n') + '\n';
-  try{
-    const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'vr-' + (p.id || 'trades') + '.csv';
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
-    toast(ts.length + '건을 CSV로 내려받았어요.');
-  }catch(e){ toast('이 브라우저에서는 CSV를 내려받을 수 없어요.'); }
+function vru_apiStateRender(){
+  const chip = $('modeChip');
+  const live = (MODE === 'live' && !!TOKEN);
+  if(chip){
+    chip.textContent = MODE === 'sample' ? '미리보기' : (live ? '저장소 연결' : '미연결');
+    chip.className = 'mode-chip ' + (MODE === 'sample' ? '' : (live ? 'on' : ''));
+  }
+  if($('apiWho')) $('apiWho').textContent = vru_P ? ((vru_P.name || '이름 없는 VR') + ' · ' + (vru_P.symbol || '')) : 'VR 없음';
+  if($('apiState')) $('apiState').textContent = live ? 'GitHub Actions · vr-manual.yml' : (MODE === 'sample' ? '미리보기' : '미연결');
+  if($('apiKeyMask')) $('apiKeyMask').textContent = 'KIWOOM_APP_KEY (저장소 Secrets)';
+  if($('apiAcctMask')) $('apiAcctMask').textContent = vru_P ? vru_maskAcct(vru_P.account) : '—';
+  if($('apiTokenUntil')) $('apiTokenUntil').textContent = '실행마다 Actions 러너 IP';
+  if($('apiWhoHint')) $('apiWhoHint').innerHTML = vru_P
+    ? ('계좌번호는 저장소 장부에 있는 값을 <b>뒤 4자리만</b> 보여 줍니다. 실행에 쓰는 키는 저장소 Secrets 하나입니다.')
+    : '먼저 VR을 선택해 주세요.';
+  ['btnBalance','btnRsrv','btnIp','btnUnfilled','btnPlan'].forEach(id=>{
+    const b = $(id); if(b) b.disabled = !live;
+  });
+  renderRunLine(RUNNERS.vr);
 }
-function vrDeleteAsk(pid){
-  const p = vrById(pid);
-  if(!p || !vrCanWrite()) return;
-  const card = $('modalCard');
-  card.innerHTML = `
-    <h3>${esc(p.name)} VR을 삭제할까요?</h3>
-    <p><b>vr/state.json</b>에서 이 VR과 장부·거래·사이클 기록이 빠집니다. 키움 계좌의 잔고와 이미 나간 예약주문은 그대로이고, 지우기는 되돌릴 수 없어요(저장소 기록에는 남습니다).</p>
-    <div class="kv"><span>VR</span><b>${esc(p.name)} · ${esc(p.symbol||'')}</b></div>
-    <div class="kv"><span>장부</span><b>V ${usd(p.V)} · ${num(p.H,0)}주</b></div>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="vdChk">
-      <span>이 VR을 지우는 것에 동의합니다.</span></label>
-    <div class="btns">
-      <button class="btn line" id="vdCancel">취소</button>
-      <button class="btn danger" id="vdGo" disabled>삭제</button>
-    </div>`;
-  $('modal').hidden = false;
-  $('vdCancel').onclick = closeModal;
-  $('vdChk').onchange = (e)=>{ $('vdGo').disabled = !e.target.checked; };
-  $('vdGo').onclick = async ()=>{
-    closeModal();
-    if(bioOn() && !(await bioGuard())) return;
-    try{
-      const st = await ghWriteJson('vr/state.json', (s)=>{
-        s.profiles = (Array.isArray(s.profiles) ? s.profiles : []).filter(x=>x && x.id !== pid);
-        s.updated_at = kstIso(); s.updated_by = 'firegate-pwa';
-        return s;
-      }, 'vr: 프로필 삭제 — ' + pid + ' (FireGate PWA)');
-      VRSTATE = st; saveCache(); renderAll();
-      toast('VR을 삭제했어요.');
-    }catch(err){ vrWriteErr(err); }
-  };
-}
-/* ── 새 VR 추가 ── */
-function openVrAdd(){
-  if(!vrCanWrite()) return;
-  const card = $('modalCard');
-  card.innerHTML = `
-    <h3>새 VR 추가</h3>
-    <p><b>vr/state.json</b>에 새 VR을 만들고 사다리·주문표를 계산합니다. 처음부터든 중간부터 이어하든 현재 장부 값을 그대로 넣으면 돼요.</p>
-    <div class="vr-cfg">
-      <label style="grid-column:1/-1">이름<input id="vaName" placeholder="예: 8기 TQQQ" autocomplete="off"></label>
-      <label>종목<input id="vaSymbol" value="TQQQ" autocomplete="off" style="text-transform:uppercase"></label>
-      <label>거래소<select id="vaStex"><option value="ND">ND 나스닥</option><option value="NY">NY 뉴욕</option><option value="NA">NA 아멕스</option></select></label>
-      <label>투자 방식<select id="vaKind"><option value="accum">적립식</option><option value="lump">거치식</option><option value="draw">인출식</option></select></label>
-      <label>적립·인출금 ($)<input id="vaDeposit" inputmode="decimal" value="100"></label>
-      <label>밴드 폭 (%)<input id="vaBand" inputmode="numeric" value="15"></label>
-      <label>G값<input id="vaG" inputmode="numeric" value="10"></label>
-      <label>Pool 사용 한도 (%)<input id="vaLimit" inputmode="numeric" value="100"></label>
-      <label>사이클 길이(일)<input id="vaDays" inputmode="numeric" value="14"></label>
-      <label style="grid-column:1/-1">시작일<input id="vaStart" type="date" value="${vrToday()}"></label>
-      <label>V값 ($)<input id="vaV" inputmode="decimal"></label>
-      <label>Pool ($)<input id="vaPool" inputmode="decimal" value="0"></label>
-      <label>보유 H (주)<input id="vaH" inputmode="numeric" value="0"></label>
-      <label>평단 A ($)<input id="vaA" inputmode="decimal" value="0"></label>
-    </div>
-    <div class="btns">
-      <button class="btn line" id="vaCancel">취소</button>
-      <button class="btn dark" id="vaSave">VR 만들기</button>
-    </div>`;
-  $('modal').hidden = false;
-  $('vaCancel').onclick = closeModal;
-  $('vaSave').onclick = async ()=>{
-    const o = {name:($('vaName').value||'').trim() || '새 VR', symbol:$('vaSymbol').value, stex:$('vaStex').value,
-      kind:$('vaKind').value, deposit:Number($('vaDeposit').value)||0, band:Number($('vaBand').value)||15,
-      g:Number($('vaG').value)||10, poolLimit:Number($('vaLimit').value)||100, cycleDays:Number($('vaDays').value)||14,
-      start:$('vaStart').value, V:Number($('vaV').value)||0, pool:Number($('vaPool').value)||0,
-      H:Number($('vaH').value)||0, A:Number($('vaA').value)||0};
-    if(!(o.V > 0)){ toast('V값을 0보다 크게 넣어 주세요. V가 0이면 사다리가 만들어지지 않아요.'); return; }
-    const prof = vrNewProfile(o);
-    closeModal();
-    if(bioOn() && !(await bioGuard())) return;
-    try{
-      const st = await ghWriteJson('vr/state.json', (s)=>{
-        s.profiles = (Array.isArray(s.profiles) ? s.profiles : []).concat([prof]);
-        s.updated_at = kstIso(); s.updated_by = 'firegate-pwa';
-        return s;
-      }, 'vr: VR 추가 — ' + prof.name + ' (FireGate PWA)');
-      VRSTATE = st; saveCache(); renderAll();
-      toast('VR을 만들었어요 — ' + prof.name + ' · 밴드 ' + usd(prof.mn) + ' ~ ' + usd(prof.mx));
-    }catch(err){ vrWriteErr(err); }
-  };
-}
-/* vr-manual.yml 로 보낼 입력값 — 대상 VR(비우면 전체)·매매구분(비우면 state 설정). */
-function vrReserveInputs(sel, trde){
-  const inputs = {mode:'reserve', live:'true', profile:sel || '', confirm:'LIVE'};
-  if(trde) inputs.trde = trde === '30' ? '30' : '00';
-  return inputs;
-}
-/* ── 빠른 실행 버튼 ── */
-async function vrRefreshAll(){
-  if(MODE === 'sample'){ toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
-  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
-  toast('장부를 다시 읽고 잔고·예수금·예약 내역을 확인합니다…');
-  try{ await loadLive({keep:true}); }catch(e){}
-  runDispatch(RUNNERS.vr, {mode:'check', live:'true'}, 'VR 잔고·예수금·예약 내역');
-}
-function vrRunOnly(inputs, label){
-  if(MODE === 'sample'){ toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
-  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+function vru_apiLoad(){ vru_apiStateRender(); }
+
+/* ── 워크플로 실행 ─────────────────────────────────────────────────────── */
+function vru_dispatch(inputs, label){
+  if(MODE === 'sample'){ vru_toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); vru_toast('먼저 설정 탭에서 토큰으로 연결해 주세요.'); return; }
   runDispatch(RUNNERS.vr, inputs, label);
 }
-async function saveVrCfg(){
-  if(!vrCanWrite()) return;
-  const feePct = Number($('vrcfgFee').value);
-  const unit = Math.floor(Number($('vrcfgUnit').value));
-  const trde = $('vrcfgTrde').value === '30' ? '30' : '00';
-  const addPool = !!$('vrcfgAddPool').checked;
-  if(!(feePct >= 0 && feePct < 5)){ toast('수수료율은 0~5% 사이로 넣어 주세요.'); return; }
-  if(!(unit >= 1 && unit <= 100)){ toast('1회 주문 단위는 1~100주로 넣어 주세요.'); return; }
-  if(bioOn() && !(await bioGuard())) return;
-  try{
-    const st = await ghWriteJson('vr/state.json', (s)=>{
-      s.config = Object.assign({}, s.config || {}, {fee:feePct/100, unit:unit, trde:trde, addPool:addPool});
-      s.updated_at = kstIso(); s.updated_by = 'firegate-pwa';
-      return s;
-    }, 'vr: 공통 설정 (수수료 ' + (feePct/100) + ' · 단위 ' + unit + ' · ' + trde + ') — FireGate PWA');
-    VRSTATE = st; saveCache(); renderAll();
-    toast('VR 공통 설정을 저장했어요.');
-  }catch(err){ vrWriteErr(err); }
+function vru_doConnect(){
+  vru_confirmAction({
+    icon:'🔑', title:'키움 키는 저장소에서 관리합니다',
+    desc:'FireGate는 정적 페이지라 App Key·Secret을 브라우저에 두지 않습니다. 실행에 쓰는 키는 비공개 저장소 <b>firegate-auto</b>의 Secrets에 있습니다.',
+    detail: vru_cfRow('저장 위치', 'Settings &gt; Secrets &gt; Actions') +
+      vru_cfRow('이름', 'KIWOOM_APP_KEY · KIWOOM_SECRET_KEY') + vru_cfRow('환경', 'KIWOOM_ENV = live | mock'),
+    changes:['저장소 Secrets 설정 화면을 새 창으로 엽니다'],
+    unchanged:['VR 장부와 주문표는 바뀌지 않습니다','주문은 나가지 않습니다'],
+    onConfirm: ()=>{ try{ window.open('https://github.com/evaad83-max/firegate-auto/settings/secrets/actions','_blank','noopener'); }catch(e){} }
+  });
 }
-$('vrlist').addEventListener('click', (e)=>{
-  const b = e.target && e.target.closest ? e.target.closest('[data-vr-act]') : null;
-  if(!b) return;
-  const act = b.getAttribute('data-vr-act'), pid = b.getAttribute('data-pid');
-  if(act === 'order') openVrOrder(pid);
-  else if(act === 'book') openVrBook(pid);
-  else if(act === 'cycle') openVrCycle(pid);
-  else if(act === 'fill') openVrFill(pid);
-  else if(act === 'more') openVrMore(pid);
-});
-$('vrOrderBtn').onclick = ()=>openVrOrder('');
-$('vrRefreshBtn').onclick = vrRefreshAll;
-$('vrPlanBtn').onclick = ()=>vrRunOnly({mode:'plan', live:'false'}, 'VR 예약 주문표 계산(드라이런)');
-$('vrReservBtn').onclick = ()=>vrRunOnly({mode:'reservations', live:'true'}, 'VR 예약 내역 조회');
-$('vrCfgSave').onclick = saveVrCfg;
-$('vrAddBtn').onclick = openVrAdd;
+function vru_doDisconnect(){
+  vru_confirmAction({
+    icon:'🗝️', title:'키 삭제도 저장소에서', danger:true,
+    desc:'키움 키는 이 브라우저에 없어서 여기서 지울 것이 없습니다. 키를 지우려면 저장소 Secrets에서 삭제해 주세요.',
+    detail: vru_cfRow('이 VR', esc((vru_P && vru_P.name) || '이름 없는 VR')) + vru_cfRow('키', '저장소 Secrets'),
+    changes:['저장소 Secrets 설정 화면을 새 창으로 엽니다'],
+    unchanged:['VR 장부와 거래 기록은 그대로입니다','키움 계좌의 잔고·예약주문도 그대로입니다'],
+    onConfirm: ()=>{ try{ window.open('https://github.com/evaad83-max/firegate-auto/settings/secrets/actions','_blank','noopener'); }catch(e){} }
+  });
+}
+function vru_doIp(){
+  vru_confirmAction({
+    icon:'📡', title:'내 IP 확인 (Actions 러너)',
+    desc:'키움은 App Key에 등록한 <b>허용 IP</b>에서만 토큰을 줍니다. GitHub Actions 러너는 실행마다 IP가 달라서, 실행 로그에 찍히는 IP를 키움에 등록해야 합니다.',
+    detail: vru_cfRow('실행 모드', 'ip · live') + vru_cfRow('경로', 'vr-manual.yml'),
+    changes:['실행 로그에 그 러너의 공인 IP가 남습니다'],
+    unchanged:['장부·주문표·계좌는 아무것도 바뀌지 않습니다'],
+    onConfirm: ()=> vru_dispatch({mode:'ip', live:'true'}, '내 IP 확인 · Actions 러너')
+  });
+}
+function vru_doBalance(){
+  if(!vru_P) return;
+  vru_confirmAction({
+    icon:'💰', title:'잔고·예수금 조회',
+    desc:'연결된 키움 계좌에서 <b>원화·달러 예수금</b>과 이 종목의 <b>보유 수량·평단가</b>를 읽어 실행 로그에 남깁니다.',
+    detail: vru_cfRow('이 VR', esc(vru_P.name || '이름 없는 VR') + ' · ' + vru_P.symbol) +
+      vru_cfRow('계좌', vru_maskAcct(vru_P.account)) + vru_cfRow('실행', 'check · live'),
+    changes:['실행 로그에 잔고가 표시됩니다'],
+    unchanged:['VR 장부 숫자는 바뀌지 않습니다 (조회만 합니다)','주문은 나가지 않습니다'],
+    onConfirm: ()=> vru_dispatch({mode:'check', live:'true', profile:vru_P.id}, 'VR 잔고·예수금 · ' + (vru_P.name||vru_P.id))
+  });
+}
+function vru_doApplyBook(){
+  vru_confirmAction({
+    icon:'📥', title:'잔고를 장부에 (지금은 없음)',
+    desc:'키움 잔고를 읽어 장부에 덮어쓰는 기능은 <b>실행 로그를 브라우저가 읽을 수 없어</b> 아직 없습니다. 잔고는 [장부 수정]으로 직접 넣어 주세요.',
+    detail: vru_cfRow('대신 쓸 수 있는 것', '장부 수정 · 체결 입력'),
+    changes:[], unchanged:['장부와 주문표는 바뀌지 않습니다','주문은 나가지 않습니다'],
+    onConfirm: ()=> vru_openBookEdit()
+  });
+}
+function vru_doUnfilled(){
+  vru_confirmAction({
+    icon:'📋', title:'미체결 조회 (아직 없음)',
+    desc:'지금 저장소 워크플로(<b>vr-manual.yml</b>)에는 <b>미체결 조회</b> 모드가 없습니다. 키움 계좌에서 당일 미체결을 보려면 증권 앱이나 키움 API를 직접 부르는 경로가 필요합니다.',
+    detail: vru_cfRow('있는 모드', 'plan · ip · check · reservations · reserve'),
+    changes:['실행 로그 페이지를 새 창으로 엽니다'],
+    unchanged:['장부·주문표는 그대로입니다','주문·취소가 나가지 않습니다'],
+    onConfirm: ()=>{ try{ window.open('https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml','_blank','noopener'); }catch(e){} }
+  });
+}
+function vru_doRsrv(){
+  if(!vru_P) return;
+  vru_confirmAction({
+    icon:'📅', title:'예약 내역 조회',
+    desc:'키움 계좌에 등록된 <b>기간 예약주문</b>을 이 VR의 이번 사이클 기간으로 조회해 실행 로그에 남깁니다.',
+    detail: vru_cfRow('이 VR', esc(vru_P.name || '이름 없는 VR') + ' · ' + vru_P.symbol) +
+      vru_cfRow('기간', vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd)) + vru_cfRow('실행', 'reservations · live'),
+    changes:['실행 로그에 예약주문 목록이 표시됩니다'],
+    unchanged:['장부·주문표는 그대로입니다','주문·취소가 나가지 않습니다'],
+    onConfirm: ()=> vru_dispatch({mode:'reservations', live:'true', profile:vru_P.id}, 'VR 예약 내역 · ' + (vru_P.name||vru_P.id))
+  });
+}
+
+/* ── 주문 확인·전송 ────────────────────────────────────────────────────── */
+function vru_openConfirm(idxList, source, orderKind){
+  if(!vru_P){ vru_toast('VR을 먼저 선택해 주세요.'); return; }
+  const data = vru_LADDER[vru_TAB] || [];
+  const picked = (idxList || []).map(i => data[i]).filter(r => r && r.qty);
+  const side = vru_TAB;
+  const kind = orderKind || 'reserve';
+  const sideLabel = side === 'buy' ? '매수' : '매도';
+  const trdeLabel = vru_CFG.trde === '30' ? 'LOC' : '지정가';
+  const whole = (vru_buildLadder(vru_P, side) || {rows:[]}).rows;
+  const total = whole.reduce((s,r)=> s + (side === 'buy' ? (r.cash || r.qty*r.price) : r.qty*r.price), 0);
+  const acct = vru_P.account ? ('실전 · ' + vru_maskAcct(vru_P.account)) : '실전 · 저장소 Secrets';
+  const period = (vru_P.cycStart ? vru_P.cycStart.replace(/-/g,'.') : '—') + ' ~ ' + (vru_P.cycEnd ? vru_P.cycEnd.replace(/-/g,'.') : '—');
+
+  if(kind === 'day'){
+    $('vrModal').innerHTML = `
+      <h3>당일 지정가 주문 (아직 없음)</h3>
+      <div class="sub">${esc(vru_P.symbol)} · ${sideLabel}</div>
+      <p class="hint" style="margin:0 0 10px">지금 저장소 워크플로(<b>vr-manual.yml</b>)는 <b>기간 잔량 예약</b>만 보냅니다.
+        당일 지정가·행 단위 주문 모드가 없어서 이 버튼으로는 주문이 나가지 않습니다.</p>
+      <div class="lines">${whole.map(r=>`<div class="line"><span>${vru_n0(r.qty)}주</span><span>@ ${vru_n2(r.price)}</span><span class="t">${vru_usd(r.qty*r.price)}</span></div>`).join('')}</div>
+      <div class="kv" style="margin-top:6px"><span>기간 잔량 예약으로 보낼 주문</span><span><b>${whole.length}건 · ${vru_usd(total)}</b></span></div>
+      <div class="warn">기간 잔량 예약은 이 VR의 이번 사이클(${period}) 동안 유효합니다.</div>
+      <div class="btnrow" style="justify-content:flex-end">
+        <button class="btn ghost" id="vrmCancel">닫기</button>
+        <button class="btn" id="vrmReserve">기간 잔량 예약으로 보내기</button>
+      </div>`;
+    $('vrScrim').classList.add('on');
+    $('vrmCancel').addEventListener('click', vru_closeModal);
+    $('vrmReserve').addEventListener('click', ()=>{ vru_closeModal(); vru_openConfirm([], 'list', 'reserve'); });
+    return;
+  }
+
+  $('vrModal').innerHTML = `
+    <h3>실전 · ${sideLabel} 주문 확인</h3>
+    <div style="border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:8px 0 10px;background:var(--paper)">
+      <div class="kv"><span>계좌</span><span><b>실전</b> (${esc(acct)})</span></div>
+      <div class="kv"><span>구분</span><span style="color:${side==='buy'?'var(--buy)':'var(--sell)'}"><b>${sideLabel} 주문입니다</b></span></div>
+      <div class="kv"><span>주문 방식</span><span><b>기간 잔량 예약 · ${trdeLabel}</b></span></div>
+      <div class="kv"><span>예약 기간</span><span><b>${period}</b></span></div>
+      <div class="kv"><span>종목 · 건수</span><span><b>${esc(vru_P.symbol)}</b> (${esc(vru_P.stex||'ND')}) · ${whole.length}건</span></div>
+    </div>
+    <div class="lines">${whole.map(r=>`<div class="line"><span>${vru_n0(r.qty)}주</span><span>@ ${vru_n2(r.price)}</span><span class="t">${vru_usd(r.qty*r.price)}</span></div>`).join('')}</div>
+    <div class="kv" style="margin-top:6px"><span>총 주문 금액</span><span><b>${vru_usd(total)}</b></span></div>
+    ${picked.length && picked.length !== whole.length
+      ? `<div class="warn">줄 ${picked.length}개를 골랐지만, 지금 워크플로는 <b>고른 줄만 보내는 기능이 없어</b> 이 VR의 ${sideLabel} 사다리 ${whole.length}건이 모두 전송됩니다.</div>` : ''}
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 6px;padding:10px 12px;border:1px solid var(--sell);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.4">
+      <input type="checkbox" id="chkConfirmOrder" style="margin-top:3px;width:16px;height:16px;flex:0 0 auto">
+      <span>위 내용(<b>${sideLabel} · 기간 잔량 예약 · ${trdeLabel}</b>)을 확인했으며 <b>실전 계좌</b>로 주문을 보냅니다.</span>
+    </label>
+    <div class="warn" style="border-color:var(--rule);color:var(--muted);background:transparent">
+      예약주문은 증거금·잔고·가격제한폭을 미리 체크하지 않습니다. 실제 주문 시점에 거부될 수 있고,
+      정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.</div>
+    ${bioOn() ? '<p class="hint" style="margin:6px 0 0">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="btn ghost" id="vrmCancel">취소</button>
+      <button class="btn danger" id="vrmGo" disabled>${whole.length}건 전송</button>
+    </div>`;
+  $('vrScrim').classList.add('on');
+  $('vrmCancel').addEventListener('click', vru_closeModal);
+  $('chkConfirmOrder').addEventListener('change', ev=>{ $('vrmGo').disabled = !ev.target.checked || !whole.length; });
+  $('vrmGo').addEventListener('click', ()=> vru_sendOrders(whole, side, true, 'reserve'));
+}
+async function vru_sendOrders(list, side, live, orderKind){
+  if(!vru_P) return;
+  if(!list || !list.length){ vru_toast('보낼 주문이 없습니다.'); return; }
+  vru_closeModal();
+  if(bioOn() && !(await bioGuard())) return;
+  const nm = vru_P.name || vru_P.id;
+  vru_dispatch({mode:'reserve', live:'true', profile:vru_P.id,
+    trde:(vru_CFG.trde === '30' ? '30' : '00'), confirm:'LIVE'},
+    'VR 예약주문 · ' + nm + ' · ' + (side === 'buy' ? '매수' : '매도') + ' ' + list.length + '건');
+  vru_pushLog(side + '_ord', {orders: list.map(r=>`${side}|limit|${vru_n2(r.price)}|${r.qty}`).join(' ; ')});
+  vru_saveLog(vru_P.id, vru_LOG);
+  vru_toast('예약주문 실행을 요청했어요 — 진행 상태는 아래 실행 줄에서 확인하세요.');
+}
+
+/* ── 공통 설정 저장 ────────────────────────────────────────────────────── */
+function vru_saveCfgAction(){
+  const feePct = Number($('c_fee').value);
+  if(!(feePct >= 0 && feePct < 5)){ vru_toast('수수료율은 0~5% 사이로 넣어 주세요.'); return; }
+  vru_confirmAction({
+    icon:'⚙️', title:'공통 설정 저장',
+    desc:'수수료율과 <b>적립금을 Pool에 함께 넣기</b>를 비공개 저장소 <b>vr/state.json</b>의 config에 저장하고 주문표를 다시 계산합니다. 모든 VR에 함께 적용됩니다.',
+    detail: vru_cfRow('수수료율', feePct.toFixed(3) + '%') + vru_cfRow('적립금 Pool 포함', $('c_addPool').checked ? '켜짐' : '꺼짐'),
+    changes:['공통 설정이 저장되고 주문표가 다시 계산됩니다'],
+    unchanged:['장부 숫자와 거래 기록은 그대로입니다','주문은 나가지 않습니다'],
+    onConfirm: async ()=>{
+      vru_CFG.fee = feePct / 100;
+      vru_CFG.addPool = !!$('c_addPool').checked;
+      const ok = await vru_writeCfg('vr: 공통 설정 (수수료 ' + (vru_CFG.fee) + ' · addPool ' + vru_CFG.addPool + ') — FireGate PWA');
+      if(ok){ vru_recalc(); vru_toast('공통 설정을 저장했어요.'); }
+    }
+  });
+}
+
+/* ── 조건 저장(사다리 패널) ────────────────────────────────────────────── */
+function vru_saveLadderAction(){
+  const unitTxt = ({'1':'1주','10':'10주','100':'100주'})[$('unitSel').value] || $('unitSel').value;
+  const trdeTxt = $('l_trde').value === '30' ? 'LOC' : '지정가';
+  vru_confirmAction({
+    icon:'💾', title:'조건 저장',
+    desc:'지금 고른 <b>표기 단위·매매구분</b>을 비공개 저장소의 config에 저장합니다. 다음 주문표와 예약주문에 이 조건이 쓰입니다.',
+    detail: vru_cfRow('예약 기간', vru_rangeTxt(vru_P ? vru_P.cycStart : '', vru_P ? vru_P.cycEnd : '')) +
+      vru_cfRow('표기 단위', unitTxt) + vru_cfRow('매매구분', trdeTxt),
+    changes:['표기 단위·매매구분이 저장되고 주문표가 다시 계산됩니다'],
+    unchanged:['키움 계좌에 주문은 나가지 않습니다','장부(V·Pool·보유)는 그대로입니다'],
+    onConfirm: async ()=>{
+      vru_CFG.unit = Number($('unitSel').value) || 1;
+      vru_CFG.trde = $('l_trde').value === '30' ? '30' : '00';
+      const ok = await vru_writeCfg('vr: 사다리 조건 (단위 ' + vru_CFG.unit + ' · ' + vru_CFG.trde + ') — FireGate PWA');
+      if(ok){ vru_recalc(); vru_toast('조건을 저장했어요.'); }
+    }
+  });
+}
+
+/* ── 새로고침·시작 ─────────────────────────────────────────────────────── */
+function vru_reload(){
+  if(MODE === 'live' && TOKEN) loadLive();
+  else vru_init();
+}
+
+/* 새 버튼 연결 */
+(function vru_wire(){
+  const on = (id, fn)=>{ const el = $(id); if(el) el.addEventListener('click', fn); };
+  on('btnPlan', ()=>{
+    vru_confirmAction({
+      icon:'🧮', title:'주문표만 계산',
+      desc:'네트워크 호출 없이 저장소 장부로 <b>예약 주문표</b>만 다시 계산해 실행 로그에 남깁니다. 주문은 나가지 않습니다.',
+      detail: vru_cfRow('실행', 'plan · dry-run') + vru_cfRow('대상', vru_P ? (vru_P.name||vru_P.id) : '전체'),
+      changes:['실행 로그에 사다리·예약주문 예정 건수가 남습니다'],
+      unchanged:['장부·주문표·계좌는 그대로입니다','주문은 나가지 않습니다'],
+      onConfirm: ()=> vru_dispatch({mode:'plan', live:'false', profile: vru_P ? vru_P.id : ''}, 'VR 주문표 계산(드라이런)')
+    });
+  });
+  on('btnSaveCfg', vru_saveCfgAction);
+  on('btnSaveLadder', vru_saveLadderAction);
+  on('btnCycleDates', ()=>{
+    if(!vru_P) return;
+    vru_confirmAction({
+      icon:'📆', title:'이번 사이클 기간',
+      desc:'이 VR의 이번 사이클 기간을 보여 줍니다. 예약 기간은 실행할 때 워크플로가 이 값을 그대로 보냅니다.',
+      detail: vru_cfRow('이번 사이클', vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd)) + vru_cfRow('실행 방식', '기간 잔량 예약'),
+      changes:['아래 칸에 이번 사이클 기간을 다시 채웁니다'],
+      unchanged:['장부와 주문 금액·수량은 그대로입니다','주문은 나가지 않습니다'],
+      onConfirm: ()=>{ vru_fillBookInputs(); vru_toast('이번 사이클 기간으로 채웠어요 — ' + vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd)); }
+    });
+  });
+  on('btnSecrets', ()=>{});
+  on('btnActions', ()=>{});
+  on('vrToast', ()=>{});
+})();
+
 
 /* ═══════════ 리포트 ═══════════ */
 /* 완료 사이클 한 건을 화면 공통 이름으로 — state.json의 옛 이름(start/end/profit/seed_amount)과

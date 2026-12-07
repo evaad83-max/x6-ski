@@ -1,6 +1,6 @@
 /* FireGate PWA 서비스 워커 — /firegate/ 범위의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'firegate-shell-v9'; /* 화면 구성이 바뀌면 올린다(v9: VR 탭 예약주문·잔고 새로고침·장부/사이클/체결 입력, 설정 탭 알림·주문 시간) */
+const CACHE = 'firegate-shell-v10'; /* 화면 구성이 바뀌면 올린다(v10: VR 탭을 키움 VR 예약 주문표 미니앱 화면으로 교체 — 목록/상세·8단계 마법사·주문표·기능 확인 팝업) */
 const SHELL = [
   './',
   './index.html',
