@@ -211,6 +211,24 @@
   .empty{padding:26px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:16px}
   .footnote{margin-top:28px;font-size:11.5px;color:var(--muted);line-height:1.7}
 
+  /* ───────── 거래 내역(체결) ───────── */
+  .trades-list{margin-top:4px}
+  .trade{padding:9px 0;border-top:1px dashed #eceef3}
+  .trade:first-child{border-top:0;padding-top:2px}
+  .trade .t1{display:flex;align-items:baseline;gap:7px;font-size:12.5px;flex-wrap:wrap}
+  .trade .d{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .trade .sd{font-weight:800;font-size:11.5px;border-radius:5px;padding:1px 6px;flex:none}
+  .trade .sd.buy{background:var(--red-soft);color:var(--red)}
+  .trade .sd.sell{background:var(--blue-soft);color:var(--blue)}
+  .trade .q{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  .trade .t2{font-size:12px;margin-top:4px;color:#5a606c;font-variant-numeric:tabular-nums;line-height:1.5}
+  .trade .t2 b{color:var(--ink);font-weight:700}
+  .trade .up{color:var(--red);font-weight:800}
+  .trade .down{color:var(--blue);font-weight:800}
+  .trade .flat{color:var(--muted);font-weight:700}
+  .trades-empty{padding:16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6;border:1px dashed var(--line);border-radius:14px}
+  .trades-more{margin-top:8px;font-size:12px;color:var(--blue);background:none;border:0;padding:0;cursor:pointer;font-weight:700}
+
   /* ───────── 하단 탭(모바일) ───────── */
   .bottom{display:none}
 
@@ -378,6 +396,10 @@
             <h3 class="h" style="margin-top:0">자동 실행</h3>
             <div id="v4auto"></div>
           </div>
+          <div class="card" style="margin-top:16px">
+            <h3 class="h" style="margin-top:0">거래 내역 <span class="muted small" id="v4TradeCount"></span></h3>
+            <div id="v4trades"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -515,7 +537,7 @@ const LS_TOKEN = 'fg_pat_v1';
 const LS_CACHE = 'fg_cache_v1';
 const LS_MODE  = 'fg_mode_v1';
 
-const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":280.0,"A":39.6,"R":24800.0,"T":9.0,"rev":false,"recent":[38.6,40.2,39.1,37.4,37.8],"P":37.8,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.76800000000001,"limit_price":47.52,"per":1180.952380952381,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":11088.0,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.52,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9974.81},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.77,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2992.58},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.76,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":556.12},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.6,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":633.88},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1441.55,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"firegate-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0}},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":52.4,"invest":1676.8,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.2,"invest":918.0,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
+const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":280.0,"A":39.5236,"R":24800.0,"T":9.0,"rev":false,"recent":[38.6,40.2,39.1,37.4,37.8],"P":37.8,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.68548800000001,"limit_price":47.42832,"per":1180.952380952381,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":11066.608,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.43,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9955.92},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.69,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2986.99},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.68,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":555.08},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.52,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":632.6},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1439.23,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"firegate-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0},"settle_history":[{"date":"2026-11-24","kind":"general","close":43.1,"round_closed":null,"before":{"H":200.0,"A":39.09},"after":{"H":120.0,"A":39.09},"trades":[{"side":"sell","qty":80,"price":43.1,"fee":1.52,"role":"limit_sell","h_before":200.0,"h_after":120.0,"avg_before":39.09,"avg_after":39.09}]},{"date":"2026-12-05","kind":"general","close":40.2,"round_closed":null,"before":{"H":120.0,"A":39.09},"after":{"H":280.0,"A":39.5236},"trades":[{"side":"buy","qty":80,"price":39.5,"fee":1.39,"role":"star_buy","h_before":120.0,"h_after":200.0,"avg_before":39.09,"avg_after":39.254},{"side":"buy","qty":80,"price":40.2,"fee":1.41,"role":"avg_buy","h_before":200.0,"h_after":280.0,"avg_before":39.254,"avg_after":39.5236}]}]},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":51.5,"invest":1648.0,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4,"trades":[{"id":"s1","date":"2026-11-18","at":"2026-11-18T22:10:00+09:00","side":"buy","qty":5,"price":48.0,"fee":0.11,"note":""},{"id":"s2","date":"2026-11-27","at":"2026-11-27T22:05:00+09:00","side":"buy","qty":7,"price":44.0,"fee":0.14,"note":""}],"base":{"kind":"manual","day":"2026-11-10","V":1720.0,"pool":120.0,"H":20.0,"A":55.0,"fb":0.0}},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.67,"invest":925.05,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8,"trades":[{"id":"s3","date":"2026-12-01","at":"2026-12-01T22:02:00+09:00","side":"buy","qty":5,"price":57.0,"fee":0.13,"note":""}],"base":{"kind":"manual","day":"2026-11-20","V":790.0,"pool":60.0,"H":10.0,"A":64.0,"fb":0.0}}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
 
 let TOKEN = '';
 let DATA = null;          // 화면 데이터 (data.json 스냅샷 + state.json 보정)
@@ -952,6 +974,101 @@ function renderV4(){
       <a class="btn line" style="flex:1;min-width:130px;text-decoration:none" href="https://github.com/${OWNER}/${REPO}/actions/workflows/v4-manual.yml" target="_blank" rel="noopener">V4 수동 실행 (GitHub)</a>
       <a class="btn line" style="flex:1;min-width:130px;text-decoration:none" href="https://github.com/${OWNER}/${REPO}/actions" target="_blank" rel="noopener">Actions 열기</a>
     </div>`;
+
+  renderV4Trades();
+}
+
+/* ═══════════ 거래 내역(체결) ═══════════ */
+const TRADE_PAGE = 40;
+let tradeLimit = TRADE_PAGE;
+
+/* 한 체결의 평단 변화 줄 — 매수만 평단이 바뀌고, 매도는 평단을 유지한다. */
+function avgRow(t){
+  const b = Number(t.avg_before||0), a = Number(t.avg_after||0);
+  const hb = (t.h_before==null || t.h_before==='') ? null : Number(t.h_before);
+  const ha = (t.h_after==null || t.h_after==='') ? null : Number(t.h_after);
+  const from = (hb!==null && hb<=0) || !b ? '—' : usd(b);
+  const to = (ha!==null && ha<=0) ? '—' : usd(a);
+  if(t.side==='sell'){
+    if(ha!==null && ha<=0) return `평단 <b>${from}</b> → <b>—</b> <span class="flat">(전량 매도)</span>`;
+    return `평단 유지 <b>${from}</b>`;
+  }
+  const d = a - b;
+  let delta = '';
+  if(from!=='—' && to!=='—' && Math.abs(d) >= 0.005){
+    delta = ` <span class="${d>0?'up':'down'}">(${d>0?'+':'-'}$${Math.abs(d).toFixed(2)})</span>`;
+  }
+  return `평단 <b>${from}</b> → <b>${to}</b>${delta}`;
+}
+
+function tradeRow(t, dateText){
+  const buy = t.side === 'buy';
+  return `<div class="trade">
+    <div class="t1"><span class="d">${esc(dateText||'—')}</span>
+      <span class="sd ${buy?'buy':'sell'}">${buy?'매수':'매도'}</span>
+      <span class="q">${num(t.qty,0)}주 @ ${usd(t.price)}</span></div>
+    <div class="t2">${avgRow(t)}</div>
+  </div>`;
+}
+
+/* V4: 정산 이력(state.settle.history)의 체결. state.json이 최신이면 그쪽을 쓴다. */
+function v4SettleEntries(){
+  const fromState = (STATE && STATE.settle && Array.isArray(STATE.settle.history)) ? STATE.settle.history : null;
+  const fromData = (DATA && DATA.v4 && Array.isArray(DATA.v4.settle_history)) ? DATA.v4.settle_history : null;
+  const hist = (fromState && fromState.length) ? fromState : (fromData || []);
+  const out = [];
+  hist.forEach(e=>{
+    const ts = Array.isArray(e && e.trades) ? e.trades : [];
+    if(!ts.length) return;
+    out.push({date:e.date, trades:ts});
+  });
+  out.sort((x,y)=>String(y.date||'').localeCompare(String(x.date||'')));
+  return out;
+}
+
+function renderV4Trades(){
+  if(!$('v4trades')) return;
+  const rows = [];
+  v4SettleEntries().forEach(e=>{
+    e.trades.slice().reverse().forEach(t=>rows.push({t:t, date:e.date}));
+  });
+  $('v4TradeCount').textContent = rows.length ? `(${rows.length}건)` : '';
+  if(!rows.length){
+    $('v4trades').innerHTML = '<div class="trades-empty">아직 기록된 체결이 없어요.<br>정산(화~토 07:00 KST)이 끝나면 매수마다 <b>평단 변화</b>가 여기에 표시됩니다.</div>';
+    return;
+  }
+  const show = rows.slice(0, tradeLimit);
+  $('v4trades').innerHTML = '<div class="trades-list">' + show.map(r=>tradeRow(r.t, md(r.date))).join('') + '</div>'
+    + (rows.length > show.length ? `<button class="trades-more" id="tradesMore">${rows.length - show.length}건 더 보기</button>` : '');
+  const more = $('tradesMore');
+  if(more) more.onclick = ()=>{ tradeLimit += TRADE_PAGE; renderV4Trades(); };
+}
+
+/* VR: 체결(trades)을 기준 장부(base)에서 시간 순서대로 적용해 평단 변화를 계산한다. */
+function vrTradesOf(p){
+  let src = p;
+  if(VRSTATE && Array.isArray(VRSTATE.profiles)){
+    const raw = VRSTATE.profiles.find(x => (p && p.id && x.id===p.id) || (p && p.name && x.name===p.name));
+    if(raw) src = raw;
+  }
+  const ts = (src && Array.isArray(src.trades)) ? src.trades.slice() : [];
+  ts.sort((a,b)=>(String(a.date||'')+String(a.at||'')).localeCompare(String(b.date||'')+String(b.at||'')));
+  const base = (src && src.base && isFinite(Number(src.base.V))) ? src.base : null;
+  let H = base ? (Number(base.H)||0) : 0;
+  let A = base ? (Number(base.A)||0) : 0;
+  const from = (base && base.kind==='manual') ? String(base.day||'') : '';
+  const out = [];
+  ts.forEach(t=>{
+    if(from && String(t.date||'') < from) return;
+    const q = Math.max(0, Number(t.qty)||0), px = Math.max(0, Number(t.price)||0);
+    if(!(q>0) || !(px>0)) return;
+    const ab = A, hb = H;
+    if(t.side==='sell'){ H = Math.max(0, H-q); if(H<=0) A = 0; }
+    else { const nh = H+q; A = nh>0 ? (A*H + q*px)/nh : 0; H = nh; }
+    out.push({side:t.side, qty:q, price:px, date:t.date,
+              h_before:hb, h_after:H, avg_before:ab, avg_after:A});
+  });
+  return out;
 }
 
 /* ═══════════ 자동 주문 스위치 ═══════════ */
@@ -1068,6 +1185,11 @@ function renderVR(){
   const profiles = ((DATA.vr && DATA.vr.profiles) || []);
   $('vrlist').innerHTML = profiles.map(p=>{
     const L = p.ladder;
+    const vt = vrTradesOf(p);
+    const vtBlock = vt.length ? `<details class="ladder"><summary>체결 내역 (${vt.length}건) · 평단 변화</summary>
+      <div class="trades-list">${vt.slice().reverse().slice(0,30).map(t=>tradeRow(t, md(t.date))).join('')}</div>
+      ${vt.length>30?`<p class="hint">최근 30건만 표시해요 (전체 ${vt.length}건).</p>`:''}
+    </details>` : '';
     const lrow = (r)=>`<tr><td>${r.after}주</td><td>${usd(r.price)}</td><td>${num(r.qty,0)}주</td><td>${usd(r.cash)}</td><td>${usd(r.poolAfter)}</td></tr>`;
     const days = (p.daysLeft==null) ? '' : (p.daysLeft>=0 ? ' · 종료까지 '+p.daysLeft+'일' : ' · 사이클 지남');
     return `<div class="card vr-card">
@@ -1091,6 +1213,7 @@ function renderVR(){
         ${L.sell.length?`<div class="tbl-scroll"><table class="rows"><thead><tr><th>보유</th><th>가격</th><th>수량</th><th>금액</th><th>Pool</th></tr></thead><tbody>${L.sell.map(lrow).join('')}</tbody></table></div>`:`<div class="small muted" style="margin-top:4px">${esc(L.sell_note||'없음')}</div>`}
       </details>`
       : `<p class="hint">${NO_PLAN?'사다리는 저장소의 web/index.html 스냅샷이 갱신되면 표시됩니다.':'사다리 데이터가 없습니다.'}</p>`}
+      ${vtBlock}
     </div>`;
   }).join('') || '<div class="empty">VR 프로필이 없습니다.</div>';
 
