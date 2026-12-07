@@ -399,7 +399,8 @@
   .pf-del:disabled{opacity:.45;cursor:default}
   .pf-tip{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
   .banner{cursor:pointer}
-  .banner img{display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1;padding:4px 6px}
+  .banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    padding:4px 6px;z-index:1}
   .celebrate{max-width:420px;padding:0;overflow:hidden}
   .celebrate .hero{position:relative;background:radial-gradient(120% 140% at 50% 0%,#2a2f45 0%,#101528 55%,#080b12 100%)}
   .celebrate .hero img{display:block;width:100%;height:auto}
@@ -1457,7 +1458,7 @@ function pfDeleteAsk(pid){
     <div class="kv"><span>장부</span><b>${esc(label)}</b></div>
     <div class="kv"><span>보유</span><b>${num(p.H,0)}주 · 평단 ${usd(p.A)}</b></div>
     <div class="kv"><span>시드</span><b>${usd(p.capital,0)}</b></div>
-    ${p.active ? `<div class="kv"><span>지금 장부</span><b>${esc(next)} 로 바뀝니다</b></div>` : ''}
+    ${p.active ? `<div class="kv"><span>지금 장부</span><b>${esc(next)} 장부로 바뀝니다</b></div>` : ''}
     <div class="kv"><span>완료 사이클 리포트</span><b>그대로 남습니다</b></div>
     <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
     ${bioOn() ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 지웁니다.</p>' : ''}
