@@ -179,6 +179,12 @@
     .nav-btn { padding: 6px 8px; font-size: 13px; }
     .refresh-btn { padding: 6px 8px; position: sticky; right: 0; }
   }
+  /* 좁은 폰: 탭 4개가 한 줄에 다 들어가도록 이모지 없이 글자만 */
+  @media (max-width: 480px) {
+    .nav-ico { display: none; }
+    .nav-btn { padding: 6px 7px; font-size: 12.5px; }
+  }
+  .nav-ico { margin-right: 3px; }
   .nav-btn.active {
     background: var(--accent);
     border-color: var(--accent);
@@ -1329,9 +1335,9 @@
     <div class="brand">🎿 X6+ <span>SNOW VIEW</span></div>
     <div class="nav-pills">
       <button class="nav-btn active" id="navDash" type="button">대시보드</button>
-      <button class="nav-btn" id="navFav" type="button">⭐ 즐겨찾기</button>
-      <button class="nav-btn" id="navCmp" type="button">🌦️ 날씨 비교</button>
-      <button class="nav-btn" id="navRec" type="button">🏆 주말 추천</button>
+      <button class="nav-btn" id="navFav" type="button"><span class="nav-ico">⭐</span>즐겨찾기</button>
+      <button class="nav-btn" id="navCmp" type="button"><span class="nav-ico">🌦️</span>날씨 비교</button>
+      <button class="nav-btn" id="navRec" type="button"><span class="nav-ico">🏆</span>주말 추천</button>
       <button class="refresh-btn" id="refreshBtn" type="button">🔄</button>
     </div>
   </div>
