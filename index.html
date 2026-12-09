@@ -434,6 +434,11 @@
     border-color: var(--accent);
     background: var(--accent-soft);
   }
+  a.cam-select { text-decoration: none; color: inherit; display: block; }
+  .cam-no { color: var(--muted); font-weight: 600; }
+  .cam-warn { color: #fbbf24; font-weight: 800; font-size: 11px; }
+  .cam-item-check { opacity: .72; }
+  .cam-list-head small { font-weight: 600; font-size: 11.5px; color: #fbbf24; }
   .cam-select {
     appearance: none;
     border: 0;
@@ -1552,27 +1557,149 @@
               <span class="cam-pill" id="pill-high1">CAM 01</span>
               <span class="badge open">운영 중 · 11/24 개장</span>
             </div>
-            <div class="stage-status" id="status-high1">공식 웹캠 채널로 바로 열기</div>
+            <div class="stage-status" id="status-high1">아래 목록에서 카메라를 누르면 공식 채널이 새 창에서 열려요</div>
             <div class="stage-bottom">
               <div class="stage-title">
                 <p>강원 정선 · 하이원 리조트</p>
-                <h2 id="title-high1">하이원탑 (제우스1 입구)</h2>
+                <h2 id="title-high1">하이원 탑</h2>
               </div>
             </div>
           </div>
           <div class="slope-bar"><strong>오픈 (12/10):</strong> 제우스 3-1·아테나 3(초급) 2면 · 주간 09:00~16:00 (야간 휴장) · <strong>아폴로Ⅵ 12/8~18 중단 중</strong></div>
           <div class="action-links">
-            <a class="link-btn primary" href="https://www.high1.com/webcam/pop_webcam.do?ch=4">📹 아테나1</a>
-            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=14">📹 제우스3 중단</a>
-            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=5">📹 마운틴 허브</a>
-            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=7">📹 마운틴 베이스</a>
-            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=3">🏔️ 하이원탑</a>
-            <a class="link-btn" href="https://www.high1.com/webcam/pop_webcam.do?ch=18">📹 밸리 베이스</a>
+            <a class="link-btn primary" href="https://m.high1.com/ski/slopeView.do?key=749&mode=g">📹 공식 웹캠 18대</a>
             <a class="link-btn" href="https://www.high1.co.kr/common/fullmap.html">🗺️ 슬로프·리조트 맵</a>
             <a class="link-btn" href="https://www.high1.com/ski/slopeView.do?key=748&mode=p">슬로프 현황</a>
           </div>
-          <div class="cam-list-head"><span>카메라 목록 (주요 6곳)</span></div>
-          <div class="cam-grid" data-camgrid="high1"></div>
+          <div class="cam-list-head"><span>카메라 18대 · 누르면 공식 채널이 열려요</span><small>6·9번 점검 중</small></div>
+          <div class="cam-grid cam-grid-links">
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=1" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 01 · 제우스2번 슬로프 입구">
+                <small><em class="lvl-badge lvl-beg">초급</em> <span class="cam-no">CAM 01</span></small>
+                <span class="cname">제우스2 입구</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:0" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=2" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 02 · 헤라2번 슬로프 입구">
+                <small><em class="lvl-badge lvl-high">중상급</em> <span class="cam-no">CAM 02</span></small>
+                <span class="cname">헤라2 입구</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:1" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=3" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 03 · 하이원 탑">
+                <small><em class="lvl-badge lvl-etc">정상</em> <span class="cam-no">CAM 03</span></small>
+                <span class="cname">하이원탑</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:2" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=4" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 04 · 아테나1번 슬로프">
+                <small><em class="lvl-badge lvl-beg">초급</em> <span class="cam-no">CAM 04</span></small>
+                <span class="cname">아테나1 슬로프</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:3" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=5" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 05 · 마운틴 허브 베이스">
+                <small><em class="lvl-badge lvl-etc">허브</em> <span class="cam-no">CAM 05</span></small>
+                <span class="cname">마운틴 허브</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:4" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item cam-item-check">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=6" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 06 · 아테나2번 슬로프">
+                <small><em class="lvl-badge lvl-mid">중급</em> <span class="cam-no">CAM 06</span> <span class="cam-warn">점검</span></small>
+                <span class="cname">아테나2 슬로프</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:5" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=7" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 07 · 마운틴 베이스">
+                <small><em class="lvl-badge lvl-etc">베이스</em> <span class="cam-no">CAM 07</span></small>
+                <span class="cname">마운틴 베이스</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:6" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=8" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 08 · 아테나2번 슬로프 하단">
+                <small><em class="lvl-badge lvl-mid">중급</em> <span class="cam-no">CAM 08</span></small>
+                <span class="cname">아테나2 하단</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:7" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item cam-item-check">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=9" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 09 · 빅토리아 상단">
+                <small><em class="lvl-badge lvl-high">상급</em> <span class="cam-no">CAM 09</span> <span class="cam-warn">점검</span></small>
+                <span class="cname">빅토리아 상단</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:8" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=10" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 10 · 제우스 2번">
+                <small><em class="lvl-badge lvl-beg">초급</em> <span class="cam-no">CAM 10</span></small>
+                <span class="cname">제우스2</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:9" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=11" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 11 · 밸리 허브 베이스">
+                <small><em class="lvl-badge lvl-etc">허브</em> <span class="cam-no">CAM 11</span></small>
+                <span class="cname">밸리 허브</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:10" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=12" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 12 · 빅토리아1번 슬로프">
+                <small><em class="lvl-badge lvl-high">상급</em> <span class="cam-no">CAM 12</span></small>
+                <span class="cname">빅토리아1 슬로프</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:11" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=13" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 13 · 제우스3번 슬로프">
+                <small><em class="lvl-badge lvl-beg">초급</em> <span class="cam-no">CAM 13</span></small>
+                <span class="cname">제우스3 슬로프</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:12" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=14" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 14 · 제우스3번 중단부">
+                <small><em class="lvl-badge lvl-beg">초급</em> <span class="cam-no">CAM 14</span></small>
+                <span class="cname">제우스3 중단</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:13" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=15" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 15 · 아폴로4번 중단부">
+                <small><em class="lvl-badge lvl-high">상급</em> <span class="cam-no">CAM 15</span></small>
+                <span class="cname">아폴로4 중단</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:14" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=16" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 16 · 아폴로 베이스">
+                <small><em class="lvl-badge lvl-high">상급</em> <span class="cam-no">CAM 16</span></small>
+                <span class="cname">아폴로 베이스</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:15" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=17" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 17 · 제우스3번 하단">
+                <small><em class="lvl-badge lvl-beg">초급</em> <span class="cam-no">CAM 17</span></small>
+                <span class="cname">제우스3 하단</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:16" aria-label="즐겨찾기">☆</button>
+            </div>
+            <div class="cam-item">
+              <a class="cam-select" href="https://m.high1.com/webcam/pop_webcam.do?ch=18" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 18 · 밸리 베이스">
+                <small><em class="lvl-badge lvl-etc">베이스</em> <span class="cam-no">CAM 18</span></small>
+                <span class="cname">밸리 베이스</span>
+              </a>
+              <button class="star-btn" type="button" data-fav="high1:17" aria-label="즐겨찾기">☆</button>
+            </div>
+          </div>
         </div>
 
         <!-- 4. 웰리힐리파크 -->
@@ -1922,12 +2049,24 @@
       { idx: 0, name: '현장 실시간 4분할 웹캠', lvl: '전체', cls: 'lvl-etc', rank: 9 }
     ],
     high1: [
+      { idx: 0, name: '제우스2 입구', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 1, name: '헤라2 입구', lvl: '중상급', cls: 'lvl-high', rank: 4 },
+      { idx: 2, name: '하이원탑', lvl: '정상', cls: 'lvl-etc', rank: 9 },
       { idx: 3, name: '아테나1 슬로프', lvl: '초급', cls: 'lvl-beg', rank: 1 },
-      { idx: 4, name: '제우스3 중단', lvl: '초급', cls: 'lvl-beg', rank: 1 },
-      { idx: 1, name: '마운틴 허브', lvl: '초·중급', cls: 'lvl-mid', rank: 2 },
-      { idx: 2, name: '마운틴 베이스', lvl: '초·중급', cls: 'lvl-mid', rank: 2 },
-      { idx: 0, name: '하이원탑 (제우스1 입구)', lvl: '초·상급', cls: 'lvl-high', rank: 4 },
-      { idx: 5, name: '밸리 베이스', lvl: '초·상급', cls: 'lvl-high', rank: 4 }
+      { idx: 4, name: '마운틴 허브', lvl: '허브', cls: 'lvl-etc', rank: 8 },
+      { idx: 5, name: '아테나2 슬로프', lvl: '중급', cls: 'lvl-mid', rank: 3, checking: true },
+      { idx: 6, name: '마운틴 베이스', lvl: '베이스', cls: 'lvl-etc', rank: 8 },
+      { idx: 7, name: '아테나2 하단', lvl: '중급', cls: 'lvl-mid', rank: 3 },
+      { idx: 8, name: '빅토리아 상단', lvl: '상급', cls: 'lvl-high', rank: 4, checking: true },
+      { idx: 9, name: '제우스2', lvl: '초급', cls: 'lvl-beg', rank: 2 },
+      { idx: 10, name: '밸리 허브', lvl: '허브', cls: 'lvl-etc', rank: 8 },
+      { idx: 11, name: '빅토리아1 슬로프', lvl: '상급', cls: 'lvl-high', rank: 4 },
+      { idx: 12, name: '제우스3 슬로프', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 13, name: '제우스3 중단부', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 14, name: '아폴로4 중단부', lvl: '상급', cls: 'lvl-high', rank: 4 },
+      { idx: 15, name: '아폴로 베이스', lvl: '상급', cls: 'lvl-high', rank: 4 },
+      { idx: 16, name: '제우스3 하단', lvl: '초급', cls: 'lvl-beg', rank: 1 },
+      { idx: 17, name: '밸리 베이스', lvl: '베이스', cls: 'lvl-etc', rank: 8 }
     ],
     wellihilli: [
       { idx: 0, name: 'D1', lvl: '초급', cls: 'lvl-beg', rank: 1 },
@@ -1943,7 +2082,9 @@
       { idx: 2, name: '페가수스', lvl: '중급', cls: 'lvl-mid', rank: 3 },
       { idx: 3, name: '디어', lvl: '중급', cls: 'lvl-mid', rank: 3 },
       { idx: 5, name: '드래곤', lvl: '중급', cls: 'lvl-mid', rank: 3 },
-      { idx: 1, name: '알프하우스 광장', lvl: '중·최상급', cls: 'lvl-exp', rank: 6 }
+      { idx: 1, name: '알프하우스 광장', lvl: '중·최상급', cls: 'lvl-exp', rank: 6 },
+      { idx: 6, name: '스키하우스 광장', lvl: '광장', cls: 'lvl-etc', rank: 9 },
+      { idx: 7, name: '눈썰매장', lvl: '눈썰매', cls: 'lvl-etc', rank: 10 }
     ],
     jisan: [
       { idx: 0, name: '레몬 탑승장', lvl: '초급', cls: 'lvl-beg', rank: 1 },
@@ -1960,7 +2101,7 @@
   const WEEKDAY_KO = { Fri: '금', Sat: '토', Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목' };
 
   let activeResort = 'yongpyong';
-  let selectedCam = { yongpyong: 1, alpensia: 0, high1: 3, wellihilli: 0, elysian: 4, jisan: 0 };
+  let selectedCam = { yongpyong: 1, alpensia: 0, high1: 2, wellihilli: 0, elysian: 4, jisan: 0 };
   let lastWeatherData = {};
 
   /* ===== 실시간 날씨: 브라우저에서 Open-Meteo 직접 호출 (백엔드 없음) ===== */
@@ -2269,6 +2410,7 @@
       { lvl: '중급', cls: 'lvl-mid', items: [
         { n: '레드파라다이스', m: '1,000m', diff: '150m', avg: '12.4° (17.2%)', max: '20.3° (37%)', min: '7.4° (13%)', lift: '레드 · 뉴레드 · 블루', access: '드래곤프라자에서 레드 리프트(4인승 고속)로 레드 정상에 올라 하차 직후 정면 평탄한 곳에서 진입해요. 골드 리프트로 올라 골드파라다이스를 타다 중간에 합류하는 길도 있어요.', note: '레드 정상 사이드로 내려오는 변화감 있는 코스예요. 주말엔 폭이 좁아 주의가 필요해요.' },
         { n: '골드파라다이스', m: '1,520m', diff: '222m', avg: '7.97° (14.6%)', max: '11.9° (21%)', min: '4.6° (8%)', lift: '골드 (고속 6인승)', access: '골드스낵 앞 골드 리프트(고속 6인승)로 골드 정상(1,127m)에 올라 하차 방향 오른쪽으로 진입해요. 골드밸리 갈림길과 뉴골드 리프트 하차장을 지나 레드파라다이스와 만난 뒤 골드존 사잇길로 돌아와요.', note: '상단부터 하단까지 일정한 경사가 이어지는 설경 감상용 중급 코스예요.' },
+        { n: '실버파라다이스', m: '1,460m', diff: '269m', avg: '10.2° (11.6%)', max: '16.2° (29%)', min: '6.3° (11%)', lift: '실버 (4인승)', access: '실버 리프트(4인승)로 실버 정상에 올라 실버파라다이스를 타고 내려오다, 중단부 샛길로 실버 메인 코스와 만나 드래곤프라자로 이어져요.', note: '공식 비고에 미운영으로 표시된 사잇길 중급 코스예요.' },
         { n: '레인보우파라다이스', m: '5,600m', diff: '702m', avg: '7.4° (15%)', max: '14.6° (26%)', min: '4.0° (7%)', lift: '발왕산 관광케이블카', access: '드래곤프라자에서 발왕산 관광케이블카(8인승, 약 20분)로 발왕산 정상에 올라 드래곤캐슬 옆에서 진입해요. 정상에서 5.6km를 내려와 드래곤프라자 앞까지 이어져요.', note: '국내 최장 5.6km 파노라마 코스예요. 발왕산 정상에서 굽이치며 길게 내려와요.' }
       ] },
       { lvl: '중상급', cls: 'lvl-high', items: [
@@ -2281,10 +2423,13 @@
         { n: '레인보우4', m: '635m', diff: '180m', avg: '15.6° (28%)', max: '24.7° (46%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', access: '발왕산 관광케이블카로 정상에 올라 첫 분기점 왼쪽, 두 번째 분기점에서도 왼쪽으로 가면 레인보우4예요. 끝에서 실버 정상 쪽 레인보우 리프트 승차장으로 돌아와요.', note: '레인보우 존에서 비교적 부담 없이 즐길 수 있는 상급 코스예요.' }
       ] },
       { lvl: '최상급', cls: 'lvl-exp', items: [
+        { n: '실버', m: '1,000m', diff: '263m', avg: '16.2° (26.7%)', max: '26.1° (49%)', min: '4.0° (7%)', lift: '실버 (4인승)', access: '실버 리프트(4인승)로 실버 정상(1,040m)에 올라 드래곤프라자 광장까지 거의 일직선으로 내려와요. 상단부터 하단까지 급경사가 이어져요.', note: '공식 비고에 미운영으로 표시된 용평 대표 최상급 사면이에요.' },
+        { n: '뉴골드', m: '650m', diff: '180m', avg: '17.2° (27.2%)', max: '25.2° (47%)', min: '10.2° (18%)', lift: '뉴골드 (4인승)', access: '골드파라다이스 중단부에서 골드 리프트 승차장 쪽으로 뻗는 뉴골드로 들어가요. 뉴골드 리프트(4인승) 상단에서 바로 진입해요.', note: '공식 비고에 미운영으로 표시된 최상급자 전용 코스예요.' },
         { n: '레드', m: '1,000m', open: true, diff: '194m', avg: '11.9° (19.4%)', max: '26.6° (50%)', min: '5.1° (9%)', lift: '골드 · 뉴레드', access: '드래곤프라자 정면에서 레드 리프트(4인승 고속)로 레드 정상에 올라 바로 진입해요. 정상에서 뒤로 돌면 뉴레드·블루 진입로가 있고, 골드 리프트 쪽에서도 레드 정상으로 올 수 있어요.', note: '드래곤프라자 정면으로 시원하게 펼쳐진 용평의 상징적인 최상급 메인 코스예요.' },
         { n: '레인보우1', m: '1,607m', diff: '500m', avg: '17.2° (40%)', max: '29.7° (57%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', access: '발왕산 관광케이블카로 정상에 올라 첫 분기점에서 오른쪽으로 들어가요. FIS 공인 사면을 내려와 실버 정상 쪽에서 레인보우 리프트로 다시 올라올 수 있어요.', note: 'FIS 국제대회·동계올림픽 공인 최상급 코스로 최대 경사 29.7°의 급사면이에요.' },
         { n: '레인보우2', m: '752m', diff: '500m', avg: '21.3° (38%)', max: '29.2° (56%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', access: '발왕산 케이블카로 정상에 올라 첫 분기점 왼쪽, 두 번째 분기점 직진으로 레인보우3에 든 뒤 레인보우4와 갈라지는 지점 바로 아래 오른쪽 브릿지로 건너가 레인보우2 하단으로 들어가요. 26/27 시즌은 상단부가 미운영이라 이 길을 써야 해요.', note: '26/27 시즌 상단부 미운영 구간이 있으니 현장 안내를 꼭 확인하세요.' },
-        { n: '레인보우3', m: '1,046m', diff: '500m', avg: '18.3° (36%)', max: '26.1° (49%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', access: '발왕산 관광케이블카로 정상에 올라 첫 분기점 왼쪽, 두 번째 분기점 직진으로 들어가요. 후반에 급경사가 있고, 중간 오른쪽 사잇길로 레인보우2 하단으로 빠질 수 있어요.', note: '자연 모글이 자주 형성되는 익스트림 최상급 코스예요.' }
+        { n: '레인보우3', m: '1,046m', diff: '500m', avg: '18.3° (36%)', max: '26.1° (49%)', min: '8.5° (15%)', lift: '발왕산 관광케이블카', access: '발왕산 관광케이블카로 정상에 올라 첫 분기점 왼쪽, 두 번째 분기점 직진으로 들어가요. 후반에 급경사가 있고, 중간 오른쪽 사잇길로 레인보우2 하단으로 빠질 수 있어요.', note: '자연 모글이 자주 형성되는 익스트림 최상급 코스예요.' },
+        { n: '드래곤파크', m: '500m', diff: '108m', avg: '11.9°', max: '26.6°', min: '5.1°', lift: '골드 · 뉴레드 (4인승)', access: '골드 리프트나 뉴레드 리프트로 올라 레드존 안쪽 드래곤파크(터레인파크) 입구로 들어가요. 키커와 기물이 이어지는 파크 구간이에요.', note: '익스트림 터레인파크로, 초중급부터 상급자까지 즐기는 기물 코스예요.' }
       ] }
     ],
     alpensia: [
@@ -2305,26 +2450,29 @@
     ],
     high1: [
       { lvl: '초급', cls: 'lvl-beg', items: [
-        { n: '제우스 3-1', m: '1,023m', open: true, diff: '132m', avg: '7.4°', max: '13.5°', lift: '주피터 (6인승)', access: '밸리 스키하우스 앞 주피터 리프트(6인승)로 제우스3 중간(아폴로 리프트 승차장 옆)에 내려 제우스 3-1로 밸리 스키하우스까지 내려와요.', note: '개장 초반 가장 먼저 여는 초급 구간으로 밸리콘도와 연결돼요.' },
-        { n: '아테나 3', m: '1,862m', open: true, diff: '228m', avg: '7.3°', max: '11.3°', width: '19.2m', lift: '아테나 (6인승)', access: '마운틴 콘도·마운틴 스키하우스 앞 아테나 리프트(6인승)로 마운틴 허브에 올라 진입해요. 힐 콘도와 마운틴 스키하우스를 지나 밸리 스키하우스까지 이어지고, 끝에서 제우스3와 합쳐져요.', note: '마운틴 콘도 쪽으로 길게 내려오는 완만한 초급 코스예요.' },
-        { n: '아테나 3-1', m: '1,162m', lift: '아테나 (6인승)', access: '밸리 곤돌라나 마운틴 곤돌라로 마운틴 스키하우스에 내려 아테나 3-1 입구로 바로 들어가요. 아테나3 하단과 이어져 밸리 스키하우스로 내려가요.', note: '아테나 3 하단과 연계해 마운틴 베이스로 이어지는 초급 구간이에요.' },
-        { n: '제우스 1', m: '2,328m', diff: '376m', avg: '9.5°', max: '13.6°', width: '41.3m', lift: '마운틴 곤돌라 · 빅토리아', access: '밸리 허브에서 빅토리아 리프트(4인승)로 밸리 탑에 올라 하차장 오른쪽으로 나가면 제우스1이에요. 중간에 제우스2와 합쳐져 밸리 허브로 돌아와요.', note: '마운틴탑 정상에서 시작해 초보도 정상 설경을 즐기며 내려올 수 있는 롱 코스예요.' },
-        { n: '제우스 2', m: '2,198m', diff: '96m', avg: '7.5°', max: '13.5°', width: '19.9m', lift: '제우스 (6인승)', access: '헤라 리프트나 마운틴 곤돌라로 마운틴 탑에 올라 하차장 왼쪽으로 나가 진입해요. 초반은 완만하고, 하단에서 헤라 슬로프와 합쳐져 밸리 허브로 내려와요.', note: '밸리 허브까지 완만하게 이어지는 초급 4.2km 연결 코스의 핵심 구간이에요.' },
+        { n: '제우스 3-1', m: '1,023m', open: true, diff: '121m', avg: '6.8°', max: '10.8°', width: '71.2m', lift: '주피터 (6인승)', access: '밸리 스키하우스 위 주피터 리프트(6인승)로 제우스3 중단부(아폴로 리프트 승차장 옆)에 올라 제우스 3-1로 밸리 스키하우스까지 내려와요. 제우스3 상단 경사를 피하려는 초보자가 주로 이용해요.', note: '폭 71m로 넓고 평균 6.8°로 순해, 개장 초반 첫 연습 코스로 가장 먼저 열려요.' },
+        { n: '아테나 3', m: '1,862m', open: true, diff: '228m', avg: '7.3°', max: '11.3°', width: '19.2m', lift: '밸리 케이블카 · 아테나 2', access: '마운틴 스키하우스(마운틴 베이스) 앞에서 출발해요. 밸리 케이블카로 마운틴 스키하우스에 내리거나, 아테나 리프트로 마운틴 허브에 올라 아테나 2(중급)를 타고 내려와 진입해요. 힐 콘도 옆을 지나 제우스 3와 합쳐져 밸리 스키하우스로 내려가요.', note: '마운틴·힐·밸리 콘도를 잇는 초급 코스예요. 폭 19m로 좁고 강습이 많아 감속이 필요해요.' },
+        { n: '아테나 3-1', m: '1,162m', diff: '138m', avg: '6.8°', max: '10°', width: '19.2m', lift: '밸리 케이블카 (힐 콘도)', access: '아테나 3의 하단 구간이에요. 밸리 케이블카로 힐 콘도(힐 스테이션)에 내리면 바로 진입할 수 있고, 아테나 3 상단에서 이어 타도 돼요. 제우스 3와 합쳐져 밸리 스키하우스로 내려가요.', note: '힐 콘도 숙소에서 슬로프로 바로 나설 수 있는 가장 완만한 초급 구간이에요.' },
+        { n: '제우스 1', m: '2,328m', diff: '370m', avg: '9.5°', max: '13.6°', width: '41.3m', lift: '빅토리아 (4인승)', access: '밸리 허브에서 빅토리아 리프트(4인승)로 밸리 탑에 올라 하차장 오른쪽으로 나가면 제우스1이에요. 하단에서 제우스2와 합쳐져 밸리 허브로 돌아와요.', note: '밸리 탑에서 시작해 밸리 허브로 길게 내려오는 초급 롱 코스예요.' },
+        { n: '제우스 2', m: '2,198m', diff: '96m', avg: '7.5°', max: '13.5°', width: '19.9m', lift: '헤라 (6인승) · 마운틴 곤돌라', access: '헤라 리프트나 마운틴 곤돌라로 마운틴 탑에 올라 하차장 왼쪽으로 나가 진입해요. 초반은 완만하고, 하단에서 헤라 슬로프와 합쳐져 밸리 허브로 내려와요.', note: '밸리 허브까지 완만하게 이어지는 초급 4.2km 연결 코스의 핵심 구간이에요.' },
         { n: '제우스 3', m: '1,835m', diff: '273m', avg: '8.7°', max: '13.8°', width: '71.2m', lift: '제우스 (6인승)', access: '제우스 리프트(6인승)로 밸리 스키하우스에서 밸리 허브까지 올라 진입해요. 중간에 아폴로 리프트 승차장과 주피터 하차장이 있고, 밸리 스키하우스로 내려오는 유일한 초급 코스예요.', note: '평균 폭 71m로 매우 넓어 초보자가 턴을 연습하기 아주 쾌적해요.' }
       ] },
       { lvl: '중급', cls: 'lvl-mid', items: [
-        { n: '아테나 2', m: '1,666m', diff: '312m', avg: '11.2°', max: '21.9°', width: '42.0m', lift: '아테나 · 마운틴 곤돌라', access: '마운틴 콘도 앞 아테나 리프트(6인승)나 마운틴 곤돌라로 마운틴 허브에 올라 진입해요. 마운틴 스키하우스까지 이어져요.', note: '마운틴 허브에서 출발하는 시원한 중급 메인 코스예요.' },
+        { n: '아테나 2', m: '1,666m', diff: '312m', avg: '10.7°', max: '15.2°', width: '42.0m', lift: '아테나 (6인승) · 마운틴 곤돌라', access: '마운틴 콘도 앞 아테나 리프트(6인승)로 마운틴 허브에 올라 진입해요. 마운틴 스키하우스까지 이어지고, 하단에서 오른쪽 아테나 3·왼쪽 아테나 3-1로 갈라져요.', note: '마운틴 허브에서 출발하는 중급 메인 코스로, 아테나 리프트로 바로 오를 수 있어요.' },
         { n: '헤라 1', m: '1,508m', diff: '197m', avg: '14.9°', max: '21.8°', width: '39.4m', lift: '헤라 (6인승)', access: '헤라 리프트(6인승)나 마운틴 곤돌라로 마운틴 탑에 올라 하차장 왼편으로 진입해요. 밸리 허브까지 이어져요.', note: '마운틴탑에서 밸리 허브 방면으로 내려오는 중급 코스예요.' }
       ] },
       { lvl: '중상급', cls: 'lvl-high', items: [
         { n: '헤라 2', m: '1,301m', diff: '295m', avg: '17.4°', max: '24.2°', width: '38.8m', lift: '헤라 (6인승)', access: '헤라 리프트나 마운틴 곤돌라로 마운틴 탑에 올라 하차장 바로 오른편에서 시작해요. 밸리 허브까지 이어지고 헤라1보다 경사가 살아 있어요.', note: '헤라 1보다 경사가 살아있어 카빙 연습에 좋은 중상급 코스예요.' }
       ] },
       { lvl: '상급', cls: 'lvl-high', items: [
-        { n: '헤라 3', m: '1,278m', diff: '262m', avg: '19.8°', max: '25.8°', width: '36.6m', lift: '헤라 (6인승)', access: '마운틴 탑에서 아테나1(AT1)로 갈라져 나와 헤라3 상단으로 들어가요. 밸리 허브로 내려와요.', note: '최대 25.8°의 깔끔한 사면을 가진 상급 코스예요.' },
-        { n: '아폴로 1', m: '1,830m', diff: '349m', avg: '11.4°', max: '25.4°', width: '35.0m', lift: '아폴로 (4인승)', access: '마운틴 탑에서 아테나1(AT1)을 끝까지 내려가면 아폴로1 입구가 나와요. 밸리 허브까지 이어지고, 하단에서 아폴로2와 합쳐져요.', note: '상급 전용 구역인 아폴로 존의 대표 롱 코스예요.' },
+        { n: '헤라 3', m: '1,278m', diff: '262m', avg: '19.8°', max: '25.8°', width: '36.6m', lift: '헤라 (6인승)', access: '헤라 리프트로 마운틴 탑에 올라 하차장 오른편 헤라3으로 진입해요. 아테나1(AT1) 쪽으로 갈라져 밸리 허브까지 내려와요.', note: '최대 25.8°의 깔끔한 사면을 가진 상급 코스예요.' },
+        { n: '아폴로 1', m: '1,506m', diff: '349m', avg: '11.4°', max: '25.4°', width: '35.0m', lift: '아폴로 (4인승)', access: '마운틴 탑에서 아테나1(AT1)을 따라 마운틴 허브로 내려오면 아폴로1 입구가 나와요. 밸리 허브까지 이어지고, 하단에서 아폴로2와 합쳐져요.', note: '상급 전용 구역인 아폴로 존의 대표 롱 코스예요.' },
+        { n: '아폴로 2', m: '863m', diff: '161m', avg: '20.3°', max: '24.2°', width: '33.1m', lift: '아폴로 (4인승)', access: '마운틴 허브에서 아테나2 초입으로 내려서며 아폴로1 왼쪽으로 갈라지는 아폴로2로 들어가요. 아폴로 리프트 승차장 위에서 아폴로1과 다시 만나요.', note: '짧지만 경사가 급한 아폴로 존 상급 코스예요.' },
+        { n: '아폴로 3', m: '754m', diff: '121m', avg: '15.9°', max: '26.3°', width: '33.7m', lift: '아폴로 (4인승)', access: '아폴로2 왼쪽으로 갈라지는 아폴로3으로 들어가요. 상단에서 아폴로4와 나란히 내려와 아폴로 리프트 승차장으로 나와요.', note: '아폴로4로 이어지는 짧은 상급 구간이에요.' },
         { n: '아폴로 4', m: '1,569m', diff: '410m', avg: '15.5°', max: '24.2°', width: '54.7m', lift: '아폴로 (4인승)', access: '마운틴 허브에서 아폴로3 상단을 함께 타다 왼편으로 갈라지는 아폴로4로 들어가요. 끝에서 아폴로6과 합쳐져 아폴로 리프트 승차장으로 나와요.', note: '표고차 410m, 폭 54.7m로 시원한 고속 활주가 가능해요.' },
-        { n: '아폴로 Ⅵ', m: '1,543m', open: true, lift: '아폴로 (4인승)', access: '마운틴 허브에서 아테나2 상단으로 내려가 갈라지는 아폴로Ⅵ로 들어가요. 아폴로 리프트 승차장에서 끝나 다시 아폴로 리프트로 올라요.', note: '12월 5일 추가 개장한 상급 코스예요.' },
-        { n: '빅토리아 1', m: '1,439m', diff: '379m', avg: '15.6°', max: '27.7°', width: '49.1m', lift: '빅토리아 (4인승)', access: '밸리 허브에서 빅토리아 리프트(4인승)로 밸리 탑에 올라 하차장 왼편 빅토리아 상단부를 지나 능선 끝에서 빅토리아1로 들어가요. 밸리 허브까지 거의 일직선으로 내려와요.', note: '밸리탑에서 밸리 허브로 떨어지는 다이내믹한 상급 코스예요.' }
+        { n: '아폴로 Ⅵ', m: '1,543m', open: false, diff: '193m', avg: '18.0°', max: '24.3°', width: '44.3m', lift: '아폴로 (4인승)', access: '마운틴 허브에서 아테나2 상단으로 내려가 갈라지는 아폴로Ⅵ로 들어가요. 아폴로 리프트 승차장에서 끝나 다시 아폴로 리프트로 올라요.', note: '12/8~12/18 운영 중단이에요. 12/19 재개 예정인 상급 코스예요.' },
+        { n: '빅토리아 1', m: '1,439m', diff: '379m', avg: '15.6°', max: '27.7°', width: '49.1m', lift: '빅토리아 (4인승)', access: '밸리 허브에서 빅토리아 리프트(4인승)로 밸리 탑에 올라 하차장 왼편 빅토리아 상단부를 지나 능선 끝에서 빅토리아1로 들어가요. 밸리 허브까지 거의 일직선으로 내려와요.', note: '밸리탑에서 밸리 허브로 떨어지는 다이내믹한 상급 코스예요.' },
+        { n: '빅토리아 2', m: '1,382m', diff: '269m', avg: '18.7°', max: '25.8°', width: '36.1m', lift: '빅토리아 (4인승)', access: '밸리 허브에서 빅토리아 리프트로 밸리 탑에 올라 하차장 왼편으로 나가면 빅토리아1과 빅토리아3 사이의 빅토리아2가 보여요. 밸리 허브까지 비스듬히 내려와요.', note: '빅토리아1보다 한 단계 가파른 상급 사면이에요.' }
       ] },
       { lvl: '최상급', cls: 'lvl-exp', items: [
         { n: '아폴로 5', m: '1,239m', diff: '266m', avg: '22.1°', max: '33.0°', width: '40.8m', lift: '아폴로 (4인승)', access: '마운틴 허브에서 아테나2 초입으로 내려서며 왼쪽으로 갈라지는 아폴로5로 들어가요. 아폴로 리프트 승차장까지 이어져요.', note: '최대 33° 급사면을 자랑하는 하이원 대표 최상급 코스예요.' },
@@ -2341,13 +2489,14 @@
         { n: 'S2', m: '814m', max: '11.7°', min: '3.5°', lift: '패밀리', access: '유스호스텔 앞 패밀리 리프트로 S2 상단에 올라 진입해요. 하단에서 D+와 만나 폭이 넓어지고, 곤돌라로 정상에 올라 S1을 타고 내려와 이어 탈 수도 있어요.', note: '2.6km 스타익스프레스의 하단 초급 연결 구간이에요.' }
       ] },
       { lvl: '중급', cls: 'lvl-mid', items: [
-        { n: 'B2', m: '1,038m', open: false, max: '18.5°', min: '5.2°', lift: '브라보 · 뉴브라보', access: '델타 리프트로 D1을 타고 내려오다 중간 뉴브라보 리프트 승차장에서 갈아타 B2 상단에 올라요. 알파 리프트로 A2를 타고 내려와 뉴브라보를 타는 길도 있어요.', note: '1km 이상 길이의 시원한 중급 코스예요. 12/7~ 운영 중단 중이에요.' },
-        { n: 'B1', m: '1,112m', max: '16.4°', min: '4.9°', lift: '브라보 · 뉴브라보', access: '뉴브라보 리프트로 B1 상단에 올라 진입해요. 끝에서 A2·A3 초급 사면과 만나고, 승차장은 델타 리프트로 올라 D1 중간에서 갈아타요.', note: '모글·웨이브·기문 트레이닝이 자주 운영되는 중급 코스예요.' },
+        { n: 'B2', m: '1,038m', open: false, max: '18.5°', min: '5.2°', lift: '뉴브라보 (4인승)', access: '델타 리프트로 D1을 타고 내려오다 중간 뉴브라보 리프트 승차장에서 갈아타 B2 상단에 올라요. 알파 리프트로 A2를 타고 내려와 뉴브라보를 타는 길도 있어요.', note: '1km 이상 길이의 시원한 중급 코스예요. 12/7~ 운영 중단 중이에요.' },
+        { n: 'B1', m: '1,112m', max: '16.4°', min: '4.9°', lift: '뉴브라보 (4인승)', access: '뉴브라보 리프트로 B1 상단에 올라 진입해요. 끝에서 A2·A3 초급 사면과 만나고, 승차장은 델타 리프트로 올라 D1 중간에서 갈아타요.', note: '모글·웨이브·기문 트레이닝이 자주 운영되는 중급 코스예요.' },
         { n: 'D2', m: '421m', max: '25.8°', min: '4.9°', lift: '델타 · 보드워크', access: '델타 리프트로 델타 정상에 올라 하프파이프 구역으로 진입해요. 델타 리프트 옆 보드워크를 타고 파이프 입구로 바로 갈 수도 있어요.', note: '슈퍼파이프(하프파이프) 구역이 포함된 특화 슬로프예요.' },
         { n: 'S1', m: '1,786m', max: '9.9°', min: '3.3°', lift: '곤돌라', access: '스키하우스 2층 곤돌라(8인승)로 정상에 올라 진입해요. 1,786m를 내려와 하단 에코 리프트 앞에서 S2로 이어져요.', note: '정상에서 S2까지 총 2.6km로 이어지는 웰리힐리 최장 S자 코스예요.' }
       ] },
       { lvl: '상급', cls: 'lvl-high', items: [
         { n: 'C1', m: '370m', max: '22.9°', min: '9.4°', lift: '챌린지 · 곤돌라', access: '챌린지 리프트나 곤돌라로 정상에 올라 진입해요. 아래에서 B2와 만나요.', note: '국제 경기 공인 폭넓은 상급 코스예요.' },
+        { n: 'C2', lift: '챌린지 · 곤돌라', access: '챌린지 리프트나 곤돌라로 정상에 올라 C1 아래로 갈라지는 C2로 들어가요. C3 최상급 사면 왼쪽을 따라 내려와요.', note: 'C1과 C3 사이에 자리한 상급 사면이에요.' },
         { n: 'C4', m: '827m', max: '26.6°', min: '5.0°', lift: '챌린지 · 곤돌라', access: '챌린지 리프트나 곤돌라로 정상에 올라 C3로 들어선 뒤 갈라지는 C4로 들어가요. 끝에서 델타 리프트 하차장과 만나요.', note: '중·상급 전용 고속 리프트로 빠르게 회전하기 좋아요.' },
         { n: 'C5', m: '661m', max: '25.2°', min: '6.4°', lift: '챌린지 · 곤돌라', access: 'C3 상단에서 갈라지는 C5로 들어가요. 끝에서 패밀리 리프트 하차장과 만나고, 오른쪽으로 가면 델타 슬로프로 이어져요.', note: '사면 변화가 뚜렷한 상급 코스예요.' },
         { n: 'E2', m: '650m', max: '25.0°', min: '5.3°', lift: '에코 · 곤돌라', access: '에코 리프트나 곤돌라로 정상에 올라 진입해요. 커브 두 곳을 지나 하단 에코 리프트 승차장으로 돌아와요.', note: '에코 리프트 아래로 내려오는 상급 전용 코스예요.' }
@@ -2402,6 +2551,8 @@
       { lift: '레드 · 뉴레드', lvl: '상·최상급', cls: 'lvl-high', desc: '레드파라다이스(중), 뉴레드(상), 레드(최상) — 정면 메인 존' },
       { lift: '블루 · 브릿지', lvl: '연결용', cls: 'lvl-etc', desc: '레드/골드 구역 ↔ 그린/실버 구역 이동용 연결 리프트' },
       { lift: '골드 (6인승)', lvl: '중·상급', cls: 'lvl-mid', desc: '골드파라다이스(중), 골드환타스틱(중상), 골드밸리(상) — 골드스낵 방면' },
+      { lift: '실버 (4인승)', lvl: '중·최상급', cls: 'lvl-exp', desc: '실버파라다이스(중), 실버(최상) — 실버 정상 1,040m' },
+      { lift: '그린 · 뉴그린 (6인승)', lvl: '초중급', cls: 'lvl-begmid', desc: '메가그린(초중급·180m 광폭) — 그린피아콘도 방면' },
       { lift: '발왕산 케이블카', lvl: '중·최상급', cls: 'lvl-exp', desc: '레인보우파라다이스(중·5.6km), 레인보우 1~4(상·최상) — 정상 1,458m' }
     ],
     alpensia: [
@@ -2409,16 +2560,18 @@
       { lift: '2호기 · 3호기', lvl: '중~최상급', cls: 'lvl-high', desc: '브라보(중), 델타·에코(상), 찰리·폭스트롯(최상) 연결' }
     ],
     high1: [
-      { lift: '주피터 · 제우스', lvl: '초급', cls: 'lvl-beg', desc: '제우스 1·2·3·3-1(초급) — 밸리콘도 ↔ 밸리허브' },
-      { lift: '아테나 (6인승)', lvl: '초·중급', cls: 'lvl-mid', desc: '아테나 3·3-1(초급), 아테나 2(중급) — 마운틴콘도 ↔ 마운틴허브' },
-      { lift: '헤라 (6인승)', lvl: '중·상급', cls: 'lvl-high', desc: '헤라 1(중), 헤라 2(중상), 헤라 3(상) — 밸리허브 ↔ 마운틴탑' },
-      { lift: '빅토리아 · 아폴로', lvl: '상·최상급', cls: 'lvl-exp', desc: '빅토리아 1~3, 아폴로 1~6 — 상·최상급 전용 존' },
+      { lift: '주피터 (6인승)', lvl: '초급', cls: 'lvl-beg', desc: '제우스 3-1(초급) — 밸리 스키하우스 ↔ 제우스3 중단부' },
+      { lift: '제우스 (6인승)', lvl: '초급', cls: 'lvl-beg', desc: '제우스 3(초급) — 밸리 스키하우스 ↔ 밸리 허브' },
+      { lift: '아테나 (6인승)', lvl: '초·중급', cls: 'lvl-mid', desc: '아테나 2(중급) 상단 마운틴 허브 — 마운틴콘도 ↔ 마운틴허브 (아테나 3은 마운틴 스키하우스에서 시작)' },
+      { lift: '헤라 (6인승) · 마운틴 곤돌라', lvl: '초·중·상급', cls: 'lvl-high', desc: '제우스 2(초급), 헤라 1~3(중·상급) — 밸리허브 ↔ 마운틴탑' },
+      { lift: '빅토리아 (4인승)', lvl: '초·상급', cls: 'lvl-high', desc: '제우스 1(초급), 빅토리아 1~3(상·최상급) — 밸리허브 ↔ 밸리탑' },
+      { lift: '아폴로 (4인승)', lvl: '상·최상급', cls: 'lvl-exp', desc: '아폴로 1~6(상·최상급) — 마운틴허브 ↔ 아폴로 베이스' },
       { lift: '운탄고도 케이블카', lvl: '전 구간', cls: 'lvl-etc', desc: '마운틴·밸리·팰리스 3개 노선 (마운틴탑 정상 1,340m 직통)' }
     ],
     wellihilli: [
       { lift: '알파 · 뉴알파', lvl: '초급', cls: 'lvl-beg', desc: 'A1·A2·A3(초급·펀파크) — 광장 좌측 초급 존' },
       { lift: '델타 · 패밀리', lvl: '초·중급', cls: 'lvl-begmid', desc: 'D1·D+·S2(초급), D2(중급·슈퍼파이프) — 광장 정면' },
-      { lift: '브라보 · 뉴브라보', lvl: '중급', cls: 'lvl-mid', desc: 'B1·B2(중급·1km+) — 중급 반복 라이딩' },
+      { lift: '뉴브라보 (4인승)', lvl: '중급', cls: 'lvl-mid', desc: 'B1·B2(중급·1km+) — 중급 반복 라이딩 (브라보 리프트는 뉴브라보로 통합)' },
       { lift: '챌린지 · 에코 · 곤돌라', lvl: '중~최상급', cls: 'lvl-exp', desc: 'S1(중급·2.6km 최장), C1~C5(상·최상), E1~E3(상·최상)' }
     ],
     elysian: [
@@ -2884,6 +3037,13 @@
       }).join('');
     });
 
+    // 하이원처럼 HTML에 미리 써 둔 카메라 카드의 별 상태도 맞춘다
+    document.querySelectorAll('.cam-grid-links [data-fav]').forEach(b => {
+      const on = favs.has(b.getAttribute('data-fav'));
+      b.classList.toggle('saved', on);
+      b.textContent = on ? '★' : '☆';
+    });
+
     // Update fav view
     const favList = Array.from(favs);
     const favGrid = document.getElementById('favGrid');
@@ -2915,7 +3075,7 @@
   const JISAN_URLS = [
     'jisan1', 'jisan2', 'jisan3', 'jisan4', 'jisan5'
   ].map(cam => `https://ant.livecity.co.kr:5443/jisancam/streams/${cam}.m3u8`);
-  const ELYSIAN_CHANNELS = ['01', '06', '02', '03', '04', '05'];
+  const ELYSIAN_CHANNELS = ['01', '06', '02', '03', '04', '05', '07', '08'];
   const ELYSIAN_REGISTRY = 'https://raw.githubusercontent.com/powder-nomad/open-ski-data/main/registry/kr/gangwon/elysian-gangchon/webcams.json';
   const ELYSIAN_FALLBACK = {
     '01': 'https://webcam01.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
@@ -2923,7 +3083,9 @@
     '03': 'https://webcam03.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
     '04': 'https://webcam04.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
     '05': 'https://webcam05.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
-    '06': 'https://webcam06.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'
+    '06': 'https://webcam06.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '07': 'https://webcam07.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
+    '08': 'https://webcam08.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'
   };
   /* 알펜시아: 유튜브 실시간은 임베드가 막혀(오류 153) 사이트에서는 썸네일+유튜브 이동 버튼으로 보여 준다 */
   const ALPENSIA_YT_ID = 'kE62d_yM-t8';
@@ -2931,7 +3093,8 @@
   const ALPENSIA_OFFICIAL = 'https://www.alpensia.com/guide/web-cam.do';
   const ALPENSIA_THUMB = `https://i.ytimg.com/vi/${ALPENSIA_YT_ID}/maxresdefault_live.jpg`;
   /* 하이원: http 1935 포트만 제공해 웹(https)에서 재생 불가 → 공식 팝업 채널로 연결 */
-  const HIGH1_CH = { 0: 3, 1: 5, 2: 7, 3: 4, 4: 14, 5: 18 };
+  /* 하이원 공식 웹캠 18대: 카메라 idx 0~17 → 공식 채널 ch 1~18 */
+  const HIGH1_CH = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14, 14: 15, 15: 16, 16: 17, 17: 18 };
   const CAM_ERROR_TEXT = '현재 송출 중이 아니거나 연결 지연 — 공식 웹캠 버튼 이용';
 
   let liveOn = true;
