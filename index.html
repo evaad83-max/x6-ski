@@ -3802,11 +3802,15 @@
   }
 
   /* ---------- 최상단 롤링 공지 티커 ----------
-     '마지막 접속 이후 새로 올라오거나 수정된 소식'만 보여준다.
-       · 각 소식의 data-ts(게시/수정 시각, KST ISO) > 마지막 접속 시각(localStorage x6_last_seen_news_ts) → 표시
+     '오늘(KST) 올라오거나 수정된 소식 + 마지막 접속 이후 못 본 소식'을 오늘 하루 종일 보여준다.
+       · 각 소식의 data-ts(게시/수정 시각, KST ISO)가 KST 오늘 날짜이거나,
+         localStorage x6_ticker_since_ts(오늘의 기준 시각) 이후면 표시
+       · 오늘의 기준 시각은 그날 첫 접속 때 마지막 접속 시각(기록 없으면 24시간 전)으로 고정되고,
+         같은 날 다시 열어도 그대로 쓴다 → 낮에 여러 번 열어도 오늘 소식은 밤 12시까지 그대로 남는다
+       · 접속할 때마다 x6_last_seen_news_ts를 지금 시각으로 갱신 → 날짜가 바뀌면 어제 본 소식은 빠지고
+         어젯밤 마지막 접속 이후 새 소식만 다시 잡힌다 (밤 12시가 지나면 오늘 소식도 내려감)
        · 첫 접속(기록 없음)이면 최근 24시간 이내 소식만 표시
-       · 새 소식 0건 → 티커 바 숨김 / 1건 → 롤링 없이 한 줄 고정 / 2건 이상 → 3.3초마다 아래→위 롤링
-     이번 화면에 띄운 목록은 그대로 두고, 페이지를 여는 즉시 '본 시각'을 갱신해 다음 접속부터는 새 소식만 뜬다.
+       · 표시 0건 → 티커 바 숨김 / 1건 → 롤링 없이 한 줄 고정 / 2건 이상 → 3.3초마다 아래→위 롤링
      티커를 누르면 그 리조트 소식 섹션으로 이동해 해당 항목을 잠깐 강조한다. */
   (function initNoticeTicker() {
     const root = document.getElementById('noticeTicker');
@@ -3819,8 +3823,26 @@
     const ORDER = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
     const INTERVAL = 3300;
     const MAX_ITEMS = 6;
-    const SEEN_KEY = 'x6_last_seen_news_ts';
-    const FIRST_VISIT_WINDOW = 24 * 3600000;   // 첫 접속: 최근 24시간
+    const SEEN_KEY = 'x6_last_seen_news_ts';   // 마지막 접속 시각 (다음 날 기준 계산용)
+    const DAY_KEY = 'x6_ticker_day';           // 오늘 하루용 기준일 (KST YYYY-MM-DD)
+    const SINCE_KEY = 'x6_ticker_since_ts';    // 오늘 하루용 기준 시각 (그날 첫 접속 때 고정, epoch ms)
+    const FIRST_VISIT_WINDOW = 24 * 3600000;   // 기록이 전혀 없을 때: 최근 24시간
+
+    // KST(UTC+9) 날짜 문자열 — 기기 시간대와 무관하게 한국 날짜로 판정한다
+    function kstDayStr(ms) {
+      const d = new Date(ms + 9 * 3600000);
+      const p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+    }
+
+    // 오늘 하루용 기준 시각
+    //  · 날짜가 바뀐 날의 첫 접속: 마지막 접속 시각(없으면 24시간 전)을 그날의 기준으로 고정
+    //  · 같은 날 다시 접속: 그날 처음 정한 기준 시각을 그대로 사용 (하루 종일 같은 목록 유지)
+    function tickerSince(nowMs, saved) {
+      if (saved.day === kstDayStr(nowMs) && saved.since > 0) return saved.since;
+      const base = saved.prevSeen > 0 ? saved.prevSeen : nowMs - FIRST_VISIT_WINDOW;
+      return base > nowMs ? nowMs - FIRST_VISIT_WINDOW : base;   // 기기 시계가 앞서 있어도 안전하게
+    }
 
     function hideTicker() {
       root.style.display = 'none';
@@ -3828,9 +3850,24 @@
     }
 
     const NOW = Date.now();
-    let prevSeen = 0;
-    try { prevSeen = parseInt(localStorage.getItem(SEEN_KEY) || '0', 10) || 0; } catch (e) { prevSeen = 0; }
-    const cutoff = prevSeen > 0 ? prevSeen : NOW - FIRST_VISIT_WINDOW;
+    const TODAY = kstDayStr(NOW);
+    const saved = { day: '', since: 0, prevSeen: 0 };
+    try {
+      saved.day = localStorage.getItem(DAY_KEY) || '';
+      saved.since = parseInt(localStorage.getItem(SINCE_KEY) || '0', 10) || 0;
+      saved.prevSeen = parseInt(localStorage.getItem(SEEN_KEY) || '0', 10) || 0;
+    } catch (e) { /* 저장소를 못 쓰면 첫 접속과 같게 처리 */ }
+    const sinceTs = tickerSince(NOW, saved);
+    // 그날 첫 접속이면 오늘의 기준 시각을 고정해 둔다 (같은 날 다시 열어도 같은 기준)
+    if (saved.day !== TODAY || saved.since !== sinceTs) {
+      try { localStorage.setItem(DAY_KEY, TODAY); localStorage.setItem(SINCE_KEY, String(sinceTs)); } catch (e) {}
+    }
+    function isToday(ts) { return kstDayStr(ts) === TODAY; }
+
+    // 페이지를 열어 둔 채 밤 12시(KST)가 지나면 오늘 소식은 그 자리에서 내린다
+    const dayWatch = setInterval(function () {
+      if (kstDayStr(Date.now()) !== TODAY) { stop(); hideTicker(); clearInterval(dayWatch); }
+    }, 30000);
 
     const picked = [];
     ORDER.forEach(function (rk, ri) {
@@ -3840,7 +3877,7 @@
       nodes.forEach(function (a, i) {
         const raw = (a.getAttribute('data-ts') || '').trim();
         const ts = raw ? Date.parse(raw) : NaN;
-        if (!(ts > cutoff)) return;                        // 마지막 접속 이후 새 소식만
+        if (!(isToday(ts) || ts > sinceTs)) return;         // 오늘 소식은 하루 종일, 그 전 소식은 마지막 접속 이후 것만
         const strongEl = a.querySelector('div strong');
         const divEl = a.querySelector('div');
         let title = strongEl ? strongEl.textContent.trim() : '';
@@ -3919,7 +3956,8 @@
       return el;
     });
 
-    // 이번 화면에 띄운 목록은 그대로 두고, 다음 접속부터는 새 소식만 뜨도록 지금 시각을 기록
+    // 본 시각을 기록해 둔다: 내일 첫 접속 때 '어젯밤 이후 새 소식'을 가려내는 기준이 된다.
+    // (오늘 소식은 위에서 고정한 x6_ticker_since_ts 기준으로 밤 12시까지 계속 뜬다)
     try { localStorage.setItem(SEEN_KEY, String(NOW)); } catch (e) {}
 
     let cur = 0;
