@@ -696,6 +696,125 @@
   }
   .rec-summary-text { min-width: 0; line-height: 1.45; }
   .rec-summary-go { flex-shrink: 0; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+  /* ---------- 최상단 롤링 공지 티커 (네이버 뉴스 속보식 1줄) ---------- */
+  .notice-ticker {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .nt-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 9px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .nt-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nt-item {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    transform: translateY(115%);
+    opacity: 0;
+    transition: transform 0.42s cubic-bezier(0.25, 0.72, 0.3, 1), opacity 0.3s ease;
+    will-change: transform, opacity;
+  }
+  .nt-item.is-show { transform: translateY(0); opacity: 1; }
+  .nt-item.is-out { transform: translateY(-115%); opacity: 0; }
+  .nt-cat {
+    flex: 0 0 auto;
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .nt-cat.warn { color: #ef4444; background: rgba(239, 68, 68, 0.14); }
+  .nt-cat.stop { color: #f59e0b; background: rgba(245, 158, 11, 0.16); }
+  .nt-cat.info { color: var(--blue); background: rgba(96, 165, 250, 0.16); }
+  .nt-resort {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .nt-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .nt-count {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-right: 8px;
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .nt-body:active { background: rgba(127, 127, 127, 0.08); }
+  @media (prefers-color-scheme: light) {
+    .nt-cat.warn { color: #dc2626; }
+    .nt-cat.stop { color: #b45309; }
+    .nt-cat.info { color: #1d4ed8; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nt-item { transition: none; }
+  }
+  html.force-mobile .notice-ticker { min-height: 36px; }
+  /* 티커에서 넘어간 소식 항목을 잠깐 강조 */
+  #newsSection { scroll-margin-top: 78px; }
+  a.news-item.nt-flash {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
   .rec-head {
     display: flex;
     justify-content: space-between;
@@ -1349,6 +1468,12 @@
 
 <div class="wrap">
   <div class="dash-view" id="dashView">
+    <!-- 최상단 롤링 공지 티커: 6개 스키장 뉴스 피드의 최신·핵심 공지를 자동으로 순환 -->
+    <div class="notice-ticker" id="noticeTicker" role="region" aria-label="스키장 주요 공지 롤링">
+      <span class="nt-badge">📢 공지</span>
+      <button class="nt-body" id="ntBody" type="button" aria-label="이 공지의 리조트 소식으로 이동"></button>
+      <button class="nt-count" id="ntCount" type="button" aria-label="다음 공지 보기">1/1</button>
+    </div>
     <div class="resort-tabs" id="resortTabs">
       <button class="rtab active" data-resort="yongpyong" type="button">모나 용평</button>
       <button class="rtab" data-resort="alpensia" type="button">알펜시아</button>
@@ -3680,6 +3805,183 @@
   } else {
     loadAllWeather().then(j => { lastWeatherData = (j && j.resorts) || {}; renderWeatherPanel(); }).catch(() => {});
   }
+
+  /* ---------- 최상단 롤링 공지 티커 ----------
+     news 피드(RESORT_NEWS)의 6개 스키장 공지 중 최신·중요 항목을 모아 3.3초마다 아래→위로 넘긴다.
+     티커를 누르면 그 리조트 소식 섹션으로 이동하고, 오른쪽 'n/6'을 누르면 다음 공지를 본다. */
+  (function initNoticeTicker() {
+    const root = document.getElementById('noticeTicker');
+    const body = document.getElementById('ntBody');
+    const countEl = document.getElementById('ntCount');
+    if (!root || !body || !countEl) return;
+
+    const SHORT = { yongpyong: '용평', alpensia: '알펜시아', high1: '하이원', wellihilli: '웰리힐리', elysian: '엘리시안', jisan: '지산' };
+    const ORDER = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
+    const INTERVAL = 3300;
+
+    function parseMD(text) {
+      const m = /(\d{1,2})\s*\/\s*(\d{1,2})/.exec(text || '');
+      return m ? { m: parseInt(m[1], 10), d: parseInt(m[2], 10) } : null;
+    }
+
+    function daysAgo(md) {
+      if (!md) return 99;
+      const now = new Date();
+      let t = new Date(now.getFullYear(), md.m - 1, md.d);
+      // 연말연시: 12월 말에 1월 날짜가 들어오면 작년으로 본다
+      if (t.getTime() - now.getTime() > 15 * 86400000) t = new Date(now.getFullYear() - 1, md.m - 1, md.d);
+      return Math.max(0, Math.round((now.getTime() - t.getTime()) / 86400000));
+    }
+
+    // 리조트마다 가장 점수 높은 공지 1건을 뽑고, 점수(최신·중요도) 순으로 상위 6건만 순환
+    const picked = [];
+    ORDER.forEach(function (rk, ri) {
+      const panel = document.querySelector('.news-panel[data-panel-news="' + rk + '"]');
+      if (!panel) return;
+      const nodes = Array.prototype.slice.call(panel.querySelectorAll('.news-item'));
+      let best = null;
+      nodes.forEach(function (a, i) {
+        const dateEl = a.querySelector('.news-date');
+        const dateLabel = dateEl ? dateEl.textContent.trim() : '';
+        const strongEl = a.querySelector('div strong');
+        const divEl = a.querySelector('div');
+        let title = strongEl ? strongEl.textContent.trim() : '';
+        if (!title && divEl) title = divEl.textContent.trim();
+        if (!title) return;
+        const full = divEl ? divEl.textContent.replace(/\s+/g, ' ').trim() : title;
+        const md = parseMD(dateLabel);
+        const ago = daysAgo(md);
+        let score = Math.max(0, 10 - i * 2);                 // 그 리조트의 첫 항목일수록 최신·핵심
+        if (/휴장|중단|미개장/.test(full)) score += 3;        // 운영 중단성 공지는 앞으로
+        if (/수정/.test(dateLabel)) score += 1;
+        score += ago <= 1 ? 2 : (ago <= 2 ? 1 : 0);          // 최근 날짜 가중
+        const cand = { rk: rk, ri: ri, title: title, full: full, dateLabel: dateLabel, md: md, ago: ago, score: score, el: a };
+        if (!best || cand.score > best.score) best = cand;
+      });
+      if (best) picked.push(best);
+    });
+
+    if (!picked.length) { root.style.display = 'none'; return; }
+    picked.sort(function (a, b) {
+      return (b.score - a.score) || (a.ago - b.ago) || (a.ri - b.ri);
+    });
+    const items = picked.slice(0, 6);
+
+    function catOf(c) {
+      if (/미개장/.test(c.title)) return { label: '미개장', cls: 'warn' };
+      if (/휴장/.test(c.title)) return { label: '휴장', cls: 'warn' };
+      if (/중단/.test(c.title)) return { label: '중단', cls: 'stop' };
+      return { label: '공지', cls: 'info' };
+    }
+
+    function lineOf(c) {
+      const fixed = /수정/.test(c.dateLabel);
+      let t = c.title;
+      let md = c.md;
+      // '12/7 비 · …' 처럼 제목이 날짜로 시작하면 날짜는 뒤로 옮긴다
+      const lead = /^(\d{1,2})\s*\/\s*(\d{1,2})\s*[·:.,\-]?\s*/.exec(t);
+      if (lead) {
+        const lm = parseInt(lead[1], 10);
+        const ld = parseInt(lead[2], 10);
+        if (lm >= 1 && lm <= 12 && ld >= 1 && ld <= 31) {
+          const rest = t.slice(lead[0].length).trim();
+          if (rest) { t = rest; if (!md) md = { m: lm, d: ld }; }
+        }
+      }
+      if (t.indexOf('(') >= 0) {
+        return fixed && t.indexOf('수정') < 0 ? t + ' · 수정' : t;
+      }
+      if (md) return t + ' (' + md.m + '/' + md.d + (fixed ? ' 수정' : '') + ')';
+      return t;
+    }
+
+    const els = items.map(function (c) {
+      const el = document.createElement('span');
+      el.className = 'nt-item';
+      const cat = catOf(c);
+      const catEl = document.createElement('span');
+      catEl.className = 'nt-cat ' + cat.cls;
+      catEl.textContent = cat.label;
+      const rEl = document.createElement('span');
+      rEl.className = 'nt-resort';
+      rEl.textContent = SHORT[c.rk] || c.rk;
+      const tEl = document.createElement('span');
+      tEl.className = 'nt-text';
+      tEl.textContent = lineOf(c);
+      el.appendChild(catEl);
+      el.appendChild(rEl);
+      el.appendChild(tEl);
+      body.appendChild(el);
+      return el;
+    });
+
+    let cur = 0;
+    let timer = null;
+
+    function setCount() {
+      countEl.textContent = (cur + 1) + '/' + els.length;
+    }
+
+    function show(next) {
+      if (els.length < 2) return;
+      const n = ((next % els.length) + els.length) % els.length;
+      if (n === cur) return;
+      const prev = els[cur];
+      const nx = els[n];
+      // 한 바퀴 돌아 위로 사라진 항목은 애니메이션 없이 아래로 되돌려 놓는다
+      if (nx.classList.contains('is-out')) {
+        nx.style.transition = 'none';
+        nx.classList.remove('is-out');
+        nx.classList.remove('is-show');
+        void nx.offsetHeight;
+        nx.style.transition = '';
+      }
+      prev.classList.remove('is-show');
+      prev.classList.add('is-out');
+      nx.classList.add('is-show');
+      cur = n;
+      setCount();
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function start() {
+      stop();
+      if (els.length < 2 || document.hidden) return;
+      timer = setInterval(function () { show(cur + 1); }, INTERVAL);
+    }
+
+    function jumpTo(c) {
+      if (!c) return;
+      if (typeof showView === 'function') { try { showView('dash'); } catch (e) {} }
+      if (typeof selectResort === 'function') { try { selectResort(c.rk); } catch (e) {} }
+      const flashed = document.querySelectorAll('.news-item.nt-flash');
+      Array.prototype.forEach.call(flashed, function (n) { n.classList.remove('nt-flash'); });
+      if (c.el) {
+        c.el.classList.add('nt-flash');
+        setTimeout(function () { if (c.el) c.el.classList.remove('nt-flash'); }, 2400);
+      }
+      const sec = document.getElementById('newsSection');
+      if (!sec) return;
+      try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) { sec.scrollIntoView(); }
+    }
+
+    body.addEventListener('click', function () { jumpTo(items[cur]); });
+    countEl.addEventListener('click', function () { show(cur + 1); start(); });
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    setCount();
+    els[0].classList.add('is-show');
+    start();
+  })();
 </script>
 <script>
   // PWA: 홈 화면 설치 + 오프라인 껍데기. 파일로 열었을 때는 등록하지 않는다.
