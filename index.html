@@ -713,14 +713,22 @@
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 0 9px;
+    justify-content: center;
+    min-width: 68px;
+    padding: 0 8px;
     background: var(--accent);
     color: #fff;
     font-size: 11.5px;
     font-weight: 800;
     letter-spacing: 0.01em;
     white-space: nowrap;
+    transition: background 0.25s ease;
+  }
+  .nt-badge.warn { background: #e11d48; }
+  .nt-badge.stop { background: #f59e0b; }
+  @media (prefers-color-scheme: light) {
+    .nt-badge.warn { background: #dc2626; }
+    .nt-badge.stop { background: #b45309; }
   }
   .nt-body {
     position: relative;
@@ -758,17 +766,6 @@
   }
   .nt-item.is-show { transform: translateY(0); opacity: 1; }
   .nt-item.is-out { transform: translateY(-115%); opacity: 0; }
-  .nt-cat {
-    flex: 0 0 auto;
-    padding: 2px 5px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.35;
-  }
-  .nt-cat.warn { color: #ef4444; background: rgba(239, 68, 68, 0.14); }
-  .nt-cat.stop { color: #f59e0b; background: rgba(245, 158, 11, 0.16); }
-  .nt-cat.info { color: var(--blue); background: rgba(96, 165, 250, 0.16); }
   .nt-resort {
     flex: 0 0 auto;
     color: var(--accent);
@@ -799,11 +796,6 @@
     cursor: pointer;
   }
   .nt-body:active { background: rgba(127, 127, 127, 0.08); }
-  @media (prefers-color-scheme: light) {
-    .nt-cat.warn { color: #dc2626; }
-    .nt-cat.stop { color: #b45309; }
-    .nt-cat.info { color: #1d4ed8; }
-  }
   @media (prefers-reduced-motion: reduce) {
     .nt-item { transition: none; }
   }
@@ -1462,7 +1454,7 @@
   </div>
   <div class="sync-bar">
     <span>● 캠·날씨 실시간 (<span id="syncTime">--:--</span> 확인)</span>
-    <span>오픈 슬로프 <strong>12/9(수) 04:21</strong> · <span id="recBasisShort">주말 추천 12/11~13 기준</span></span>
+    <span>오픈 슬로프 <strong>12/9(수) 09:21</strong> · <span id="recBasisShort">주말 추천 12/11~13 기준</span></span>
   </div>
 </header>
 
@@ -1682,7 +1674,7 @@
     <section class="panel" id="newsSection" style="margin-top:12px;">
       <div class="sec-head">
         <h2 class="sec-title">📰 최근 공식 소식 · SNS</h2>
-        <span class="sec-sub">12/9 기준 · 누르면 채널 이동</span>
+        <span class="sec-sub">12/9(수) 09:21 기준 · 누르면 채널 이동</span>
       </div>
       <!-- 최근 공식 소식: 각 항목은 실제 공식 페이지로 링크된다. 소식을 갱신할 때 href도 함께 갱신할 것.
            용평 슬로프 현황 /kor/skiNboard/slope/openStatusBoard.do · 공지 /kor/guide/notice/read.do?noticeId=
@@ -1741,9 +1733,9 @@
         <div class="news-panel" data-panel-news="wellihilli">
           <div class="news-body">
             <div class="news-feed">
-              <a class="news-item" data-ts="2026-12-08T15:40:00+09:00" href="https://www.wellihillipark.com/home/customer/notice/detail?seq=932" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/8 공지 수정</span><div><strong>스노우파크 운영일정 안내 (12/8 15:40 수정)</strong> · 12/7~ D1(델타)만 주간 09:00~16:30 · 3면 오픈 전까지 리프트 특가 · 관광곤돌라 12/12·13 주간, 12/18~ 주간·야간(09:00~21:00), 12/7~11·12/14~17 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" data-ts="2026-12-09T09:12:00+09:00" href="https://www.wellihillipark.com/home/customer/notice/detail?seq=933" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/9 공지</span><div><strong>스키하우스 운영시간 안내</strong> · 매표·시즌권 교부처 주간 08:30~16:00, 렌탈 08:30~17:00</div><span class="news-go" aria-hidden="true">↗</span></a>
               <a class="news-item" data-ts="2026-12-09T04:21:00+09:00" href="https://www.wellihillipark.com/home/customer/webcam" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/9</span><div>D1(초급)만 주간 운영 · B2·D+는 슬로프 현황에서 미운영, 야간·눈썰매장 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
-              <a class="news-item" data-ts="2026-11-26T00:00:00+09:00" href="https://www.wellihillipark.com/customer/notice" target="_blank" rel="noopener noreferrer"><span class="news-date">11/26 공지</span><div><strong>26/27 스노우파크 오픈</strong> · 12/4 개장(B2·D1 → 12/5 D+ 추가), 야간 운영은 12/4~5만</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" data-ts="2026-12-08T15:40:00+09:00" href="https://www.wellihillipark.com/home/customer/notice/detail?seq=932" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/8 공지 수정</span><div><strong>스노우파크 운영일정 안내 (12/8 15:40 수정)</strong> · 12/7~ D1(델타)만 주간 09:00~16:30 · 3면 오픈 전까지 리프트 특가 · 관광곤돌라 12/12·13 주간, 12/18~ 주간·야간(09:00~21:00), 12/7~11·12/14~17 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
             <div class="sns-row">
               <a class="sns-chip" href="https://www.instagram.com/wellihillipark/" target="_blank" rel="noopener"><span>📸</span><span>인스타그램</span><small>@wellihillipark</small></a>
@@ -3823,6 +3815,7 @@
     if (!root || !body || !countEl) return;
 
     const SHORT = { yongpyong: '용평', alpensia: '알펜시아', high1: '하이원', wellihilli: '웰리힐리', elysian: '엘리시안', jisan: '지산' };
+    const badgeEl = root.querySelector('.nt-badge');
     const ORDER = ['yongpyong', 'alpensia', 'high1', 'wellihilli', 'elysian', 'jisan'];
     const INTERVAL = 3300;
     const MAX_ITEMS = 6;
@@ -3851,8 +3844,8 @@
         const strongEl = a.querySelector('div strong');
         const divEl = a.querySelector('div');
         let title = strongEl ? strongEl.textContent.trim() : '';
-        if (!title && divEl) title = divEl.textContent.trim();
-        if (!title) return;
+        if (!title && divEl) title = (divEl.textContent.split('·')[0] || '').trim();
+        if (!title) return;    // 굵은 제목이 없으면 설명의 첫 구절을 제목으로
         const dateEl = a.querySelector('.news-date');
         const dateLabel = dateEl ? dateEl.textContent.trim() : '';
         const full = divEl ? divEl.textContent.replace(/\s+/g, ' ').trim() : title;
@@ -3883,6 +3876,13 @@
       return { label: '공지', cls: 'info' };
     }
 
+    function setBadge(c) {
+      if (!badgeEl) return;
+      const cat = catOf(c);
+      badgeEl.textContent = '📢 ' + (cat.label === '공지' ? '공지' : cat.label);
+      badgeEl.className = 'nt-badge ' + cat.cls;
+    }
+
     function lineOf(c) {
       const fixed = /수정/.test(c.dateLabel);
       let t = c.title;
@@ -3907,17 +3907,12 @@
     const els = items.map(function (c) {
       const el = document.createElement('span');
       el.className = 'nt-item';
-      const cat = catOf(c);
-      const catEl = document.createElement('span');
-      catEl.className = 'nt-cat ' + cat.cls;
-      catEl.textContent = cat.label;
       const rEl = document.createElement('span');
       rEl.className = 'nt-resort';
       rEl.textContent = SHORT[c.rk] || c.rk;
       const tEl = document.createElement('span');
       tEl.className = 'nt-text';
       tEl.textContent = lineOf(c);
-      el.appendChild(catEl);
       el.appendChild(rEl);
       el.appendChild(tEl);
       body.appendChild(el);
@@ -3932,6 +3927,7 @@
 
     function setCount() {
       countEl.textContent = (cur + 1) + '/' + els.length;
+      setBadge(items[cur]);
     }
 
     function show(next) {
@@ -3994,6 +3990,7 @@
     if (els.length < 2) {
       countEl.style.display = 'none';
       els[0].classList.add('is-show');
+      setBadge(items[0]);
       return;
     }
 
