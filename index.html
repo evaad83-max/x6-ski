@@ -3205,6 +3205,9 @@
   }
 
   async function playLiveCam(rk) {
+    /* 하이원은 https 에서 재생되는 스트림이 없어 패널의 공식 채널 카드 18대가 그 역할을 한다.
+       스테이지에 안내 카드를 겹쳐 띄우지 않는다. */
+    if (rk === 'high1') return;
     if (rk === 'alpensia') {
       showCamFallback('alpensia', 0, '');
       return;
