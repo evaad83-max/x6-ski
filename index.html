@@ -437,6 +437,7 @@
   a.cam-select { text-decoration: none; color: inherit; display: block; }
   .cam-no { color: var(--muted); font-weight: 600; }
   .cam-warn { color: #fbbf24; font-weight: 800; font-size: 11px; }
+  .cam-warn.fail { color: #f87171; }
   .cam-item-check { opacity: .72; }
   .cam-list-head small { font-weight: 600; font-size: 11.5px; color: #fbbf24; }
   .cam-select {
@@ -1571,7 +1572,7 @@
             <a class="link-btn" href="https://www.high1.co.kr/common/fullmap.html">🗺️ 슬로프·리조트 맵</a>
             <a class="link-btn" href="https://www.high1.com/ski/slopeView.do?key=748&mode=p">슬로프 현황</a>
           </div>
-          <div class="cam-list-head"><span>카메라 18대 · 누르면 공식 채널이 열려요</span><small>6·9번 점검 중</small></div>
+          <div class="cam-list-head"><span>카메라 18대 · 누르면 공식 채널이 열려요</span><small>9·15번 점검 중</small></div>
           <div class="cam-grid cam-grid-links">
             <div class="cam-item">
               <a class="cam-select" href="https://www.high1.com/webcam/pop_webcam.do?ch=1" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 01 · 제우스2번 슬로프 입구">
@@ -1608,9 +1609,9 @@
               </a>
               <button class="star-btn" type="button" data-fav="high1:4" aria-label="즐겨찾기">☆</button>
             </div>
-            <div class="cam-item cam-item-check">
+            <div class="cam-item">
               <a class="cam-select" href="https://www.high1.com/webcam/pop_webcam.do?ch=6" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 06 · 아테나2번 슬로프">
-                <small><em class="lvl-badge lvl-mid">중급</em> <span class="cam-no">CAM 06</span> <span class="cam-warn">점검</span></small>
+                <small><em class="lvl-badge lvl-mid">중급</em> <span class="cam-no">CAM 06</span></small>
                 <span class="cname">아테나2 슬로프</span>
               </a>
               <button class="star-btn" type="button" data-fav="high1:5" aria-label="즐겨찾기">☆</button>
@@ -1671,9 +1672,9 @@
               </a>
               <button class="star-btn" type="button" data-fav="high1:13" aria-label="즐겨찾기">☆</button>
             </div>
-            <div class="cam-item">
-              <a class="cam-select" href="https://www.high1.com/webcam/pop_webcam.do?ch=15" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 15 · 아폴로4번 중단부">
-                <small><em class="lvl-badge lvl-high">상급</em> <span class="cam-no">CAM 15</span></small>
+            <div class="cam-item cam-item-check">
+              <a class="cam-select" href="https://www.high1.com/webcam/pop_webcam.do?ch=15" target="_blank" rel="noopener noreferrer" title="하이원 공식 웹캠 15 · 아폴로4번 중단부 · 스트림 재생 불가">
+                <small><em class="lvl-badge lvl-high">상급</em> <span class="cam-no">CAM 15</span> <span class="cam-warn">점검</span> <span class="cam-warn fail">재생 불가</span></small>
                 <span class="cname">아폴로4 중단</span>
               </a>
               <button class="star-btn" type="button" data-fav="high1:14" aria-label="즐겨찾기">☆</button>
