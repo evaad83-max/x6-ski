@@ -785,6 +785,15 @@
     white-space: nowrap;
     font-weight: 600;
   }
+  /* 이번 접속 전에는 없던(직전 접속 이후 새로 뜬) 소식 표시 */
+  .nt-new-dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+  }
   .nt-count {
     flex: 0 0 auto;
     align-self: center;
@@ -1847,7 +1856,8 @@
         <div class="news-panel" data-panel-news="high1">
           <div class="news-body">
             <div class="news-feed">
-              <a class="news-item" data-ts="2026-12-11T04:47:00+09:00" href="https://www.high1.com/ski/slopeView.do?key=748&mode=p" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/11</span><div><strong>주간 2면만 운영</strong> · 제우스Ⅲ-1·아테나Ⅲ 09:00~16:00, 아폴로Ⅵ은 12/18까지 중단 · 야간 전면 휴장</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" data-ts="2026-12-11T08:10:00+09:00" href="https://www.instagram.com/p/DgwqL4VEt5R/" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/9 인스타</span><div><strong>야간 스키장 12/12(토) OPEN</strong> · 18:00~22:00, 12/12 야간은 제우스Ⅲ-1·아테나Ⅲ · 아폴로Ⅵ은 12/15 재오픈 목표</div><span class="news-go" aria-hidden="true">↗</span></a>
+              <a class="news-item" data-ts="2026-12-11T04:47:00+09:00" href="https://www.high1.com/ski/slopeView.do?key=748&mode=p" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/11</span><div><strong>주간 2면만 운영</strong> · 제우스Ⅲ-1·아테나Ⅲ 09:00~16:00, 아폴로Ⅵ은 12/18까지 중단 · 야간은 12/12(토)부터</div><span class="news-go" aria-hidden="true">↗</span></a>
               <a class="news-item" data-ts="2026-12-07T00:00:00+09:00" href="https://www.high1.com/www/selectBbsNttView.do?key=611&bbsNo=85&nttNo=163445" target="_blank" rel="noopener noreferrer"><span class="news-date warn">12/7 공지</span><div><strong>슬로프 운영 변경 — 아폴로Ⅵ 12/8~12/18 중단</strong> · 12/19 재개, 2면 운영 기간엔 리프트·렌탈 50% 특별할인</div><span class="news-go" aria-hidden="true">↗</span></a>
               <a class="news-item" data-ts="2026-11-26T00:00:00+09:00" href="https://www.high1.com/www/selectBbsNttView.do?key=611&bbsNo=85&nttNo=163273" target="_blank" rel="noopener noreferrer"><span class="news-date">11/26 공지</span><div><strong>26/27 슬로프 오픈 안내</strong> · 12월 2주차 제우스3(초급)·아테나2(중급) 예정, 야간 시작일 미정</div><span class="news-go" aria-hidden="true">↗</span></a>
             </div>
@@ -4041,6 +4051,9 @@
       saved.prevSeen = parseInt(localStorage.getItem(SEEN_KEY) || '0', 10) || 0;
     } catch (e) { /* 저장소를 못 쓰면 첫 접속과 같게 처리 */ }
     const sinceTs = tickerSince(NOW, saved);
+    // '이번 접속 전에는 없던 소식'의 기준 — 직전 접속 시각(첫 접속이면 24시간 전).
+    // 표시 목록(오늘 하루 유지)은 sinceTs 가 정하고, 점 표시만 이 기준으로 판단한다.
+    const newRefTs = saved.prevSeen > 0 ? saved.prevSeen : NOW - FIRST_VISIT_WINDOW;
     // 그날 첫 접속이면 오늘의 기준 시각을 고정해 둔다 (같은 날 다시 열어도 같은 기준)
     if (saved.day !== TODAY || saved.since !== sinceTs) {
       try { localStorage.setItem(DAY_KEY, TODAY); localStorage.setItem(SINCE_KEY, String(sinceTs)); } catch (e) {}
@@ -4072,7 +4085,8 @@
         let score = 10 - i;
         if (/휴장|중단|미개장/.test(full)) score += 3;      // 운영 중단성 공지는 위로
         if (/수정/.test(dateLabel)) score += 1;
-        picked.push({ rk: rk, ri: ri, i: i, title: title, full: full, dateLabel: dateLabel, ts: ts, score: score, el: a });
+        picked.push({ rk: rk, ri: ri, i: i, title: title, full: full, dateLabel: dateLabel, ts: ts, score: score, el: a,
+                      isNew: ts > newRefTs });
       });
     });
 
@@ -4127,6 +4141,13 @@
     const els = items.map(function (c) {
       const el = document.createElement('span');
       el.className = 'nt-item';
+      if (c.isNew) {                        // 직전 접속 이후 새로 뜬 소식 → 앞에 작은 점
+        el.dataset.isNew = '1';
+        const dEl = document.createElement('span');
+        dEl.className = 'nt-new-dot';
+        dEl.setAttribute('aria-label', '새 소식');
+        el.appendChild(dEl);
+      }
       const rEl = document.createElement('span');
       rEl.className = 'nt-resort';
       rEl.textContent = SHORT[c.rk] || c.rk;
