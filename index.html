@@ -1408,6 +1408,15 @@
     margin: 4px auto 7px;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
   }
+  /* 접은 폰 폭에서는 헤더 두 줄이 한 줄에 다 들어가지 않아 '(07:54 확/인)'·'기준'이 어색하게
+     끊기고 고정 영역만 두꺼워진다. 실시간 확인 시각은 본문 날씨 카드에서도 보이므로 이 줄만
+     접고, 오픈 슬로프·주말 추천 기준 시각은 그대로 남긴다. (640px 이상은 한 줄에 들어간다) */
+  @media (max-width: 640px) {
+    .sync-bar > span:first-child { display: none; }
+    .sync-bar { justify-content: flex-start; }
+  }
+  html.force-mobile.fm-narrow .sync-bar > span:first-child { display: none; }
+  html.force-mobile.fm-narrow .sync-bar { justify-content: flex-start; }
 
   /* ---------- 변환 APK(WebView) PC 폭 강제 렌더 → 폰 레이아웃 복원 ----------
      viewport 메타가 무시돼 980px 로 그려지는 환경에서는 미디어쿼리가 980px 기준으로
