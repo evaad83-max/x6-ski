@@ -822,7 +822,6 @@
   /* 상단 고정 헤더(브랜드·탭·기준 시각 + 공지 바)에 가리지 않도록 그 높이만큼 내려서 맞춘다 */
   #newsSection { scroll-margin-top: 128px; }
   @media (max-width: 560px) { #newsSection { scroll-margin-top: 166px; } }
-  html.force-mobile #newsSection { scroll-margin-top: 166px; }
   a.news-item.nt-flash {
     border-color: var(--accent);
     background: var(--accent-soft);
@@ -1415,6 +1414,7 @@
     .sync-bar > span:first-child { display: none; }
     .sync-bar { justify-content: flex-start; }
   }
+  html.force-mobile #newsSection { scroll-margin-top: 166px; }
   html.force-mobile.fm-narrow .sync-bar > span:first-child { display: none; }
   html.force-mobile.fm-narrow .sync-bar { justify-content: flex-start; }
 
