@@ -1041,6 +1041,7 @@
   .h-cell .ic { font-size: 19px; margin: 4px 0; }
   .h-cell .tp { font-size: 15.5px; font-weight: 800; }
   .h-cell .rn { font-size: 12px; color: var(--blue); font-weight: 700; }
+  .h-cell .hm { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 
   .days-list {
     display: flex;
@@ -1575,7 +1576,7 @@
           </div>
           <div class="slope-bar"><strong>오픈 (12/18):</strong> <strong>알파(초급) 1면만 주간 09:00~17:00</strong> · 브라보·찰리·델타·에코·폭스트롯·야간은 휴장 · 눈썰매장은 주간 정상 운영 중(10:00~17:30) · 운영현황 값은 12/10 갱신분 그대로(알파 주간 12/12~2027/3/7) — 12/18 05:49 조회에서도 변동 없음</div>
           <div class="action-links">
-            <a class="link-btn primary" href="https://www.youtube.com/watch?v=kE62d_yM-t8">▶️ 유튜브 라이브</a>
+            <a class="link-btn primary" href="https://www.youtube.com/watch?v=mNElgJ0XYTU">▶️ 유튜브 라이브</a>
             <a class="link-btn" href="https://www.alpensia.com/ski/slope-map.do">🗺️ 슬로프 맵</a>
             <a class="link-btn" href="https://www.alpensia.com/guide/web-cam.do">📹 공식 웹캠</a>
             <a class="link-btn" href="https://m.alpensia.com/ski/slope-now.do?lang=ko">슬로프 현황</a>
@@ -2194,7 +2195,7 @@
       latitude: String(c[0]),
       longitude: String(c[1]),
       current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,precipitation,rain,snowfall',
-      hourly: 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m',
+      hourly: 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m,relative_humidity_2m',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
       timezone: 'Asia/Seoul',
       past_days: '6',   // 이번 주 월요일이 과거라도 월~일 7일이 다 들어오게
@@ -2278,6 +2279,7 @@
     if (i === null || i === undefined || i < 0) return null;
     const H = om.hourly || {};
     const pick = (k) => (Array.isArray(H[k]) ? H[k][i] : null);
+    const hum = pick('relative_humidity_2m');
     return {
       time: (H.time[i] || '').slice(11, 16),
       condition: wmoCond(pick('weather_code')),
@@ -2287,7 +2289,7 @@
       precip_mm: r1(pick('precipitation')),
       snow_cm: r1(pick('snowfall')),
       wind_kmh: r1(pick('wind_speed_10m')),
-      humidity: null
+      humidity: (hum === null || hum === undefined) ? null : Math.round(Number(hum))
     };
   }
 
@@ -2342,7 +2344,7 @@
     const hours = [];
     for (let i = start; i < Math.min(times.length, start + 12); i++) {
       const h = omHourObject(om, i);
-      if (h) hours.push({ time: h.time, condition: h.condition, temp_c: h.temp_c, precip: h.precip, wind_kmh: h.wind_kmh });
+      if (h) hours.push({ time: h.time, condition: h.condition, temp_c: h.temp_c, precip: h.precip, wind_kmh: h.wind_kmh, humidity: h.humidity });
     }
     return {
       name: RESORT_NAMES[rk],
@@ -3139,7 +3141,7 @@
     '06': 'https://webcam06.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'
   };
   /* 알펜시아: 유튜브 실시간은 임베드가 막혀(오류 153) 사이트에서는 썸네일+유튜브 이동 버튼으로 보여 준다 */
-  const ALPENSIA_YT_ID = 'kE62d_yM-t8';
+  const ALPENSIA_YT_ID = 'mNElgJ0XYTU';
   const ALPENSIA_WATCH = `https://www.youtube.com/watch?v=${ALPENSIA_YT_ID}`;
   const ALPENSIA_OFFICIAL = 'https://www.alpensia.com/guide/web-cam.do';
   const ALPENSIA_THUMB = `https://i.ytimg.com/vi/${ALPENSIA_YT_ID}/maxresdefault_live.jpg`;
@@ -3546,18 +3548,16 @@
     return n === 0 ? '0mm' : `${n.toFixed(1)}mm`;
   }
 
-  function renderHourlyStripOnly() {
-    const wrap = document.getElementById('hourlyStripWrap');
-    if (!wrap) return;
-    const info = lastWeatherData[activeResort] || {};
-    const days = info.days || [];
-    const items = buildHourlyItems(activeResort, days);
+  /* 3시간별 칸 하나 — 강수확률(💧 n%)과 헷갈리지 않도록 습도는 '습도 n%' 글자로 따로 적는다.
+     습도 값이 없으면 그 줄만 빠지고 칸 높이는 그대로다. */
+  function hourlyCellHtml(h) {
+    const mmHi = h.precip_mm && Number(h.precip_mm) > 0;
     const nowSlot = getNowSeoulSlot();
-    wrap.innerHTML = items.length ? items.map(h => {
-      const mmHi = h.precip_mm && Number(h.precip_mm) > 0;
-      const isNow = h.date === nowSlot.date && h.time === nowSlot.time;
-      const nowStyle = isNow ? 'border:2px solid #ef4444;background:rgba(239,68,68,0.08);' : '';
-      return `
+    const isNow = h.date === nowSlot.date && h.time === nowSlot.time;
+    const nowStyle = isNow ? 'border:2px solid #ef4444;background:rgba(239,68,68,0.08);' : '';
+    const humNum = (h.humidity === null || h.humidity === undefined || h.humidity === '') ? null : Number(h.humidity);
+    const humHtml = (humNum === null || Number.isNaN(humNum)) ? '' : `<div class="hm">습도 ${Math.round(humNum)}%</div>`;
+    return `
       <div class="h-cell" style="${nowStyle}">
         <div class="d-tag">${h.dayLabel}</div>
         <div class="t">${h.time}</div>
@@ -3566,9 +3566,18 @@
         <div class="rn">💧${h.precip ?? 0}%</div>
         <div style="font-size:12px;color:${mmHi ? 'var(--blue)' : 'var(--muted)'};font-weight:${mmHi ? '700' : '500'};">${fmtMm(h.precip_mm)}</div>
         <div style="font-size:12px;color:var(--muted);">💨${fmtWindMs(h.wind_kmh)}</div>
+        ${humHtml}
       </div>
     `;
-    }).join('') : '<div style="font-size:13px;color:var(--muted);padding:6px;">시간별 예보를 불러오는 중...</div>';
+  }
+
+  function renderHourlyStripOnly() {
+    const wrap = document.getElementById('hourlyStripWrap');
+    if (!wrap) return;
+    const info = lastWeatherData[activeResort] || {};
+    const days = info.days || [];
+    const items = buildHourlyItems(activeResort, days);
+    wrap.innerHTML = items.length ? items.map(hourlyCellHtml).join('') : '<div style="font-size:13px;color:var(--muted);padding:6px;">시간별 예보를 불러오는 중...</div>';
   }
 
   /* 현재 강수·적설 한 줄 — 0이면 아무것도 그리지 않는다 */
@@ -3627,23 +3636,7 @@
         </div>
       </div>
       <div class="hourly-strip" id="hourlyStripWrap">
-        ${items.map(h => {
-          const mmHi = h.precip_mm && Number(h.precip_mm) > 0;
-          const nowSlot = getNowSeoulSlot();
-          const isNow = h.date === nowSlot.date && h.time === nowSlot.time;
-          const nowStyle = isNow ? 'border:2px solid #ef4444;background:rgba(239,68,68,0.08);' : '';
-          return `
-          <div class="h-cell" style="${nowStyle}">
-            <div class="d-tag">${h.dayLabel}</div>
-            <div class="t">${h.time}</div>
-            <div class="ic">${weatherEmoji(h.condition)}</div>
-            <div class="tp">${h.temp_c ?? '-'}°</div>
-            <div class="rn">💧${h.precip ?? 0}%</div>
-            <div style="font-size:12px;color:${mmHi ? 'var(--blue)' : 'var(--muted)'};font-weight:${mmHi ? '700' : '500'};">${fmtMm(h.precip_mm)}</div>
-            <div style="font-size:12px;color:var(--muted);">💨${fmtWindMs(h.wind_kmh)}</div>
-          </div>
-        `;
-        }).join('')}
+        ${items.map(hourlyCellHtml).join('')}
       </div>
     `;
 
