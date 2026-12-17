@@ -3017,11 +3017,19 @@
     '05': 'https://webcam05.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g',
     '06': 'https://webcam06.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'
   };
-  /* 알펜시아: 유튜브 실시간은 임베드가 막혀(오류 153) 사이트에서는 썸네일+유튜브 이동 버튼으로 보여 준다 */
+  /* 알펜시아: 유튜브 공식 라이브(mNElgJ0XYTU)를 페이지 안 iframe 으로 바로 재생한다.
+     유튜브 임베드 오류 153 은 HTTP Referer 가 빠질 때 나므로 referrerpolicy 와 origin 파라미터를 함께 넣는다.
+     실제로 재생되지 않으면(onError) 썸네일 + 유튜브 이동 버튼 화면으로 대신 보여 준다. */
   const ALPENSIA_YT_ID = 'mNElgJ0XYTU';
   const ALPENSIA_WATCH = `https://www.youtube.com/watch?v=${ALPENSIA_YT_ID}`;
   const ALPENSIA_OFFICIAL = 'https://www.alpensia.com/guide/web-cam.do';
   const ALPENSIA_THUMB = `https://i.ytimg.com/vi/${ALPENSIA_YT_ID}/maxresdefault_live.jpg`;
+  const ALPENSIA_FRAME_ID = 'alpensia-yt-frame';
+  function alpensiaEmbedUrl() {
+    const origin = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol))
+      ? location.origin : 'https://x6-ski.github.io';
+    return `https://www.youtube.com/embed/${ALPENSIA_YT_ID}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
+  }
   /* 하이원: 스트림은 http://59.30.12.195:1935 (http·비표준 포트)로만 열려 https 페이지에서 바로 붙지 않는다.
      Cloudflare Workers 중계(HTTPS·CORS)를 거쳐 hls.js 로 재생한다. RESORT_CAMS.high1 idx 0~17 = ch1~ch18 */
   const HIGH1_PROXY = 'https://x6-hls-proxy.evaad83-624.workers.dev/?u=';
@@ -3095,6 +3103,9 @@
         p.el.removeAttribute('src');
         p.el.load();
       } catch (_) {}
+    } else if (p.el) {
+      /* 알펜시아 유튜브 iframe 처럼 영상 요소가 아닌 플레이어 상자 비우기 */
+      try { p.el.innerHTML = ''; } catch (_) {}
     }
   }
 
@@ -3121,6 +3132,8 @@
     if (el) el.remove();
     const box = document.getElementById(`video-${rk}`);
     if (box) box.style.display = '';
+    const liveBox = document.getElementById(`live-${rk}`);
+    if (liveBox) liveBox.style.display = '';
   }
 
   function showCamFallback(rk, idx, reason) {
@@ -3134,7 +3147,7 @@
     clearFallback(rk);
     if (box) box.style.display = 'none';
     const desc = isAlpensia
-      ? '알펜시아 웹캠은 유튜브 「알펜시아 실시간」으로만 송출돼요. 유튜브 임베드 제한(오류 153) 때문에 사이트 안에서는 재생되지 않아요.'
+      ? `알펜시아 웹캠 영상을 화면에서 바로 재생하지 못했어요${reason ? ' (' + reason + ')' : ''}. 아래 버튼으로 유튜브에서 바로 볼 수 있어요.`
       : `이 스키장 웹캠은 공식 페이지에서만 재생돼요${reason ? ' (' + reason + ')' : ''}. 새 창에서 열립니다.`;
     const el = document.createElement('div');
     el.className = 'stage-fallback' + (isAlpensia ? ' sf-photo' : '');
@@ -3192,9 +3205,55 @@
     });
   }
 
+  /* 알펜시아: 유튜브 공식 라이브를 iframe 으로 화면에 바로 띄운다.
+     재생 중 오류(onError)가 오면 썸네일 + 유튜브 이동 버튼 화면(showCamFallback)으로 대신 보여 준다. */
+  function sendAlpensiaCommand(func) {
+    const p = livePlayers.alpensia;
+    if (!p || !p.iframe || !p.iframe.contentWindow) return;
+    try {
+      p.iframe.contentWindow.postMessage(JSON.stringify({
+        event: 'command', func: func, args: [], id: p.iframe.id, channel: 'widget'
+      }), 'https://www.youtube.com');
+    } catch (_) {}
+  }
+
+  function playAlpensiaEmbed(force) {
+    const box = document.getElementById('live-alpensia');
+    if (!box) {
+      showCamFallback('alpensia', 0, '');
+      return;
+    }
+    clearFallback('alpensia');
+    clearRetry('alpensia');
+    const cur = livePlayers.alpensia;
+    if (!force && cur && cur.iframe) {
+      sendAlpensiaCommand('playVideo');
+      return;
+    }
+    stopLive('alpensia');
+    box.style.display = '';
+    const url = alpensiaEmbedUrl();
+    box.innerHTML = `<iframe id="${ALPENSIA_FRAME_ID}" src="${url}" title="알펜시아 유튜브 실시간 라이브" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    const frame = box.querySelector ? box.querySelector('iframe') : null;
+    const player = { el: box, iframe: frame, url: url, hls: null, retries: 0, retryTimer: null };
+    livePlayers.alpensia = player;
+    setStatus('alpensia', '실시간 영상 연결 중...');
+    if (frame) {
+      frame.addEventListener('load', () => {
+        if (livePlayers.alpensia !== player) return;
+        setStatus('alpensia', null);
+        try {
+          frame.contentWindow.postMessage(JSON.stringify({
+            event: 'listening', id: frame.id, channel: 'widget'
+          }), 'https://www.youtube.com');
+        } catch (_) {}
+      });
+    }
+  }
+
   async function playLiveCam(rk, force) {
     if (rk === 'alpensia') {
-      showCamFallback('alpensia', 0, '');
+      playAlpensiaEmbed(force);
       return;
     }
     const video = document.getElementById(`video-${rk}`);
@@ -3312,7 +3371,8 @@
     if (now - lastResumeAt < 600) return;            // 두 사건이 겹쳐도 한 번만
     lastResumeAt = now;
     const rk = activeResort;
-    if (rk === 'alpensia' || !document.getElementById(`video-${rk}`)) return;   // 공식 페이지 전용 스키장
+    if (rk === 'alpensia') { sendAlpensiaCommand('playVideo'); return; }   // 유튜브 iframe 은 재생 명령만 보낸다
+    if (!document.getElementById(`video-${rk}`)) return;
     playLiveCam(rk, true);
   }
   document.addEventListener('visibilitychange', () => {
@@ -3329,6 +3389,25 @@
     if (!retryRk) return;
     clearRetry(retryRk);
     playLiveCam(retryRk, true);
+  });
+  /* 유튜브 iframe 에서 오는 오류(onError)를 받아 알펜시아만 대체 화면으로 바꾼다.
+     enablejsapi=1 + listening 핸드셰이크가 있어야 유튜브가 이벤트를 보내 준다. */
+  window.addEventListener('message', (ev) => {
+    if (!ev || !/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(ev.origin || '')) return;
+    const p = livePlayers.alpensia;
+    if (!p || !p.iframe || ev.source !== p.iframe.contentWindow) return;
+    let data = ev.data;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (_) { return; }
+    }
+    if (!data || !data.event) return;
+    if (data.event === 'onError') {
+      const code = data.info !== undefined ? String(data.info) : '';
+      stopLive('alpensia');
+      showCamFallback('alpensia', 0, code ? `유튜브 오류 ${code}` : '');
+    } else if (data.event === 'onStateChange' && data.info === 1) {
+      setStatus('alpensia', null);
+    }
   });
 
   function syncCamLabel(rk) {
