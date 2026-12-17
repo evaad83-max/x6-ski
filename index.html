@@ -1230,9 +1230,12 @@
   }
   /* 시간·날씨·기온·습도·강수확률·강수량·풍속 7칸. 520px 모달 안에 다 들어가고,
      390px 폰과 갤폴드 접은 화면에서는 가로로 넘겨 본다(칸 폭은 그대로라 글자가 겹치지 않는다). */
-  .hour-head, .hour-row { min-width: 466px; }
+  .hour-head, .hour-row { min-width: 434px; }
   .hour-row > span:nth-child(3) { white-space: nowrap; }
   .hour-row > span:nth-child(5) { white-space: nowrap; }
+  /* 기온 칸: 기온을 위에, 체감을 아래 작은 줄로 — 한 줄에 이으면 습도 칸을 밀어낸다 */
+  .hour-row .hour-temp { display: flex; flex-direction: column; line-height: 1.22; }
+  .hour-row .hour-temp > span:first-child { font-weight: 700; }
   .hour-row .hour-feels { font-size: 11.5px; color: var(--muted); font-weight: 400; white-space: nowrap; }
   .hour-row .hour-hum { color: var(--muted); font-weight: 600; text-align: center; font-size: 12px; white-space: nowrap; }
   .hour-head {
@@ -1240,7 +1243,7 @@
     top: 0;
     z-index: 2;
     display: grid;
-    grid-template-columns: 46px 80px minmax(96px, auto) 52px 54px 50px 50px;
+    grid-template-columns: 46px 80px minmax(58px, auto) 52px 54px 50px 50px;
     align-items: center;
     gap: 4px;
     padding: 10px 6px 8px;
@@ -1257,7 +1260,7 @@
   .hour-head span:last-child { text-align: right; }
   .hour-row {
     display: grid;
-    grid-template-columns: 46px 80px minmax(96px, auto) 52px 54px 50px 50px;
+    grid-template-columns: 46px 80px minmax(58px, auto) 52px 54px 50px 50px;
     align-items: center;
     gap: 4px;
     padding: 8px 6px;
@@ -3737,7 +3740,7 @@
         </div>
       `;
       modalHours.innerHTML = hours.length ? (headHtml + hours.map(h => {
-        const feelsText = (h.feels_c !== null && h.feels_c !== undefined) ? ` <span class="hour-feels">(체감 ${h.feels_c}°)</span>` : '';
+        const feelsText = (h.feels_c !== null && h.feels_c !== undefined) ? `<span class="hour-feels">체감 ${h.feels_c}°</span>` : '';
         const humNum = (h.humidity === null || h.humidity === undefined || h.humidity === '') ? null : Number(h.humidity);
         const humText = (humNum === null || Number.isNaN(humNum)) ? '-' : `습도 ${Math.round(humNum)}%`;
         let mmText = '-';
@@ -3750,7 +3753,7 @@
           <div class="hour-row">
             <span style="font-weight:700;color:var(--muted);">${h.time}</span>
             <span class="hour-cond"><span class="ico">${weatherEmoji(h.condition)}</span><span class="txt">${condKo(h.condition)}</span></span>
-            <span style="font-weight:700;">${h.temp_c ?? '-'}°C${feelsText}</span>
+            <span class="hour-temp"><span>${h.temp_c ?? '-'}°C</span>${feelsText}</span>
             <span class="hour-hum">${humText}</span>
             <span style="color:var(--blue);font-weight:600;text-align:center;">💧${h.precip ?? 0}%</span>
             <span style="${mmStyle}text-align:center;">${mmText}</span>
